@@ -46,7 +46,7 @@ router.post("/projects/:id/chat", async (req, res) => {
   try {
     const client = getOpenAIClient();
     const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+      model: "gpt-5",
       messages: [
         {
           role: "system",

@@ -151,6 +151,9 @@ router.post("/import/github", async (req, res) => {
     return res.status(err?.name === "TimeoutError" ? 504 : 502).json({ error: "Could not reach GitHub API." });
   }
 
+  const branch = repoMeta.default_branch ?? body.branch;
+  const tarballUrl = `https://api.github.com/repos/${owner}/${repo}/tarball/${branch}`;
+
   const [project] = await db.insert(projectsTable).values({
     name: repoMeta.name ?? repo,
     description: repoMeta.description ?? `Imported from github.com/${owner}/${repo}`,
@@ -158,14 +161,53 @@ router.post("/import/github", async (req, res) => {
     isPublic: !(repoMeta.private ?? false),
   }).returning();
 
+  // Respond immediately, extract in background
   res.status(201).json({
     project: { ...project, createdAt: project.createdAt.toISOString(), updatedAt: project.updatedAt.toISOString() },
-    source: {
-      type: "github", owner, repo, branch: repoMeta.default_branch ?? body.branch,
-      tarballUrl: `https://api.github.com/repos/${owner}/${repo}/tarball/${body.branch}`,
-      downloadUrl: `https://github.com/${owner}/${repo}/archive/refs/heads/${repoMeta.default_branch ?? body.branch}.tar.gz`,
-    },
+    source: { type: "github", owner, repo, branch, tarballUrl, status: "extracting" },
   });
+
+  // Download tarball to disk and extract
+  const tmpPath = path.join(os.tmpdir(), `orahai-gh-${Date.now()}-${repo}.tar.gz`);
+  (async () => {
+    try {
+      const dlRes = await fetch(tarballUrl, {
+        headers: { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "OrahAI/1.0" },
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (!dlRes.ok || !dlRes.body) throw new Error(`Download failed: ${dlRes.status}`);
+
+      // Stream to disk
+      const writer = fs.createWriteStream(tmpPath);
+      const reader = dlRes.body.getReader();
+      await new Promise<void>((resolve, reject) => {
+        const pump = () => reader.read().then(({ done, value }) => {
+          if (done) { writer.end(); return; }
+          writer.write(value, (err) => { if (err) reject(err); else pump(); });
+        }).catch(reject);
+        writer.on("finish", resolve);
+        writer.on("error", reject);
+        pump();
+      });
+
+      const extracted = await extractFilesFromDisk(tmpPath);
+      if (extracted.length > 0) {
+        const CHUNK = 200;
+        for (let i = 0; i < extracted.length; i += CHUNK) {
+          await db.insert(filesTable).values(
+            extracted.slice(i, i + CHUNK).map(f => ({
+              projectId: project.id, name: f.name, path: f.path, content: f.content,
+            }))
+          );
+        }
+        console.log(`[import] GitHub: extracted ${extracted.length} files for project ${project.id}`);
+      }
+    } catch (err) {
+      console.error("[import] GitHub extraction failed:", err);
+    } finally {
+      fs.unlink(tmpPath, () => {});
+    }
+  })();
 });
 
 router.post("/import/replit", async (req, res) => {
