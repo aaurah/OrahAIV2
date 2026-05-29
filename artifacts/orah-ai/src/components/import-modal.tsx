@@ -177,32 +177,9 @@ export function ImportModal({ open, onClose }: Props) {
             </div>
           )}
 
-          {/* Max file size */}
-          <div>
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 block">
-              Max archive size
-            </label>
-            <div className="flex gap-2">
-              {SIZE_OPTS.map((opt) => (
-                <button
-                  key={opt.value}
-                  onClick={() => setMaxSize(opt.value)}
-                  className="flex-1 flex flex-col items-center gap-0.5 py-2.5 rounded-xl border text-center transition-all"
-                  style={
-                    maxSize === opt.value
-                      ? { borderColor: "#22c55e", background: "rgba(34,197,94,0.1)", color: "#4ade80" }
-                      : { borderColor: "hsl(var(--border))", color: "hsl(var(--muted-foreground))" }
-                  }
-                >
-                  <span className="text-sm font-bold">{opt.label}</span>
-                  <span className="text-[10px] opacity-70">{opt.desc}</span>
-                </button>
-              ))}
-            </div>
-            <p className="text-[11px] text-muted-foreground mt-1.5">
-              Projects are downloaded as <span className="font-mono text-[10px] px-1 py-0.5 rounded bg-secondary">tar.gz</span> — select a limit that fits your repo.
-            </p>
-          </div>
+          <p className="text-[11px] text-muted-foreground -mt-1">
+            Projects are downloaded as <span className="font-mono text-[10px] px-1 py-0.5 rounded bg-secondary">tar.gz</span> — no size limit.
+          </p>
 
           {/* Error */}
           {status === "error" && (
