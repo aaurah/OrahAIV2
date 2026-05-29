@@ -6,7 +6,7 @@ interface LogoProps {
 }
 
 export function Logo({ size = "md", showText = true }: LogoProps) {
-  const [beat, setBeat] = useState(0);
+  const [pulse, setPulse] = useState(0); // 0..1 smooth sine value
   const [online, setOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
@@ -21,22 +21,24 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
   }, []);
 
   useEffect(() => {
-    const pattern = [0, 1, 0, 1, 0, 0, 0, 0];
-    let step = 0;
-    const id = setInterval(() => {
-      step = (step + 1) % pattern.length;
-      setBeat(pattern[step]);
-    }, 160);
-    return () => clearInterval(id);
+    let raf: number;
+    const period = 1600; // ms per full pulse cycle
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = ((now - start) % period) / period; // 0..1
+      // sine wave: 0 → 1 → 0 smoothly
+      const v = (Math.sin(t * Math.PI * 2 - Math.PI / 2) + 1) / 2;
+      setPulse(v);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, []);
 
-  const active = beat === 1;
-
-  // colours switch to red when offline
-  const dotColorActive  = online ? "#4ade80" : "#f87171";
-  const dotColorIdle    = online ? "#22c55e" : "#dc2626";
-  const midRingColor    = online ? "#166534" : "#7f1d1d";
-  const glowColorHex    = online ? "34,197,94"  : "239,68,68";
+  // colours: green online, red offline
+  const colorBright = online ? "#4ade80" : "#f87171";
+  const colorDim    = online ? "#14532d" : "#450a0a";
+  const midRingColor = online ? "#166534" : "#7f1d1d";
 
   const sizes = {
     sm: { px: 30, text: "text-base" },
@@ -53,10 +55,12 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
   const rRingInner = 37;
   const rMidOuter = 30;
   const rMidInner = 22;
-  const rDot = active ? 13 : 9;
-  const dotColor = active ? dotColorActive : dotColorIdle;
-  const glowRadius = active ? 20 : 10;
-  const glowOpacity = active ? 0.7 : 0.25;
+
+  // Smooth pulse-driven values
+  const rDot = 8 + pulse * 6;            // 8 → 14
+  const glowRadius = 8 + pulse * 16;     // 8 → 24
+  const glowOpacity = 0.15 + pulse * 0.6; // 0.15 → 0.75
+  const dotColor = colorBright;          // always bright, glow handles depth
 
   return (
     <div className={`flex items-center ${gap} select-none`}>
@@ -71,8 +75,8 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
         {/* Glow filter */}
         <defs>
           <radialGradient id="dotGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={dotColorActive} stopOpacity={glowOpacity} />
-            <stop offset="100%" stopColor={dotColorActive} stopOpacity="0" />
+            <stop offset="0%" stopColor={colorBright} stopOpacity={glowOpacity} />
+            <stop offset="100%" stopColor={colorBright} stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -100,14 +104,8 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
           style={{ transition: "r 0.07s ease" }}
         />
 
-        {/* Centre heartbeat dot */}
-        <circle
-          cx={cx}
-          cy={cy}
-          r={rDot}
-          fill={dotColor}
-          style={{ transition: "r 0.07s ease, fill 0.07s ease" }}
-        />
+        {/* Centre pulse dot */}
+        <circle cx={cx} cy={cy} r={rDot} fill={dotColor} />
       </svg>
 
       {/* rahAI text */}
