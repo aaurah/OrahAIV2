@@ -54,16 +54,18 @@ router.post("/projects/:id/chat", async (req, res) => {
 
   try {
     const client = getOpenAIClient();
+    // Keep only last 6 messages for speed + cost
+    const recent = history.slice(0, -1).slice(-6);
     const stream = await client.chat.completions.create({
-      model: "gpt-5",
-      max_completion_tokens: 8192,
+      model: "gpt-4o-mini",
+      max_completion_tokens: 1024,
       stream: true,
       messages: [
         {
           role: "system",
-          content: `You are OrahAI, an expert coding assistant embedded in a code editor. The user is working on project: "${project?.name ?? "Unknown"}" (language: ${project?.language ?? "unknown"}). Be concise and helpful. Provide code examples when relevant. Format code in markdown code blocks.`,
+          content: `You are OrahAI, a coding assistant. Project: "${project?.name ?? "Unknown"}" (${project?.language ?? "unknown"}). Be brief and direct. Use markdown code blocks.`,
         },
-        ...history.slice(0, -1).map(m => ({
+        ...recent.map(m => ({
           role: m.role as "user" | "assistant",
           content: m.content,
         })),
