@@ -1,4 +1,7 @@
 import { Router, type Request, type Response } from "express";
+// Separate router mounted at /preview (not /api) so Vite projects whose
+// vite.config.ts proxies /api/* to a backend don't intercept their own preview.
+export const previewRouter = Router({ mergeParams: true });
 import { db } from "@workspace/db";
 import { filesTable, projectsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
@@ -348,7 +351,10 @@ router.post("/projects/:id/run", async (req, res) => {
         });
       }
 
-      const proxyBase = `/api/projects/${projectId}/run/proxy/`;
+      // Use /preview/:id/ so the base path does NOT start with /api —
+      // otherwise Vite projects that proxy /api/* to a backend intercept
+      // their own preview requests and create a loop.
+      const proxyBase = `/preview/${projectId}/`;
       const exec = pm === "pnpm" ? "pnpm exec" : "npx";
 
       // Prefer running Vite directly with --base so all asset/import paths are
@@ -534,9 +540,14 @@ function doProxy(req: Request, res: Response, urlPath: string) {
   req.pipe(proxyReq, { end: true });
 }
 
-// Use middleware-style routing so Express doesn't choke on wildcard paths
+// Legacy /api route kept for compatibility (e.g. status/logs polling)
+// Actual preview proxy lives at /preview/:id (see previewRouter export above)
 router.use("/projects/:id/run/proxy", (req, res) => {
-  // req.url here is the remainder after the mount point (e.g. "/src/main.tsx")
+  doProxy(req, res as Response, req.url || "/");
+});
+
+// /preview/:id/* — main preview proxy (not under /api, avoids Vite's /api proxy rule)
+previewRouter.use("/:id", (req, res) => {
   doProxy(req, res as Response, req.url || "/");
 });
 

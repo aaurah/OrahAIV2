@@ -1,0 +1,1076 @@
+📂 Writing project files…
+✅ Files ready at /home/runner/workspace/.orahrun/9
+🔍 Package manager: pnpm
+📦 Running pnpm install…
+Scope: all 14 workspace projects
+Lockfile is up to date, resolution step is skipped
+ WARN  Broken lockfile: no entry for 'stripe@22.1.0(@types/node@25.6.0)' in pnpm-lock.yaml
+ ERR_PNPM_LOCKFILE_MISSING_DEPENDENCY  The lockfile is broken! Resolution step will be performed to fix it.
+ WARN  Could not find preferred package prettier@3.8.1 in lockfile
+ WARN  Could not find preferred package typescript@6.0.2 in lockfile
+ WARN  Could not find preferred package stripe@22.1.0(@types/node@25.6.0) in lockfile
+ WARN  Could not find preferred package stripe-replit-sync@1.0.0(stripe@22.1.0(@types/node@25.6.0)) in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package @types/cookie-parser@1.4.10(@types/express@5.0.6) in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package @types/cors@2.8.19 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package @types/express@5.0.6 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package @types/node@25.5.0 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package @types/nodemailer@7.0.11 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package esbuild@0.28.0 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package esbuild-plugin-pino@2.3.3(esbuild@0.28.0)(pino-pretty@13.1.3)(pino@10.3.1)(thread-stream@4.0.0) in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package pino-pretty@13.1.3 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package thread-stream@4.0.0 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package @types/compression@1.8.1 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package compression@1.8.1 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package cookie-parser@1.4.7 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package cors@2.8.6 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package drizzle-orm@0.45.2(@types/pg@8.20.0)(pg@8.20.0) in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package express@5.2.1 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package express-rate-limit@8.4.1(express@5.2.1) in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package helmet@8.1.0 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package nodemailer@8.0.5 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package pino@10.3.1 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package pino-http@11.0.0 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package qrcode@1.5.4 in lockfile
+artifacts/api-server                     |  WARN  Could not find preferred package viem@2.47.6(typescript@6.0.3)(zod@4.3.6) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @react-native-async-storage/async-storage@3.0.2(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @stardazed/streams-text-encoding@1.0.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @tanstack/react-query@5.96.1(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @types/react@19.2.14 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @types/react-dom@19.2.3(@types/react@19.2.14) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @ungap/structured-clone@1.3.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package babel-plugin-react-compiler@19.0.0-beta-ebf51a3-20250411 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo@55.0.11(@babel/core@7.29.0)(@expo/dom-webview@55.0.5)(@expo/metro-runtime@55.0.9)(expo-router@55.0.10)(react-dom@19.2.4(react@19.2.4))(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(typescript@6.0.2) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-blur@55.0.12(expo@55.0.11)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-constants@55.0.11(expo@55.0.11)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(typescript@6.0.2) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-font@55.0.6(expo@55.0.11)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-glass-effect@55.0.10(expo@55.0.11)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-haptics@55.0.11(expo@55.0.11) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-local-authentication@15.0.2(expo@55.0.11) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-crypto@14.0.2(expo@55.0.11) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-image@55.0.8(expo@55.0.11)(react-native-web@0.21.2(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-image-picker@55.0.16(expo@55.0.11) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-linear-gradient@55.0.11(expo@55.0.11)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-linking@55.0.11(expo@55.0.11)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4)(typescript@6.0.2) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-location@55.1.6(expo@55.0.11) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-router@55.0.10(c5f1d3ecf4822f74cd408ea9dc8234dc) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-splash-screen@55.0.15(expo@55.0.11)(typescript@6.0.2) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-status-bar@55.0.5(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-symbols@55.0.7(expo-font@55.0.6)(expo@55.0.11)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-system-ui@55.0.13(expo@55.0.11)(react-native-web@0.21.2(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4)) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-web-browser@55.0.12(expo@55.0.11)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4)) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react@19.2.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-dom@19.2.4(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-native-gesture-handler@2.31.0(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-native-keyboard-controller@1.21.3(react-native-reanimated@4.3.0(react-native-worklets@0.8.1(@babel/core@7.29.0)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4))(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4))(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-native-reanimated@4.3.0(react-native-worklets@0.8.1(@babel/core@7.29.0)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4))(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-native-safe-area-context@5.7.0(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-native-screens@4.24.0(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-native-svg@15.15.4(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-native-web@0.21.2(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package react-native-worklets@0.8.1(@babel/core@7.29.0)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package typescript@6.0.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package zod@4.3.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package zod-validation-error@5.0.0(zod@4.3.6) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-dropdown-menu@2.1.16(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-hover-card@1.1.15(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-label@2.1.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-menubar@1.1.16(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-navigation-menu@1.2.14(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-popover@1.1.15(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-progress@1.1.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-radio-group@1.3.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-scroll-area@1.2.10(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-select@2.2.6(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-separator@1.1.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-slider@1.3.6(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-slot@1.2.4(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-switch@1.2.6(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-tabs@1.1.13(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-toast@1.2.15(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-toggle@1.1.10(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-toggle-group@1.1.11(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-tooltip@1.2.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @replit/vite-plugin-cartographer@0.5.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @replit/vite-plugin-dev-banner@0.1.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @replit/vite-plugin-runtime-error-modal@0.0.6 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @tailwindcss/typography@0.5.19(tailwindcss@4.2.2) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @tailwindcss/vite@4.2.2(vite@8.0.7(@types/node@25.5.0)(esbuild@0.28.0)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @tanstack/react-query@5.96.1(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @types/dompurify@3.2.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @types/node@25.5.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @types/react@19.2.14 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @types/react-dom@19.2.3(@types/react@19.2.14) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @vitejs/plugin-react@6.0.1(babel-plugin-react-compiler@1.0.0)(vite@8.0.7(@types/node@25.5.0)(esbuild@0.28.0)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package class-variance-authority@0.7.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package clsx@2.1.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package cmdk@1.1.1(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package date-fns@4.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package embla-carousel-react@8.6.0(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package framer-motion@12.38.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package input-otp@1.4.2(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package lucide-react@1.7.0(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package next-themes@0.4.6(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react@19.2.4 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react-day-picker@9.14.0(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react-dom@19.2.4(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react-hook-form@7.72.0(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react-icons@5.6.0(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react-resizable-panels@4.9.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package recharts@3.8.1(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react-is@19.2.4)(react@19.2.4)(redux@5.0.1) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package sonner@2.0.7(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package tailwind-merge@3.5.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package tailwindcss@4.2.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package tw-animate-css@1.4.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package vaul@1.1.2(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package vite@8.0.7(@types/node@25.5.0)(esbuild@0.28.0)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package wouter@3.9.0(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package zod@4.3.6 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @reown/appkit@1.8.19(@types/react@19.2.14)(immer@11.1.4)(react@19.2.4)(typescript@6.0.3)(use-sync-external-store@1.6.0(react@19.2.4))(zod@4.3.6) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @reown/appkit-adapter-wagmi@1.8.19(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.3.6))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.3.6))(@types/react@19.2.14)(@wagmi/core@3.4.1(@tanstack/query-core@5.96.1)(@types/react@19.2.14)(immer@11.1.4)(ox@0.14.7(typescript@6.0.3)(zod@4.3.6))(react@19.2.4)(typescript@6.0.3)(use-sync-external-store@1.6.0(react@19.2.4))(viem@2.47.6(typescript@6.0.3)(zod@4.3.6)))(immer@11.1.4)(react@19.2.4)(typescript@6.0.3)(use-sync-external-store@1.6.0(react@19.2.4))(viem@2.47.6(typescript@6.0.3)(zod@4.3.6))(wagmi@3.6.0(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.3.6))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.3.6))(@tanstack/query-core@5.96.1)(@tanstack/react-query@5.96.1(react@19.2.4))(@types/react@19.2.14)(immer@11.1.4)(ox@0.14.7(typescript@6.0.3)(zod@4.3.6))(react@19.2.4)(typescript@6.0.3)(viem@2.47.6(typescript@6.0.3)(zod@4.3.6)))(zod@4.3.6) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @scure/bip32@2.0.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @scure/bip39@2.0.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @stripe/react-stripe-js@6.3.0(@stripe/stripe-js@9.4.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @stripe/stripe-js@9.4.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @trezor/connect-web@9.7.3(@solana/sysvars@5.5.1(typescript@6.0.3))(expo-constants@55.0.11)(react-native@0.84.1(@babel/core@7.29.0)(@types/react@19.2.14)(react@19.2.4))(tslib@2.8.1)(typescript@6.0.3)(ws@8.20.0) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @vercel/speed-insights@2.0.0(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @wagmi/core@3.4.1(@tanstack/query-core@5.96.1)(@types/react@19.2.14)(immer@11.1.4)(ox@0.14.7(typescript@6.0.3)(zod@4.3.6))(react@19.2.4)(typescript@6.0.3)(use-sync-external-store@1.6.0(react@19.2.4))(viem@2.47.6(typescript@6.0.3)(zod@4.3.6)) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @walletconnect/core@2.23.9(typescript@6.0.3)(zod@4.3.6) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @walletconnect/utils@2.23.9(typescript@6.0.3)(zod@4.3.6) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @walletconnect/web3wallet@1.16.1(typescript@6.0.3)(zod@4.3.6) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package buffer@6.0.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package dompurify@3.4.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package gridplus-sdk@4.0.0(typescript@6.0.3) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package jsqr@1.4.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package lightweight-charts@5.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package postcss@8.5.10 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package qrcode.react@4.2.0(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react-helmet-async@3.0.0(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package viem@2.47.6(typescript@6.0.3)(zod@4.3.6) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package vite-plugin-node-polyfills@0.26.0(vite@8.0.7(@types/node@25.5.0)(esbuild@0.28.0)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package wagmi@3.6.0(@safe-global/safe-apps-provider@0.18.6(typescript@6.0.3)(zod@4.3.6))(@safe-global/safe-apps-sdk@9.1.0(typescript@6.0.3)(zod@4.3.6))(@tanstack/query-core@5.96.1)(@tanstack/react-query@5.96.1(react@19.2.4))(@types/react@19.2.14)(immer@11.1.4)(ox@0.14.7(typescript@6.0.3)(zod@4.3.6))(react@19.2.4)(typescript@6.0.3)(viem@2.47.6(typescript@6.0.3)(zod@4.3.6)) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package zustand@5.0.12(@types/react@19.2.14)(immer@11.1.4)(react@19.2.4)(use-sync-external-store@1.6.0(react@19.2.4)) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-dropdown-menu@2.1.16(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-hover-card@1.1.15(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-label@2.1.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-menubar@1.1.16(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-navigation-menu@1.2.14(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-popover@1.1.15(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-progress@1.1.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-radio-group@1.3.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-scroll-area@1.2.10(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-select@2.2.6(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-separator@1.1.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-slider@1.3.6(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-slot@1.2.4(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-switch@1.2.6(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-tabs@1.1.13(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-toast@1.2.15(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-toggle@1.1.10(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-toggle-group@1.1.11(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @radix-ui/react-tooltip@1.2.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @replit/vite-plugin-cartographer@0.5.1 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @replit/vite-plugin-runtime-error-modal@0.0.6 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @tailwindcss/vite@4.2.2(vite@8.0.7(@types/node@25.5.0)(esbuild@0.28.0)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @types/node@25.5.0 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @types/react@19.2.14 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @types/react-dom@19.2.3(@types/react@19.2.14) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package @vitejs/plugin-react@6.0.1(babel-plugin-react-compiler@1.0.0)(vite@8.0.7(@types/node@25.5.0)(esbuild@0.28.0)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3)) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package chokidar@5.0.0 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package class-variance-authority@0.7.1 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package clsx@2.1.1 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package cmdk@1.1.1(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package date-fns@4.1.0 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package embla-carousel-react@8.6.0(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package fast-glob@3.3.3 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package framer-motion@12.38.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package input-otp@1.4.2(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package lucide-react@1.7.0(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package next-themes@0.4.6(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package react@19.2.4 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package react-day-picker@9.14.0(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package react-dom@19.2.4(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package react-hook-form@7.72.0(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package react-resizable-panels@4.9.0(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package recharts@3.8.1(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react-is@19.2.4)(react@19.2.4)(redux@5.0.1) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package sonner@2.0.7(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package tailwind-merge@3.5.0 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package tailwindcss@4.2.2 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package tailwindcss-animate@1.0.7(tailwindcss@4.2.2) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package tw-animate-css@1.4.0 in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package vaul@1.1.2(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package vite@8.0.7(@types/node@25.5.0)(esbuild@0.28.0)(jiti@2.6.1)(terser@5.46.1)(tsx@4.21.0)(yaml@2.8.3) in lockfile
+artifacts/mockup-sandbox                 |  WARN  Could not find preferred package zod@4.3.6 in lockfile
+artifacts/orahdex-contracts              |  WARN  Could not find preferred package ethers@6.16.0 in lockfile
+artifacts/orahdex-contracts              |  WARN  Could not find preferred package hardhat@2.28.6(ts-node@10.9.2(@types/node@25.6.0)(typescript@5.9.3))(typescript@5.9.3) in lockfile
+artifacts/orahdex-contracts              |  WARN  Could not find preferred package ts-node@10.9.2(@types/node@25.6.0)(typescript@5.9.3) in lockfile
+artifacts/orahdex-contracts              |  WARN  Could not find preferred package typescript@5.9.3 in lockfile
+lib/api-client-react                     |  WARN  Could not find preferred package @tanstack/react-query@5.96.1(react@19.2.4) in lockfile
+lib/api-spec                             |  WARN  Could not find preferred package orval@8.6.2(prettier@3.8.1)(typescript@6.0.3) in lockfile
+lib/api-zod                              |  WARN  Could not find preferred package zod@4.3.6 in lockfile
+lib/db                                   |  WARN  Could not find preferred package @types/node@25.5.0 in lockfile
+lib/db                                   |  WARN  Could not find preferred package @types/pg@8.20.0 in lockfile
+lib/db                                   |  WARN  Could not find preferred package drizzle-kit@0.31.10 in lockfile
+lib/db                                   |  WARN  Could not find preferred package drizzle-orm@0.45.2(@types/pg@8.20.0)(pg@8.20.0) in lockfile
+lib/db                                   |  WARN  Could not find preferred package drizzle-zod@0.8.3(drizzle-orm@0.45.2(@types/pg@8.20.0)(pg@8.20.0))(zod@4.3.6) in lockfile
+lib/db                                   |  WARN  Could not find preferred package pg@8.20.0 in lockfile
+lib/db                                   |  WARN  Could not find preferred package zod@4.3.6 in lockfile
+lib/integrations-anthropic-ai            |  WARN  Could not find preferred package @types/node@25.5.0 in lockfile
+lib/integrations-anthropic-ai            |  WARN  Could not find preferred package p-limit@7.3.0 in lockfile
+lib/integrations-anthropic-ai            |  WARN  Could not find preferred package p-retry@7.1.1 in lockfile
+lib/integrations-openai-ai-react         |  WARN  Could not find preferred package @types/react@19.2.14 in lockfile
+lib/integrations-openai-ai-react         |  WARN  Could not find preferred package react@19.2.4 in lockfile
+lib/integrations-openai-ai-server        |  WARN  Could not find preferred package @types/node@25.5.0 in lockfile
+lib/integrations-openai-ai-server        |  WARN  Could not find preferred package openai@6.33.0(ws@8.20.0)(zod@4.3.6) in lockfile
+lib/integrations-openai-ai-server        |  WARN  Could not find preferred package p-limit@7.3.0 in lockfile
+lib/integrations-openai-ai-server        |  WARN  Could not find preferred package p-retry@7.1.1 in lockfile
+scripts                                  |  WARN  Could not find preferred package @types/node@25.5.0 in lockfile
+scripts                                  |  WARN  Could not find preferred package tsx@4.21.0 in lockfile
+Progress: resolved 0, reused 1, downloaded 0, added 0
+artifacts/bsv-dex                        |  WARN  deprecated @types/dompurify@3.2.0
+artifacts/bsv-dex                        |  WARN  deprecated @walletconnect/web3wallet@1.16.1
+Progress: resolved 167, reused 77, downloaded 0, added 0
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package convert-source-map@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package convert-source-map@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package gensync@1.0.0-beta.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package gensync@1.0.0-beta.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package json5@2.2.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package json5@2.2.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@6.3.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@6.3.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @react-native/dev-middleware@0.83.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @react-native/dev-middleware@0.83.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package accepts@1.3.8 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package accepts@1.3.8 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package arg@5.0.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package arg@5.0.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package better-opn@3.0.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package better-opn@3.0.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package bplist-creator@0.1.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package bplist-creator@0.1.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package bplist-parser@0.3.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package bplist-parser@0.3.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package ci-info@3.9.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package ci-info@3.9.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package compression@1.8.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package compression@1.8.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package connect@3.7.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package connect@3.7.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package dnssd-advertise@1.1.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package dnssd-advertise@1.1.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-server@55.0.7 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package expo-server@55.0.7 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package fetch-nodeshim@0.4.10 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package fetch-nodeshim@0.4.10 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package glob@13.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package glob@13.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package lan-network@0.2.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package lan-network@0.2.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package multitars@0.2.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package multitars@0.2.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package node-forge@1.4.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package node-forge@1.4.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package npm-package-arg@11.0.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package npm-package-arg@11.0.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package ora@3.4.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package ora@3.4.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package picomatch@4.0.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package picomatch@4.0.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package pretty-format@29.7.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package pretty-format@29.7.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package progress@2.0.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package progress@2.0.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package prompts@2.4.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package prompts@2.4.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package send@0.19.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package send@0.19.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package slugify@1.6.9 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package slugify@1.6.9 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package source-map-support@0.5.21 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package source-map-support@0.5.21 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package stacktrace-parser@0.1.11 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package stacktrace-parser@0.1.11 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package structured-headers@0.4.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package structured-headers@0.4.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package terminal-link@2.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package terminal-link@2.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package toqr@0.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package toqr@0.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package wrap-ansi@7.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package wrap-ansi@7.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package ws@8.20.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package ws@8.20.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package zod@3.25.76 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package zod@3.25.76 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package got@11.8.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package got@11.8.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package yaml@1.10.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package yaml@1.10.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @standard-schema/utils@0.3.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @standard-schema/utils@0.3.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-direction@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-direction@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-id@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-id@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-controllable-state@1.2.2(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-controllable-state@1.2.2(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-slot@1.2.3(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-slot@1.2.3(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.4(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.4(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-callback-ref@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-callback-ref@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.4(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.4(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-is-hydrated@0.1.0(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-is-hydrated@0.1.0(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-layout-effect@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-layout-effect@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-previous@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-previous@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-presence@1.1.5(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-presence@1.1.5(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-controllable-state@1.2.2(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-controllable-state@1.2.2(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-size@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-size@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-id@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-id@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-presence@1.1.5(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-presence@1.1.5(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-controllable-state@1.2.2(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-controllable-state@1.2.2(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-layout-effect@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-layout-effect@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-primitive@2.1.3(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-menu@2.1.16(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-menu@2.1.16(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-callback-ref@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-callback-ref@1.1.1(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-controllable-state@1.2.2(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-use-controllable-state@1.2.2(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-dismissable-layer@1.1.11(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-dismissable-layer@1.1.11(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.4(react@19.2.4))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-focus-scope@1.1.7(@t in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-focus-scope@1.1.7(@t in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-focus-guards@1.1.3(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @radix-ui/react-focus-guards@1.1.3(@types/react@19.2.14)(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package hdkey@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package hdkey@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package crypto-js@4.2.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package crypto-js@4.2.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package ethers@6.14.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package ethers@6.14.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package inversify@7.5.1(reflect-metadata@0.2.2) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package inversify@7.5.1(reflect-metadata@0.2.2) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package purify-ts@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package purify-ts@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package reflect-metadata@0.2.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package reflect-metadata@0.2.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @sentry/minimal@6.19.7 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @sentry/minimal@6.19.7 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package inversify@7.5.1(reflect-metadata@0.2.2) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package inversify@7.5.1(reflect-metadata@0.2.2) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package isomorphic-ws@5.0.0(ws@8.20.0) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package isomorphic-ws@5.0.0(ws@8.20.0) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package purify-ts@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package purify-ts@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package reflect-metadata@0.2.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package reflect-metadata@0.2.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package url@0.11.4 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package url@0.11.4 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package ws@8.20.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package ws@8.20.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package xstate@5.19.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package xstate@5.19.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package ethers@6.14.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package ethers@6.14.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package inversify@7.5.1(reflect-metadata@0.2.2) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package inversify@7.5.1(reflect-metadata@0.2.2) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package purify-ts@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package purify-ts@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package reflect-metadata@0.2.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package reflect-metadata@0.2.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package xstate@5.19.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package xstate@5.19.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @sentry/minimal@6.19.7 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @sentry/minimal@6.19.7 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package purify-ts@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package purify-ts@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package axios@1.16.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package axios@1.16.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bignumber.js@9.3.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bignumber.js@9.3.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.3 in lockfile
+artifacts/orahdex-contracts              |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/orahdex-contracts              |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/orahdex-contracts              |  WARN  Could not find preferred package lodash.isequal@4.5.0 in lockfile
+artifacts/orahdex-contracts              |  WARN  Could not find preferred package lodash.isequal@4.5.0 in lockfile
+lib/integrations-anthropic-ai            |  WARN  Could not find preferred package json-schema-to-ts@3.1.1 in lockfile
+lib/integrations-anthropic-ai            |  WARN  Could not find preferred package json-schema-to-ts@3.1.1 in lockfile
+Progress: resolved 401, reused 146, downloaded 0, added 0
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package js-tokens@4.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package js-tokens@4.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package picocolors@1.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package picocolors@1.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package jsesc@3.1.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package jsesc@3.1.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package browserslist@4.28.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package browserslist@4.28.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package lru-cache@5.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package lru-cache@5.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@6.3.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@6.3.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package deepmerge@4.3.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package deepmerge@4.3.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package glob@13.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package glob@13.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-workspace-root@2.0.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-workspace-root@2.0.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package slugify@1.6.9 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package slugify@1.6.9 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package glob@13.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package glob@13.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package slugify@1.6.9 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package slugify@1.6.9 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package xcode@3.0.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package xcode@3.0.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package xml2js@0.6.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package xml2js@0.6.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package jimp-compact@0.16.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package jimp-compact@0.16.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package parse-png@2.1.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package parse-png@2.1.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package json5@2.2.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package json5@2.2.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@3.2.7 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@3.2.7 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package anser@1.4.10 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package anser@1.4.10 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package stacktrace-parser@0.1.11 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package stacktrace-parser@0.1.11 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package node-forge@1.4.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package node-forge@1.4.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-babel-transformer@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-babel-transformer@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-cache@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-cache@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-cache-key@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-cache-key@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-config@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-config@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-core@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-core@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-file-map@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-file-map@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-minify-terser@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-minify-terser@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-resolver@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-resolver@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-runtime@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-runtime@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-source-map@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-source-map@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-symbolicate@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-symbolicate@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-transform-plugins@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-transform-plugins@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-transform-worker@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package metro-transform-worker@0.83.5 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package browserslist@4.28.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package browserslist@4.28.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package getenv@2.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package glob@13.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package glob@13.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package hermes-parser@0.32.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package hermes-parser@0.32.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package jsc-safe-url@0.2.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package jsc-safe-url@0.2.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package lightningcss@1.32.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package lightningcss@1.32.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package picomatch@4.0.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package picomatch@4.0.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package postcss@8.5.10 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package postcss@8.5.10 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package npm-package-arg@11.0.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package npm-package-arg@11.0.3 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package ora@3.4.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package ora@3.4.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-workspace-root@2.0.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-workspace-root@2.0.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @xmldom/xmldom@0.9.10 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @xmldom/xmldom@0.9.10 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package base64-js@1.5.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package base64-js@1.5.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package xmlbuilder@15.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package xmlbuilder@15.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @react-native/normalize-colors@0.83.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package @react-native/normalize-colors@0.83.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package resolve-from@5.0.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package semver@7.7.4 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package xml2js@0.6.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package xml2js@0.6.0 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package debug@4.4.3(supports-color@8.1.1) in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package cross-spawn@7.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package cross-spawn@7.0.6 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package chalk@4.1.2 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package js-yaml@4.1.1 in lockfile
+artifacts/aura-dex-mobile                |  WARN  Could not find preferred package js-yaml@4.1.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bs58check@2.1.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bs58check@2.1.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package tslib@2.8.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package tslib@2.8.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package ethereum-cryptography@2.2.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package ethereum-cryptography@2.2.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package axios@1.16.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package axios@1.16.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package eip55@2.1.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package eip55@2.1.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react@19.0.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react@19.0.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react-dom@19.0.0(react@19.0.0) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package react-dom@19.0.0(react@19.0.0) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package axios@1.16.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package axios@1.16.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package crypto-js@4.2.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package crypto-js@4.2.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package events@3.3.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package events@3.3.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bignumber.js@9.3.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bignumber.js@9.3.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package events@3.3.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package events@3.3.0 in lockfile
+Progress: resolved 793, reused 382, downloaded 0, added 0
+Progress: resolved 1008, reused 581, downloaded 0, added 0
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bn.js@5.2.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bn.js@5.2.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package js-sha3@0.8.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package js-sha3@0.8.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bn.js@5.2.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bn.js@5.2.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package elliptic@6.6.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package elliptic@6.6.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package hash.js@1.1.7 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package hash.js@1.1.7 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package assert@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package assert@2.1.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bignumber.js@9.3.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package bignumber.js@9.3.1 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package cbor-sync@1.0.4 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package cbor-sync@1.0.4 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package crc@3.8.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package crc@3.8.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package jsbi@3.2.5 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package jsbi@3.2.5 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package sha.js@2.4.12 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package sha.js@2.4.12 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package semver@7.7.3 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package rxjs@7.8.2 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package utility-types@3.11.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package utility-types@3.11.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @reduxjs/toolkit@2.11.2(react-redux@9.2.0(@types/react@19.2.14)(react@19.2.4)(redux@5.0.1))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package @reduxjs/toolkit@2.11.2(react-redux@9.2.0(@types/react@19.2.14)(react@19.2.4)(redux@5.0.1))(react@19.2.4) in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+artifacts/bsv-dex                        |  WARN  Could not find preferred package uuid@14.0.0 in lockfile
+Progress: resolved 1404, reused 1051, downloaded 0, added 0
+Progress: resolved 1617, reused 1496, downloaded 0, added 0
+Progress: resolved 1778, reused 1658, downloaded 0, added 0
+Progress: resolved 1936, reused 1818, downloaded 0, added 0
+Progress: resolved 1943, reused 1825, downloaded 0, added 0
+ WARN  11 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuild-kit/esm-loader@2.6.5, @safe-global/safe-gateway-typescript-sdk@3.23.1, @types/uuid@11.0.0, @walletconnect/sign-client@2.17.1, glob@7.2.3, glob@8.1.0, inflight@1.0.6, lodash.isequal@4.5.0, lodash@4.18.0, rimraf@3.0.2
+Already up to date
+Progress: resolved 1943, reused 1825, downloaded 0, added 0, done
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm instead" >&2; exit 1 ;; esac'
+. preinstall: Done
+ WARN  Issues with peer dependencies found
+artifacts/api-server
+└─┬ esbuild-plugin-pino 2.3.3
+  └── ✕ unmet peer esbuild@">=0.25.0 <=0.25.8": found 0.28.0
+
+artifacts/aura-dex-mobile
+├─┬ react-native 0.84.1
+│ └─┬ @react-native/community-cli-plugin 0.84.1
+│   └── ✕ missing peer @react-native/metro-config@"*"
+├─┬ react-native-worklets 0.8.1
+│ └── ✕ missing peer @react-native/metro-config@"*"
+├─┬ expo 55.0.26
+│ └─┬ expo-asset 55.0.17
+│   └─┬ @expo/image-utils 0.8.14
+│     └─┬ @expo/require-utils 55.0.5
+│       └── ✕ unmet peer typescript@"^5.0.0 || ^5.0.0-0": found 6.0.3
+└─┬ @expo/cli 55.0.21
+  └─┬ @expo/config 55.0.12
+    └─┬ @expo/require-utils 55.0.3
+      └── ✕ unmet peer typescript@"^5.0.0 || ^5.0.0-0": found 6.0.3
+Peer dependencies that should be installed:
+  @react-native/metro-config@"*"
+
+artifacts/bsv-dex
+├─┬ @solana/sysvars 5.5.1
+│ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ ├─┬ @solana/codecs 5.5.1
+│ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ ├─┬ @solana/options 5.5.1
+│ │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ │ ├─┬ @solana/codecs-strings 5.5.1
+│ │ │ │ ├── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │ │ │ └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ │ ├─┬ @solana/codecs-core 5.5.1
+│ │ │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ │ │ └─┬ @solana/errors 5.5.1
+│ │ │ │   └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ │ ├─┬ @solana/codecs-numbers 5.5.1
+│ │ │ │ └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ │ └─┬ @solana/codecs-data-structures 5.5.1
+│ │ │   └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ └─┬ @solana/codecs-strings 5.5.1
+│ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ ├─┬ @solana/accounts 5.5.1
+│ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ ├─┬ @solana/codecs-strings 5.5.1
+│ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │ ├─┬ @solana/addresses 5.5.1
+│ │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ │ ├─┬ @solana/codecs-strings 5.5.1
+│ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │ │ ├─┬ @solana/nominal-types 5.5.1
+│ │ │ │ └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ │ └─┬ @solana/assertions 5.5.1
+│ │ │   └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ ├─┬ @solana/rpc-types 5.5.1
+│ │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │ │ ├─┬ @solana/addresses 5.5.1
+│ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │ │ └─┬ @solana/codecs-strings 5.5.1
+│ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │ └─┬ @solana/rpc-spec 5.5.1
+│ │   ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │   └─┬ @solana/rpc-spec-types 5.5.1
+│ │     └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ └─┬ @solana/rpc-types 5.5.1
+│   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+├─┬ @reown/appkit 1.8.20
+│ ├─┬ @reown/appkit-pay 1.8.20
+│ │ └─┬ @reown/appkit-utils 1.8.20
+│ │   └─┬ @base-org/account 2.4.0
+│ │     └─┬ @coinbase/cdp-sdk 1.46.1
+│ │       └─┬ @solana/kit 5.5.1
+│ │         ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         ├─┬ @solana/sysvars 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/codecs 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/rpc 5.5.1
+│ │         │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ ├─┬ @solana/rpc-transformers 5.5.1
+│ │         │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ │ └─┬ @solana/rpc-types 5.5.1
+│ │         │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/rpc-api 5.5.1
+│ │         │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ │ ├─┬ @solana/addresses 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/keys 5.5.1
+│ │         │ │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ │ │ └─┬ @solana/codecs-strings 5.5.1
+│ │         │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/transaction-messages 5.5.1
+│ │         │ │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ │ │ ├─┬ @solana/rpc-types 5.5.1
+│ │         │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ │ ├─┬ @solana/addresses 5.5.1
+│ │         │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ │ └─┬ @solana/instructions 5.5.1
+│ │         │ │ │   └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ │ ├─┬ @solana/rpc-transformers 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/transactions 5.5.1
+│ │         │ │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ │ │ ├─┬ @solana/keys 5.5.1
+│ │         │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ │ ├─┬ @solana/rpc-types 5.5.1
+│ │         │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ │ ├─┬ @solana/transaction-messages 5.5.1
+│ │         │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ │ ├─┬ @solana/addresses 5.5.1
+│ │         │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ │ └─┬ @solana/codecs-strings 5.5.1
+│ │         │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/codecs-strings 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/rpc-types 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ └─┬ @solana/rpc-parsed-types 5.5.1
+│ │         │ │   └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ ├─┬ @solana/rpc-types 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/fast-stable-stringify 5.5.1
+│ │         │ │ └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ ├─┬ @solana/functional 5.5.1
+│ │         │ │ └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ └─┬ @solana/rpc-transport-http 5.5.1
+│ │         │   └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         ├─┬ @solana/rpc-api 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/signers 5.5.1
+│ │         │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ ├─┬ @solana/offchain-messages 5.5.1
+│ │         │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ │ ├─┬ @solana/keys 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/addresses 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ └─┬ @solana/codecs-strings 5.5.1
+│ │         │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/transaction-messages 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/keys 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/addresses 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ └─┬ @solana/transactions 5.5.1
+│ │         │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/accounts 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/keys 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/programs 5.5.1
+│ │         │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ └─┬ @solana/addresses 5.5.1
+│ │         │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/addresses 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/rpc-types 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/instruction-plans 5.5.1
+│ │         │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ ├─┬ @solana/keys 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/transaction-messages 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/transactions 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ └─┬ @solana/promises 5.5.1
+│ │         │   └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         ├─┬ @solana/offchain-messages 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/transactions 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/transaction-messages 5.5.1
+│ │         │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         ├─┬ @solana/rpc-subscriptions 5.5.1
+│ │         │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ ├─┬ @solana/rpc-types 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/rpc-transformers 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/rpc-subscriptions-api 5.5.1
+│ │         │ │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ │ ├─┬ @solana/keys 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/rpc-types 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/addresses 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/rpc-transformers 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ ├─┬ @solana/transaction-messages 5.5.1
+│ │         │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ │ └─┬ @solana/transactions 5.5.1
+│ │         │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/subscribable 5.5.1
+│ │         │ │ └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ └─┬ @solana/rpc-subscriptions-channel-websocket 5.5.1
+│ │         │   ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │   └─┬ @solana/rpc-subscriptions-spec 5.5.1
+│ │         │     └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         ├─┬ @solana/transaction-confirmation 5.5.1
+│ │         │ ├── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ │         │ ├─┬ @solana/rpc 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/keys 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/addresses 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/rpc-types 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/codecs-strings 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/transaction-messages 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ ├─┬ @solana/rpc-subscriptions 5.5.1
+│ │         │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         │ └─┬ @solana/transactions 5.5.1
+│ │         │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ │         └─┬ @solana/plugin-core 5.5.1
+│ │           └── ✕ unmet peer typescript@^5.0.0: found 6.0.3
+│ ├─┬ @reown/appkit-utils 1.8.20
+│ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ └─┬ @reown/appkit-scaffold-ui 1.8.20
+│   ├─┬ @reown/appkit-pay 1.8.20
+│   │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   └─┬ @reown/appkit-utils 1.8.20
+│     └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+├─┬ @reown/appkit-adapter-wagmi 1.8.20
+│ ├─┬ @reown/appkit 1.8.20
+│ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ ├─┬ @reown/appkit-utils 1.8.20
+│ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│ └─┬ @reown/appkit-scaffold-ui 1.8.20
+│   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+├─┬ @trezor/connect-web 9.7.3
+│ └─┬ @trezor/connect 9.7.3
+│   ├─┬ @solana/kit 2.3.0
+│   │ ├─┬ @solana/sysvars 2.3.0
+│   │ │ ├─┬ @solana/codecs 2.3.0
+│   │ │ │ ├─┬ @solana/options 2.3.0
+│   │ │ │ │ └─┬ @solana/codecs-strings 2.3.0
+│   │ │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ └─┬ @solana/codecs-strings 2.3.0
+│   │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/accounts 2.3.0
+│   │ │ │ ├─┬ @solana/codecs-strings 2.3.0
+│   │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ ├─┬ @solana/rpc-types 2.3.0
+│   │ │ │ │ ├─┬ @solana/codecs-strings 2.3.0
+│   │ │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ │ └─┬ @solana/addresses 2.3.0
+│   │ │ │ │   └─┬ @solana/codecs-strings 2.3.0
+│   │ │ │ │     └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ └─┬ @solana/addresses 2.3.0
+│   │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ └─┬ @solana/rpc-types 2.3.0
+│   │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/rpc 2.3.0
+│   │ │ ├─┬ @solana/rpc-types 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/rpc-api 2.3.0
+│   │ │ │ ├─┬ @solana/rpc-types 2.3.0
+│   │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ ├─┬ @solana/addresses 2.3.0
+│   │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ ├─┬ @solana/keys 2.3.0
+│   │ │ │ │ └─┬ @solana/codecs-strings 2.3.0
+│   │ │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ ├─┬ @solana/transactions 2.3.0
+│   │ │ │ │ ├─┬ @solana/rpc-types 2.3.0
+│   │ │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ │ ├─┬ @solana/keys 2.3.0
+│   │ │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ │ ├─┬ @solana/addresses 2.3.0
+│   │ │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ │ ├─┬ @solana/transaction-messages 2.3.0
+│   │ │ │ │ │ ├─┬ @solana/rpc-types 2.3.0
+│   │ │ │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ │ │ └─┬ @solana/addresses 2.3.0
+│   │ │ │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ │ └─┬ @solana/codecs-strings 2.3.0
+│   │ │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ ├─┬ @solana/rpc-transformers 2.3.0
+│   │ │ │ │ └─┬ @solana/rpc-types 2.3.0
+│   │ │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ ├─┬ @solana/transaction-messages 2.3.0
+│   │ │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ │ └─┬ @solana/codecs-strings 2.3.0
+│   │ │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ └─┬ @solana/rpc-transformers 2.3.0
+│   │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/codecs 2.3.0
+│   │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/programs 2.3.0
+│   │ │ └─┬ @solana/addresses 2.3.0
+│   │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/accounts 2.3.0
+│   │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/rpc-types 2.3.0
+│   │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/signers 2.3.0
+│   │ │ ├─┬ @solana/keys 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/transaction-messages 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/transactions 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ └─┬ @solana/addresses 2.3.0
+│   │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/keys 2.3.0
+│   │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/addresses 2.3.0
+│   │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/transaction-messages 2.3.0
+│   │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/rpc-subscriptions 2.3.0
+│   │ │ ├─┬ @solana/rpc-types 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/rpc-transformers 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ └─┬ @solana/rpc-subscriptions-api 2.3.0
+│   │ │   ├─┬ @solana/rpc-types 2.3.0
+│   │ │   │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │   ├─┬ @solana/addresses 2.3.0
+│   │ │   │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │   ├─┬ @solana/keys 2.3.0
+│   │ │   │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │   ├─┬ @solana/rpc-transformers 2.3.0
+│   │ │   │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │   ├─┬ @solana/transaction-messages 2.3.0
+│   │ │   │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │   └─┬ @solana/transactions 2.3.0
+│   │ │     └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ ├─┬ @solana/transaction-confirmation 2.3.0
+│   │ │ ├─┬ @solana/rpc 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/keys 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/rpc-types 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/addresses 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/transaction-messages 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/rpc-subscriptions 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ ├─┬ @solana/transactions 2.3.0
+│   │ │ │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ │ └─┬ @solana/codecs-strings 2.3.0
+│   │ │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   │ └─┬ @solana/transactions 2.3.0
+│   │   └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│   └─┬ @trezor/blockchain-link 2.6.2
+│     ├─┬ @solana/kit 2.3.0
+│     │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│     ├─┬ @solana/rpc-types 2.3.0
+│     │ └── ✕ missing peer fastestsmallesttextencoderdecoder@^1.0.22
+│     └─┬ @solana-program/token-2022 0.4.2
+│       └── ✕ unmet peer @solana/sysvars@^2.1.0: found 5.5.1
+├─┬ react-native 0.84.1
+│ └─┬ @react-native/community-cli-plugin 0.84.1
+│   └── ✕ missing peer @react-native/metro-config@"*"
+└─┬ react-native-worklets 0.8.1
+  └── ✕ missing peer @react-native/metro-config@"*"
+Peer dependencies that should be installed:
+  @react-native/metro-config@"*"
+  fastestsmallesttextencoderdecoder@">=1.0.22 <2.0.0-0"
+Done in 10.6s using pnpm v10.26.1
+📦 App dir: artifacts/bsv-dex
+📦 Installing sub-package deps…
+Scope: all 14 workspace projects
+../.. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm instead" >&2; exit 1 ;; esac'
+../.. preinstall: Done
+Done in 2.2s using pnpm v10.26.1
+🎯 Vite detected — launching with --base /api/projects/9/run/proxy/
+🚀 Starting: pnpm exec vite --host 0.0.0.0 --port 4200 --strictPort --base /api/projects/9/run/proxy/
+1:06:58 PM [vite] warning: `esbuild` option was specified by "vite-plugin-node-polyfills" plugin. This option is deprecated, please use `oxc` instead.
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following esbuild options were set: `{
+  banner: "import __buffer_polyfill from 'vite-plugin-node-polyfills/shims/buffer'\n" +
+    'globalThis.Buffer = globalThis.Buffer || __buffer_polyfill\n' +
+    "import __global_polyfill from 'vite-plugin-node-polyfills/shims/global'\n" +
+    'globalThis.global = globalThis.global || __global_polyfill\n' +
+    "import __process_polyfill from 'vite-plugin-node-polyfills/shims/process'\n" +
+    'globalThis.process = globalThis.process || __process_polyfill\n'
+}`
+
+  VITE v8.0.7  ready in 293 ms
+  ➜  Local:   http://localhost:4200/api/projects/9/run/proxy/
+  ➜  Network: http://172.24.0.2:4200/api/projects/9/run/proxy/
+1:07:35 PM [vite] http proxy error: /api/projects/9/run/proxy/
+Error: connect EADDRNOTAVAIL 127.0.0.1:8080 - Local (0.0.0.0:0)
+    at internalConnect (node:net:1110:16)
+    at defaultTriggerAsyncIdScope (node:internal/async_hooks:472:18)
+    at GetAddrInfoReqWrap.emitLookup [as callback] (node:net:1523:9)
+    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:134:8)

@@ -22,7 +22,9 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
   const sseRef = useRef<EventSource | null>(null);
 
   const staticPreviewUrl = `${BASE}/api/projects/${projectId}/preview`;
-  const proxyUrl = `${BASE}/api/projects/${projectId}/run/proxy/`;
+  // Preview proxy lives at /preview/:id/ (outside /api) so Vite apps that
+  // proxy /api/* to their own backend don't intercept these requests.
+  const proxyUrl = `${BASE}/preview/${projectId}/`;
   const isRunning = status === "running";
   const isActive = status === "installing" || status === "starting" || status === "running";
   const liveUrl = isRunning ? proxyUrl : null;
