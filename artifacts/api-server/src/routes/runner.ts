@@ -443,7 +443,7 @@ http.createServer((req, res) => {
       // Use /preview/:id/ so the base path does NOT start with /api —
       // otherwise Vite projects that proxy /api/* to a backend intercept
       // their own preview requests and create a loop.
-      const proxyBase = `/preview/${projectId}/`;
+      const proxyBase = `/api/preview/${projectId}/`;
       const exec = pm === "pnpm" ? "pnpm exec" : "npx";
 
       // Prefer running Vite directly with --base so all asset/import paths are
@@ -615,7 +615,7 @@ function doProxy(req: Request, res: Response, urlPath: string) {
       const chunks: Buffer[] = [];
       proxyRes.on("data", c => chunks.push(c));
       proxyRes.on("end", () => {
-        const base = state.proxyBase ?? `/preview/${projectId}/`;
+        const base = state.proxyBase ?? `/api/preview/${projectId}/`;
         const html = injectBase(Buffer.concat(chunks).toString("utf-8"), base);
         res.end(html);
       });
@@ -645,7 +645,7 @@ router.use("/projects/:id/run/proxy", (req, res) => {
   doProxy(req, res as Response, req.url || "/");
 });
 
-// /preview/:id/* — main preview proxy (not under /api, avoids Vite's /api proxy rule)
+// /api/preview/:id/* — main preview proxy (under /api so Replit routes to this server)
 previewRouter.use("/:id", (req, res) => {
   doProxy(req, res as Response, req.url || "/");
 });

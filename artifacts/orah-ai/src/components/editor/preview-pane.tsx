@@ -25,9 +25,9 @@ export function PreviewPane({ projectId, projectName }: PreviewPaneProps) {
   const warmupRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const staticPreviewUrl = `${BASE}/api/projects/${projectId}/preview`;
-  // Preview proxy lives at /preview/:id/ (outside /api) so Vite apps that
-  // proxy /api/* to their own backend don't intercept these requests.
-  const proxyUrl = `${BASE}/preview/${projectId}/`;
+  // Preview proxy lives at /api/preview/:id/ so Replit routes it to the API
+  // server (port 8080). Bare /preview/* hits the OrahAI frontend instead.
+  const proxyUrl = `${BASE}/api/preview/${projectId}/`;
   const isRunning = status === "running";
   const isActive = status === "installing" || status === "starting" || status === "running";
   const liveUrl = isRunning ? proxyUrl : null;
@@ -95,7 +95,7 @@ export function PreviewPane({ projectId, projectName }: PreviewPaneProps) {
     setWarmingUp(true);
     let attempts = 0;
     function tryLoad() {
-      fetch(`${BASE}/preview/${projectId}/`, { method: "HEAD" })
+      fetch(`${BASE}/api/preview/${projectId}/`, { method: "HEAD" })
         .then(r => {
           if (r.ok) {
             setWarmingUp(false);
@@ -167,7 +167,7 @@ export function PreviewPane({ projectId, projectName }: PreviewPaneProps) {
             <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest shrink-0">Previewing:</span>
             <span className="text-[11px] font-mono font-semibold text-green-400 truncate">{projectName}</span>
             {isRunning && (
-              <span className="ml-auto text-[9px] font-mono text-zinc-600 truncate shrink-0">/preview/{projectId}/</span>
+              <span className="ml-auto text-[9px] font-mono text-zinc-600 truncate shrink-0">/api/preview/{projectId}/</span>
             )}
           </div>
         )}

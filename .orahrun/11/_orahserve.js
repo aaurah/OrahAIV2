@@ -3,7 +3,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const ROOT = __dirname;
-const PORT = 4201;
+const PORT = 4200;
 const MIME = {
   '.html':'text/html','.htm':'text/html','.css':'text/css',
   '.js':'text/javascript','.mjs':'text/javascript','.cjs':'text/javascript',

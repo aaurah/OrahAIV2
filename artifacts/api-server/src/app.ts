@@ -30,8 +30,9 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// /preview/:id/* must be outside /api so Vite's server.proxy for /api/* doesn't loop
-app.use("/preview", previewRouter);
+// /api/preview/:id/* — preview proxy under /api so Replit routes it to this server
+// (Replit path router sends /api/* → port 8080; bare /preview/* hits the frontend app)
+app.use("/api/preview", previewRouter);
 app.use("/api", router);
 
 export default app;
