@@ -6,6 +6,7 @@ import chatRouter from "./chat";
 import adminRouter from "./admin";
 import importRouter from "./import";
 import previewRouter from "./preview";
+import runnerRouter from "./runner";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(chatRouter);
 router.use(adminRouter);
 router.use(importRouter);
 router.use(previewRouter);
+router.use(runnerRouter);
 
 export default router;

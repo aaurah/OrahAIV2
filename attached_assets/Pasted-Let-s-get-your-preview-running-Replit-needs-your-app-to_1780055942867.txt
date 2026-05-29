@@ -1,0 +1,79 @@
+Let’s get your preview running. Replit needs your app to bind to 0.0.0.0 and use the PORT env var. Pick the setup that matches your project and update package.json. Then run: npm i && npm run dev
+
+If you’re not sure which one fits, paste your package.json and I’ll tailor it.
+
+Vite (React/Vue/etc.)
+- package.json:
+```json
+{
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port $PORT",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port $PORT",
+    "start": "npm run preview"
+  }
+}
+```
+- Optional vite.config.ts:
+```ts
+import { defineConfig } from "vite";
+export default defineConfig({
+  server: { host: true, port: Number(process.env.PORT) || 5173 },
+  preview: { host: true, port: Number(process.env.PORT) || 4173 }
+});
+```
+
+Next.js (TypeScript)
+- package.json:
+```json
+{
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0 -p $PORT",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p $PORT"
+  }
+}
+```
+
+Express/Node (serving built “dist”)
+- server.ts:
+```ts
+import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const port = Number(process.env.PORT) || 3000;
+
+const distDir = path.join(__dirname, "dist");
+app.use(express.static(distDir));
+app.get("*", (_req, res) => res.sendFile(path.join(distDir, "index.html")));
+
+app.listen(port, "0.0.0.0", () => console.log(`Listening on ${port}`));
+```
+- package.json (TypeScript dev + build):
+```json
+{
+  "scripts": {
+    "dev": "tsx watch server.ts",
+    "build": "tsc",
+    "start": "node build/server.js"
+  }
+}
+```
+- Install: npm i express; npm i -D typescript tsx @types/express
+- tsconfig.json should have "outDir": "build"
+
+Replit run button
+- If needed, create .replit with:
+```
+run = "npm run dev"
+```
+
+Now try:
+1) npm i
+2) npm run dev
+3) The webview should open automatically. If it doesn’t, paste your package.json and console output and I’ll fix it quickly.
