@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { Search, User, FolderCode, ArrowDown, Plus } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { useListProjects, useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
@@ -49,7 +50,10 @@ export function Home() {
     <div className="flex flex-col flex-1 bg-background min-h-full">
       {/* Header */}
       <div className="flex items-center justify-between px-5 pt-14 pb-4">
-        <h1 className="text-2xl font-bold text-foreground">Projects</h1>
+        <div className="flex items-center gap-3">
+          <Logo size="sm" />
+          <span className="text-sm font-semibold text-muted-foreground">Projects</span>
+        </div>
         <div className="flex items-center gap-3">
           <button className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
             <Search className="w-5 h-5" />

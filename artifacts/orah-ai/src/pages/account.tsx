@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { useTheme, THEMES } from "@/hooks/use-theme";
+import { Logo } from "@/components/logo";
 import {
   User, CreditCard, BarChart2, Pencil, Gift,
   Bell, HelpCircle, BookOpen, Info, Settings,
@@ -52,6 +53,12 @@ export function AccountPage() {
   return (
     <div className="flex-1 overflow-auto bg-background">
       <div className="max-w-2xl mx-auto px-4 pt-14 pb-8 space-y-5">
+
+        {/* Top logo bar */}
+        <div className="flex items-center justify-between pb-2">
+          <Logo size="sm" />
+          <span className="text-sm font-semibold text-muted-foreground">Account</span>
+        </div>
 
         {/* Profile header */}
         <div className="flex flex-col items-start gap-3 pb-2">
