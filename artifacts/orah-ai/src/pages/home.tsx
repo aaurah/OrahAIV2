@@ -49,7 +49,7 @@ export function Home() {
   return (
     <div className="flex flex-col flex-1 bg-background min-h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 pt-14 pb-4">
+      <div className="flex items-center justify-between px-5 pb-4 pt-safe">
         <div className="flex items-center gap-3">
           <Logo size="sm" />
           <span className="text-sm font-semibold text-muted-foreground">Projects</span>

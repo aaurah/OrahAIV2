@@ -12,12 +12,22 @@ export function AppLayout({ children }: { children: ReactNode }) {
   ];
 
   return (
-    <div className="flex flex-col min-h-[100dvh] bg-background text-foreground">
-      <main className="flex-1 flex flex-col overflow-hidden pb-[68px]">
+    <div className="flex flex-col bg-background text-foreground" style={{ minHeight: "100dvh" }}>
+      <main
+        className="flex-1 flex flex-col overflow-hidden"
+        style={{ paddingBottom: "calc(68px + env(safe-area-inset-bottom, 0px))" }}
+      >
         {children}
       </main>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-sm flex items-stretch h-[68px]">
+      {/* Bottom nav — sits above home bar on iOS */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-sm flex items-stretch"
+        style={{
+          height: "calc(68px + env(safe-area-inset-bottom, 0px))",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+        }}
+      >
         {tabs.map((tab) => {
           const active = location === tab.href;
 
@@ -26,7 +36,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <Link key={tab.href} href={tab.href} className="flex-1 flex items-center justify-center">
                 <div className="flex flex-col items-center gap-1">
                   <div
-                    className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all"
+                    className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all active:scale-95"
                     style={{
                       background: active ? "#22c55e" : "#16a34a",
                       boxShadow: active
@@ -36,7 +46,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   >
                     <Plus className="w-5 h-5 text-black" strokeWidth={2.5} />
                   </div>
-                  <span className={`text-[10px] font-medium ${active ? "text-[#4ade80]" : "text-muted-foreground"}`}>
+                  <span className="text-[10px] font-medium" style={{ color: active ? "#4ade80" : undefined }}>
                     {tab.label}
                   </span>
                 </div>
@@ -45,7 +55,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           }
 
           return (
-            <Link key={tab.href} href={tab.href} className="flex-1 flex items-center justify-center">
+            <Link key={tab.href} href={tab.href} className="flex-1 flex items-center justify-center active:opacity-70">
               <div className="flex flex-col items-center gap-1">
                 <tab.icon
                   className="w-5 h-5 transition-colors"

@@ -72,7 +72,7 @@ export function CreatePage() {
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Top bar */}
-      <div className="flex items-center justify-between px-5 pt-14 pb-3 flex-shrink-0">
+      <div className="flex items-center justify-between px-5 pb-3 flex-shrink-0 pt-safe">
         <Logo size="sm" />
         <div className="flex items-center gap-3">
           <button className="w-8 h-8 flex items-center justify-center text-muted-foreground">

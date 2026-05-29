@@ -245,10 +245,25 @@
 @layer base {
   * {
     @apply border-border;
+    /* Remove tap flash on mobile */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  html, body {
+    /* Prevent bounce overscroll on iOS */
+    overscroll-behavior: none;
+    height: 100%;
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
     transition: background-color 0.2s ease, color 0.2s ease;
+    /* Smooth native scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
+  }
+  #root {
+    height: 100%;
+    /* Full height including notch area */
+    min-height: 100dvh;
   }
 }
 
@@ -267,5 +282,15 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+  /* Safe area utilities for notch / home bar */
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pt-safe {
+    padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
   }
 }

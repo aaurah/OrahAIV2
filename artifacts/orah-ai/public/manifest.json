@@ -1,0 +1,33 @@
+{
+  "name": "OrahAI",
+  "short_name": "OrahAI",
+  "description": "AI-powered coding platform",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080808",
+  "theme_color": "#22c55e",
+  "categories": ["productivity", "developer"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Create Project",
+      "short_name": "Create",
+      "url": "/create",
+      "description": "Start a new project"
+    },
+    {
+      "name": "My Projects",
+      "short_name": "Projects",
+      "url": "/",
+      "description": "View all projects"
+    }
+  ]
+}
