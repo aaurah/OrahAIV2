@@ -1,0 +1,94 @@
+📂 Writing project files…
+✅ Files ready at /home/runner/workspace/.orahrun/7
+🔍 Package manager: pnpm
+📦 Running pnpm install…
+Scope: all 13 workspace projects
+ WARN  Ignoring broken lockfile at /home/runner/workspace/.orahrun/7: The lockfile at "/home/runner/workspace/.orahrun/7/pnpm-lock.yaml" is broken: Cannot convert undefined or null to object
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 124, reused 113, downloaded 0, added 0
+Progress: resolved 350, reused 290, downloaded 0, added 0
+Progress: resolved 542, reused 514, downloaded 0, added 0
+Progress: resolved 884, reused 834, downloaded 0, added 0
+Progress: resolved 1208, reused 1111, downloaded 0, added 0
+Progress: resolved 1510, reused 1413, downloaded 0, added 0
+Progress: resolved 1629, reused 1533, downloaded 0, added 0
+Progress: resolved 1636, reused 1540, downloaded 0, added 0
+ WARN  9 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuild-kit/esm-loader@2.6.5, @safe-global/safe-gateway-typescript-sdk@3.23.1, glob@7.2.3, glob@8.1.0, inflight@1.0.6, lodash.isequal@4.5.0, lodash@4.18.0, rimraf@3.0.2
+Packages: +1550
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1636, reused 1540, downloaded 0, added 210
+Progress: resolved 1636, reused 1540, downloaded 0, added 497
+Progress: resolved 1636, reused 1540, downloaded 0, added 772
+Progress: resolved 1636, reused 1540, downloaded 0, added 963
+Progress: resolved 1636, reused 1540, downloaded 0, added 1172
+Progress: resolved 1636, reused 1540, downloaded 0, added 1181
+Progress: resolved 1636, reused 1540, downloaded 0, added 1204
+Progress: resolved 1636, reused 1540, downloaded 0, added 1549
+Progress: resolved 1636, reused 1540, downloaded 0, added 1550, done
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm instead" >&2; exit 1 ;; esac'
+. preinstall: Done
+ WARN  Issues with peer dependencies found
+artifacts/api-server
+└─┬ esbuild-plugin-pino 2.3.3
+  └── ✕ unmet peer esbuild@">=0.25.0 <=0.25.8": found 0.28.0
+
+artifacts/aura-dex-mobile
+├─┬ react-native 0.84.1
+│ └─┬ @react-native/community-cli-plugin 0.84.1
+│   └── ✕ missing peer @react-native/metro-config@"*"
+├─┬ react-native-worklets 0.8.1
+│ └── ✕ missing peer @react-native/metro-config@"*"
+└─┬ expo 55.0.26
+  └─┬ expo-asset 55.0.17
+    └─┬ @expo/image-utils 0.8.14
+      └─┬ @expo/require-utils 55.0.5
+        └── ✕ unmet peer typescript@"^5.0.0 || ^5.0.0-0": found 6.0.3
+Peer dependencies that should be installed:
+  @react-native/metro-config@"*"
+
+dependencies:
++ stripe 22.2.0
++ stripe-replit-sync 1.0.0
+
+devDependencies:
++ prettier 3.8.3
++ typescript 6.0.3
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @reown/appkit@1.8.20, keccak@3.0.4.                 │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 18.4s using pnpm v10.26.1
+📦 App dir: artifacts/bsv-dex
+📦 Installing sub-package deps…
+Scope: all 13 workspace projects
+../.. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm instead" >&2; exit 1 ;; esac'
+../.. preinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @reown/appkit@1.8.20, keccak@3.0.4.                 │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.9s using pnpm v10.26.1
+🚀 Starting: pnpm run dev
+
+> @workspace/bsv-dex@0.0.0 dev /home/runner/workspace/.orahrun/7/artifacts/bsv-dex
+> fuser -k ${PORT:-20180}/tcp 2>/dev/null; sleep 1; vite --config vite.config.ts --host 0.0.0.0 --port ${PORT:-20180} --strictPort
+12:31:07 PM [vite] warning: `esbuild` option was specified by "vite-plugin-node-polyfills" plugin. This option is deprecated, please use `oxc` instead.
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following esbuild options were set: `{
+  banner: "import __buffer_polyfill from 'vite-plugin-node-polyfills/shims/buffer'\n" +
+    'globalThis.Buffer = globalThis.Buffer || __buffer_polyfill\n' +
+    "import __global_polyfill from 'vite-plugin-node-polyfills/shims/global'\n" +
+    'globalThis.global = globalThis.global || __global_polyfill\n' +
+    "import __process_polyfill from 'vite-plugin-node-polyfills/shims/process'\n" +
+    'globalThis.process = globalThis.process || __process_polyfill\n'
+}`
+
+  VITE v8.0.14  ready in 1049 ms
+  ➜  Local:   http://localhost:4200/
+  ➜  Network: http://172.24.0.2:4200/
+12:31:08 PM [vite] (client) [optimizer] bundling dependencies...
