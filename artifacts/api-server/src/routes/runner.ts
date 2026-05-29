@@ -61,11 +61,19 @@ function findProjectRoot(files: { name: string; path: string }[]): string {
   return root;
 }
 
+// Files that must NEVER be written to the runner sandbox — they would cause
+// Replit to auto-register the project's files as new OrahAI artifacts/workflows.
+const BLOCKED_FILENAMES = new Set(["artifact.toml", ".replit", "replit.nix", ".workflow"]);
+
 async function writeFiles(projectId: number, outDir: string) {
   const files = await db.select().from(filesTable).where(eq(filesTable.projectId, projectId));
   const root = findProjectRoot(files);
 
   for (const f of files) {
+    // Skip files that would cause Replit to register stray artifacts
+    const basename = nodePath.basename(f.path);
+    if (BLOCKED_FILENAMES.has(basename)) continue;
+
     let rel = f.path;
     if (root && rel.startsWith(root)) rel = rel.slice(root.length);
     const abs = nodePath.join(outDir, rel);
@@ -290,6 +298,85 @@ router.post("/projects/:id/run", async (req, res) => {
       pushLog(state, "📂 Writing project files…");
       await writeFiles(projectId, dir);
       pushLog(state, `✅ Files ready at ${dir}`);
+
+      // ── Static app shortcut (no package.json) ───────────────────────────────
+      // AI-generated apps (pure HTML/CSS/JS) have no package.json.
+      // Running npm/pnpm install on them fails because they inherit the OrahAI
+      // workspace config. Instead, serve them with a tiny inline Node.js server.
+      const hasPkg = await fs.access(nodePath.join(dir, "package.json")).then(() => true).catch(() => false);
+      if (!hasPkg) {
+        pushLog(state, "⚡ No package.json — serving as static site");
+        const serverScript = `
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const ROOT = __dirname;
+const PORT = ${port};
+const MIME = {
+  '.html':'text/html','.htm':'text/html','.css':'text/css',
+  '.js':'text/javascript','.mjs':'text/javascript','.cjs':'text/javascript',
+  '.json':'application/json','.svg':'image/svg+xml','.png':'image/png',
+  '.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif',
+  '.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2',
+  '.ttf':'font/ttf','.mp4':'video/mp4','.webm':'video/webm',
+};
+http.createServer((req, res) => {
+  let url = req.url.split('?')[0];
+  if (url === '/' || url === '') url = '/index.html';
+  // Strip any base-path prefix that may be injected
+  const file = path.join(ROOT, url);
+  if (!file.startsWith(ROOT)) { res.writeHead(403); res.end('Forbidden'); return; }
+  const ext = path.extname(file).toLowerCase();
+  try {
+    const data = fs.readFileSync(file);
+    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' });
+    res.end(data);
+  } catch {
+    try {
+      const data = fs.readFileSync(path.join(ROOT, 'index.html'));
+      res.writeHead(200, { 'Content-Type': 'text/html', 'Access-Control-Allow-Origin': '*' });
+      res.end(data);
+    } catch { res.writeHead(404); res.end('Not found'); }
+  }
+}).listen(PORT, '0.0.0.0', () => {
+  console.log('  ➜  Local:   http://localhost:' + PORT + '/');
+  console.log('✅ Static server ready');
+});
+`;
+        await fs.writeFile(nodePath.join(dir, "_orahserve.js"), serverScript);
+
+        // Mark state before spawning so proxy knows this is a simple server (no base rewriting)
+        state.useFullPath = false;
+        state.proxyBase = undefined;
+
+        broadcast(state, { type: "status", status: "starting" });
+        state.status = "starting";
+
+        const proc = spawn("node", ["_orahserve.js"], {
+          cwd: dir,
+          env: { ...process.env, NODE_ENV: "development" },
+          shell: false,
+        });
+        state.proc = proc;
+        proc.stdout.on("data", (d: Buffer) => {
+          const text = d.toString().trimEnd();
+          pushLog(state, text);
+          if (state.status === "starting" && (text.includes("ready") || text.includes("Local:"))) {
+            state.status = "running";
+            broadcast(state, { type: "status", status: "running", port });
+          }
+        });
+        proc.stderr.on("data", (d: Buffer) => pushLog(state, d.toString().trimEnd()));
+        proc.on("close", (code) => {
+          const isError = code !== 0 && state.status !== "stopped";
+          state.status = isError ? "error" : "stopped";
+          broadcast(state, { type: "status", status: state.status });
+          state.sseClients.forEach(c => { try { c.end(); } catch {} });
+          state.sseClients = [];
+          runners.delete(projectId);
+        });
+        return; // Skip the rest of the runner (install, vite, etc.)
+      }
 
       // ── Detect package manager ──────────────────────────────────────────────
       const pm = await detectPM(dir);

@@ -1,0 +1,59 @@
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: #121212;
+    color: #ffffff;
+    margin: 0;
+    padding: 20px;
+}
+.container {
+    max-width: 600px;
+    margin: auto;
+    text-align: center;
+}
+h1 {
+    margin-bottom: 20px;
+}
+.form-group {
+    margin-bottom: 20px;
+}
+input[type='text'] {
+    padding: 10px;
+    width: 70%;
+    border: none;
+    border-radius: 5px;
+    margin-right: 10px;
+    background-color: #333;
+    color: #fff;
+}
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    background-color: #6200ea;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+button:hover {
+    background-color: #3700b3;
+}
+.weather-results {
+    margin-top: 20px;
+}
+.forecast { 
+    background: #1e1e1e; 
+    border-radius: 8px; 
+    padding: 15px; 
+    margin: 10px 0;
+}
+.forecast h2 {
+    margin: 0;
+}
+.forecast p {
+    margin: 5px 0;
+}
+@media (max-width: 600px) {
+    input[type='text'] {
+        width: 60%;
+    }
+}
