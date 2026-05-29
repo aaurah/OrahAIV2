@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import { AppLayout } from "@/components/layout/app-layout";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Home } from "@/pages/home";
+import { CreatePage } from "@/pages/create";
 import { ProjectWorkspace } from "@/pages/project";
 import { ChatScreen } from "@/pages/chat";
 import { AdminPanel } from "@/pages/admin";
@@ -28,10 +29,13 @@ function Router() {
           <Home />
         </AppLayout>
       </Route>
-      <Route path="/projects/:id">
+      <Route path="/create">
         <AppLayout>
-          <ProjectWorkspace />
+          <CreatePage />
         </AppLayout>
+      </Route>
+      <Route path="/projects/:id">
+        <ProjectWorkspace />
       </Route>
       <Route path="/projects/:id/chat">
         <ChatScreen />

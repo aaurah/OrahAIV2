@@ -1,98 +1,62 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { TerminalSquare, LayoutDashboard, Users, UserCircle, Palette } from "lucide-react";
-import { useTheme, THEMES } from "@/hooks/use-theme";
-
-const THEME_ACCENT: Record<string, string> = {
-  amoled: "text-cyan-400",
-  dark: "text-cyan-400",
-  "night-yellow": "text-amber-400",
-  light: "text-teal-600",
-  system: "text-cyan-400",
-};
+import { LayoutGrid, Plus, User } from "lucide-react";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  const { theme } = useTheme();
-  const accentClass = THEME_ACCENT[theme] ?? "text-primary";
 
-  const navItems = [
-    { href: "/", icon: LayoutDashboard, label: "Projects" },
-    { href: "/admin", icon: Users, label: "Admin" },
-    { href: "/account", icon: UserCircle, label: "Account" },
+  const tabs = [
+    { href: "/", icon: LayoutGrid, label: "Projects" },
+    { href: "/create", icon: Plus, label: "Create", isCenter: true },
+    { href: "/account", icon: User, label: "Account" },
   ];
 
   return (
-    <div className="min-h-screen flex bg-background text-foreground selection:bg-primary/30">
-      {/* Sidebar — hidden on mobile */}
-      <div className="w-16 md:w-64 border-r border-border bg-card flex-col justify-between hidden sm:flex transition-all duration-300 flex-shrink-0">
-        <div>
-          {/* Logo */}
-          <div className="p-4 md:p-6 flex items-center gap-3">
-            <div className="w-8 h-8 rounded bg-primary/10 flex items-center justify-center flex-shrink-0">
-              <TerminalSquare className={`w-5 h-5 ${accentClass}`} />
-            </div>
-            <span className={`font-mono font-bold tracking-tight text-lg hidden md:block ${accentClass}`}>
-              OrahAI
-            </span>
-          </div>
+    <div className="flex flex-col min-h-[100dvh] bg-background text-foreground">
+      <main className="flex-1 flex flex-col overflow-hidden pb-[68px]">
+        {children}
+      </main>
 
-          {/* Nav */}
-          <nav className="mt-4 px-2 md:px-3 space-y-1">
-            {navItems.map((item) => {
-              const active = location === item.href;
-              return (
-                <Link key={item.href} href={item.href}>
+      <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-sm flex items-stretch h-[68px]">
+        {tabs.map((tab) => {
+          const active = location === tab.href;
+
+          if (tab.isCenter) {
+            return (
+              <Link key={tab.href} href={tab.href} className="flex-1 flex items-center justify-center">
+                <div className="flex flex-col items-center gap-1">
                   <div
-                    className={`flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer transition-colors ${
+                    className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all ${
                       active
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                        ? "bg-primary shadow-[0_0_20px_rgba(var(--primary),0.5)]"
+                        : "bg-primary/80 hover:bg-primary"
                     }`}
                   >
-                    <item.icon className="w-5 h-5 flex-shrink-0" />
-                    <span className="hidden md:block font-medium text-sm">{item.label}</span>
+                    <Plus className="w-5 h-5 text-primary-foreground" strokeWidth={2.5} />
                   </div>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        {/* Bottom: current theme badge */}
-        <div className="p-4">
-          <Link href="/account">
-            <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer transition-colors">
-              <Palette className="w-4 h-4 flex-shrink-0" />
-              <span className="hidden md:block text-xs font-medium truncate">
-                Theme: {THEMES.find(t => t.value === theme)?.label}
-              </span>
-            </div>
-          </Link>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden min-h-[100dvh]">
-        {children}
-
-        {/* Mobile bottom nav */}
-        <nav className="sm:hidden border-t border-border bg-card flex items-stretch">
-          {navItems.map((item) => {
-            const active = location === item.href;
-            return (
-              <Link key={item.href} href={item.href} className="flex-1">
-                <div className={`flex flex-col items-center gap-1 py-3 transition-colors ${
-                  active ? "text-primary" : "text-muted-foreground"
-                }`}>
-                  <item.icon className="w-5 h-5" />
-                  <span className="text-[10px] font-medium">{item.label}</span>
+                  <span className={`text-[10px] font-medium ${active ? "text-primary" : "text-muted-foreground"}`}>
+                    {tab.label}
+                  </span>
                 </div>
               </Link>
             );
-          })}
-        </nav>
-      </main>
+          }
+
+          return (
+            <Link key={tab.href} href={tab.href} className="flex-1 flex items-center justify-center">
+              <div className="flex flex-col items-center gap-1">
+                <tab.icon
+                  className={`w-5 h-5 transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}
+                  strokeWidth={active ? 2.5 : 2}
+                />
+                <span className={`text-[10px] font-medium ${active ? "text-primary" : "text-muted-foreground"}`}>
+                  {tab.label}
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

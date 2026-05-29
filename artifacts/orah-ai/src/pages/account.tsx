@@ -1,9 +1,10 @@
+import { useState } from "react";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { useTheme, THEMES } from "@/hooks/use-theme";
 import {
   User, CreditCard, BarChart2, Pencil, Gift,
   Bell, HelpCircle, BookOpen, Info, Settings,
-  LogOut, ExternalLink, ChevronRight, Palette
+  LogOut, ExternalLink, ChevronRight, ChevronDown, Palette
 } from "lucide-react";
 
 const MENU_SECTIONS = [
@@ -45,16 +46,17 @@ const MENU_SECTIONS = [
 
 export function AccountPage() {
   const { theme } = useTheme();
-  const currentThemeLabel = THEMES.find(t => t.value === theme)?.label ?? "Dark";
+  const currentThemeLabel = THEMES.find((t) => t.value === theme)?.label ?? "Dark";
+  const [themeOpen, setThemeOpen] = useState(false);
 
   return (
     <div className="flex-1 overflow-auto bg-background">
-      <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
+      <div className="max-w-2xl mx-auto px-4 pt-14 pb-8 space-y-5">
 
         {/* Profile header */}
-        <div className="flex flex-col items-start gap-3 pb-4">
-          <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center border border-border">
-            <span className="text-2xl font-bold font-mono text-foreground">OR</span>
+        <div className="flex flex-col items-start gap-3 pb-2">
+          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center border border-border">
+            <span className="text-2xl font-bold text-foreground">OR</span>
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -81,13 +83,13 @@ export function AccountPage() {
                 {section.label}
               </p>
             )}
-            <div className="rounded-xl overflow-hidden border border-border divide-y divide-border bg-card">
+            <div className="rounded-2xl overflow-hidden border border-border divide-y divide-border bg-card">
               {section.items.map((item, ii) => (
                 <button
                   key={ii}
                   className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/60 transition-colors text-left"
                 >
-                  <item.icon className="w-4.5 h-4.5 text-muted-foreground flex-shrink-0" />
+                  <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                   <span className="flex-1 text-sm text-foreground font-medium">{item.label}</span>
                   {item.external && <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />}
                   {item.chevron && !item.external && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
@@ -97,24 +99,42 @@ export function AccountPage() {
           </div>
         ))}
 
-        {/* THEME section */}
-        <div className="space-y-2">
-          <p className="text-[11px] font-semibold tracking-widest text-muted-foreground px-1 uppercase flex items-center gap-2">
-            <Palette className="w-3 h-3" />
-            Theme
+        {/* THEME section — collapsed row + expander */}
+        <div className="space-y-1">
+          <p className="text-[11px] font-semibold tracking-widest text-muted-foreground px-1 mb-2 uppercase">
+            THEME
           </p>
-          <ThemeSwitcher />
+          <div className="rounded-2xl overflow-hidden border border-border bg-card">
+            <button
+              className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/60 transition-colors text-left"
+              onClick={() => setThemeOpen(!themeOpen)}
+            >
+              <Palette className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              <span className="flex-1 text-sm text-foreground font-medium">Theme</span>
+              <span className="text-sm text-muted-foreground mr-1">{currentThemeLabel}</span>
+              {themeOpen ? (
+                <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+              )}
+            </button>
+            {themeOpen && (
+              <div className="border-t border-border px-4 py-4">
+                <ThemeSwitcher />
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Log out */}
-        <div className="rounded-xl overflow-hidden border border-border bg-card">
+        <div className="rounded-2xl overflow-hidden border border-border bg-card">
           <button className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-destructive/10 transition-colors text-left">
-            <LogOut className="w-4.5 h-4.5 text-destructive flex-shrink-0" />
+            <LogOut className="w-4 h-4 text-destructive flex-shrink-0" />
             <span className="flex-1 text-sm font-medium text-destructive">Log Out</span>
           </button>
         </div>
 
-        <div className="pb-8" />
+        <div className="pb-4" />
       </div>
     </div>
   );
