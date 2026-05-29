@@ -17,6 +17,7 @@ import {
   Menu,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { ImportModal } from "@/components/import-modal";
 import { useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -35,6 +36,7 @@ export function CreatePage() {
   const [prompt, setPrompt] = useState("");
   const [planMode, setPlanMode] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [, navigate] = useLocation();
   const createProject = useCreateProject();
@@ -94,7 +96,8 @@ export function CreatePage() {
       {/* Import from GitHub */}
       <div className="flex justify-center px-5 pb-4 flex-shrink-0">
         <button
-          className="flex items-center gap-2 px-4 py-2 rounded-full text-sm text-foreground font-medium hover:bg-secondary/60 transition-colors"
+          onClick={() => setImportOpen(true)}
+          className="flex items-center gap-2 px-4 py-2 rounded-full text-sm text-foreground font-medium hover:bg-secondary/60 active:scale-95 transition-all"
           style={{
             border: "1px solid rgba(239,68,68,0.4)",
             background: "rgba(239,68,68,0.06)",
@@ -102,9 +105,11 @@ export function CreatePage() {
           }}
         >
           <Github className="w-4 h-4" style={{ color: "#f87171" }} />
-          Import from GitHub
+          Import from GitHub / Replit
         </button>
       </div>
+
+      <ImportModal open={importOpen} onClose={() => setImportOpen(false)} />
 
       {/* Center content — scrollable */}
       <div className="flex-1 overflow-y-auto flex flex-col items-center justify-center px-6 min-h-0">
