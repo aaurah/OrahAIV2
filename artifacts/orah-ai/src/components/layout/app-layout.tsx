@@ -26,15 +26,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <Link key={tab.href} href={tab.href} className="flex-1 flex items-center justify-center">
                 <div className="flex flex-col items-center gap-1">
                   <div
-                    className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all ${
-                      active
-                        ? "bg-primary shadow-[0_0_20px_rgba(var(--primary),0.5)]"
-                        : "bg-primary/80 hover:bg-primary"
-                    }`}
+                    className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all"
+                    style={{
+                      background: active ? "#22c55e" : "#16a34a",
+                      boxShadow: active
+                        ? "0 0 18px 4px rgba(34,197,94,0.55), 0 0 6px 1px rgba(34,197,94,0.3)"
+                        : "0 0 8px 2px rgba(34,197,94,0.2)",
+                    }}
                   >
-                    <Plus className="w-5 h-5 text-primary-foreground" strokeWidth={2.5} />
+                    <Plus className="w-5 h-5 text-black" strokeWidth={2.5} />
                   </div>
-                  <span className={`text-[10px] font-medium ${active ? "text-primary" : "text-muted-foreground"}`}>
+                  <span className={`text-[10px] font-medium ${active ? "text-[#4ade80]" : "text-muted-foreground"}`}>
                     {tab.label}
                   </span>
                 </div>

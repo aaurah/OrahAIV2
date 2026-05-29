@@ -55,8 +55,15 @@ export function AccountPage() {
 
         {/* Profile header */}
         <div className="flex flex-col items-start gap-3 pb-2">
-          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center border border-border">
-            <span className="text-2xl font-bold text-foreground">OR</span>
+          <div
+            className="w-20 h-20 rounded-full flex items-center justify-center"
+            style={{
+              background: "rgba(34,197,94,0.12)",
+              border: "2px solid rgba(34,197,94,0.5)",
+              boxShadow: "0 0 18px 4px rgba(34,197,94,0.25), inset 0 0 12px 2px rgba(34,197,94,0.1)",
+            }}
+          >
+            <span className="text-2xl font-bold" style={{ color: "#4ade80" }}>OR</span>
           </div>
           <div>
             <div className="flex items-center gap-2">

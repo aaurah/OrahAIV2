@@ -78,8 +78,15 @@ export function CreatePage() {
           <button className="w-8 h-8 flex items-center justify-center text-muted-foreground">
             <Menu className="w-5 h-5" />
           </button>
-          <button className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-            <User className="w-4 h-4 text-primary" />
+          <button
+            className="w-8 h-8 rounded-full flex items-center justify-center transition-all"
+            style={{
+              background: "rgba(34,197,94,0.15)",
+              border: "1.5px solid rgba(34,197,94,0.5)",
+              boxShadow: "0 0 8px 2px rgba(34,197,94,0.2)",
+            }}
+          >
+            <User className="w-4 h-4" style={{ color: "#4ade80" }} />
           </button>
         </div>
       </div>
