@@ -1,0 +1,42 @@
+📂 Writing project files…
+✅ Files ready at /tmp/orahrun_7_1780057519801
+🔍 Package manager: pnpm
+📦 Running pnpm install…
+Scope: all 13 workspace projects
+ WARN  Ignoring broken lockfile at /tmp/orahrun_7_1780057519801: The lockfile at "/tmp/orahrun_7_1780057519801/pnpm-lock.yaml" is broken: Cannot convert undefined or null to object
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 111, reused 111, downloaded 0, added 0
+Progress: resolved 291, reused 266, downloaded 0, added 0
+Progress: resolved 549, reused 515, downloaded 0, added 0
+Progress: resolved 776, reused 712, downloaded 0, added 0
+Progress: resolved 1156, reused 1060, downloaded 0, added 0
+Progress: resolved 1393, reused 1292, downloaded 0, added 0
+Progress: resolved 1620, reused 1523, downloaded 0, added 0
+Progress: resolved 1628, reused 1532, downloaded 0, added 0
+ WARN  9 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuild-kit/esm-loader@2.6.5, @safe-global/safe-gateway-typescript-sdk@3.23.1, glob@7.2.3, glob@8.1.0, inflight@1.0.6, lodash.isequal@4.5.0, lodash@4.18.0, rimraf@3.0.2
+Progress: resolved 1636, reused 1540, downloaded 0, added 0
+Packages: +1550
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1636, reused 1540, downloaded 0, added 2
+Progress: resolved 1636, reused 1540, downloaded 0, added 49
+Progress: resolved 1636, reused 1540, downloaded 0, added 145
+Progress: resolved 1636, reused 1540, downloaded 0, added 151
+Progress: resolved 1636, reused 1540, downloaded 0, added 277
+Progress: resolved 1636, reused 1540, downloaded 0, added 281
+Progress: resolved 1636, reused 1540, downloaded 0, added 284
+Progress: resolved 1636, reused 1540, downloaded 0, added 287
+Progress: resolved 1636, reused 1540, downloaded 0, added 291
+Progress: resolved 1636, reused 1540, downloaded 0, added 332
+Progress: resolved 1636, reused 1540, downloaded 0, added 377
+Progress: resolved 1636, reused 1540, downloaded 0, added 424
+Progress: resolved 1636, reused 1540, downloaded 0, added 436
+Progress: resolved 1636, reused 1540, downloaded 0, added 447
+Progress: resolved 1636, reused 1540, downloaded 0, added 455
+ ERR_PNPM_Unknown system error -122  Unknown system error -122: Unknown system error -122, copyfile '/home/runner/workspace/.local/share/pnpm/store/v10/files/38/668ff9162217b56e7b379b585203a091c816b1ebc3cc6e2114ac3ddda160250b0f0a0ddd350f3748219fdc882f2738726ba5d7db805b1c429c22f779dcb6d4' -> '/tmp/orahrun_7_1780057519801/node_modules/.pnpm/react-icons@5.6.0_react@19.2.4/node_modules/react-icons_tmp_17490/pi/index.js'
+❌ pnpm install failed (exit 1)
+Progress: resolved 1636, reused 1540, downloaded 0, added 424
+Progress: resolved 1636, reused 1540, downloaded 0, added 436
+Progress: resolved 1636, reused 1540, downloaded 0, added 447
+Progress: resolved 1636, reused 1540, downloaded 0, added 455
+ ERR_PNPM_Unknown system error -122  Unknown system error -122: Unknown system error -122, copyfile '/home/runner/workspace/.local/share/pnpm/store/v10/files/38/668ff9162217b56e7b379b585203a091c816b1ebc3cc6e2114ac3ddda160250b0f0a0ddd350f3748219fdc882f2738726ba5d7db805b1c429c22f779dcb6d4' -> '/tmp/orahrun_7_1780057519801/node_modules/.pnpm/react-icons@5.6.0_react@19.2.4/node_modules/react-icons_tmp_17490/pi/index.js'
+❌ pnpm install failed (exit 1) Progress: resolved 1636, reused 1540, downloaded 0, added 424 Progress: resolved 1636, reused 1540, downloaded 0, added 436 Progress: resolved 1636, reused 1540, downloaded 0, added 447 Progress: resolved 1636, reused 1540, downloaded 0, added 455  ERR_PNPM_Unknown system error -122  Unknown system error -122: Unknown system error -122, copyfile '/home/runner/workspace/.local/share/pnpm/store/v10/files/38/668ff9162217b56e7b379b585203a091c816b1ebc3cc6e2114ac3ddda160250b0f0a0ddd350f3748219fdc882f2738726ba5d7db805b1c429c22f779dcb6d4' -> '/tmp/orahrun_7_1780057519801/node_modules/.pnpm/react-icons@5.6.0_react@19.2.4/node_modules/react-icons_tmp_17490/pi/index.js

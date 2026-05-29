@@ -215,7 +215,9 @@ router.post("/projects/:id/run", async (req, res) => {
   }
 
   const port = allocPort();
-  const dir = `/tmp/orahrun_${projectId}_${Date.now()}`;
+  // Use workspace dir (same filesystem as pnpm store) so pnpm uses hardlinks, not copies.
+  // Reusing the same dir per project also lets pnpm skip unchanged packages on re-runs.
+  const dir = `/home/runner/workspace/.orahrun/${projectId}`;
   const state: RunState = { status: "installing", port, proc: null, logs: [], sseClients: [], dir };
   runners.set(projectId, state);
 
@@ -242,7 +244,7 @@ router.post("/projects/:id/run", async (req, res) => {
 
       // ── Install ─────────────────────────────────────────────────────────────
       const installArgs: Record<string, string[]> = {
-        pnpm: ["install", "--prefer-offline", "--no-frozen-lockfile"],
+        pnpm: ["install", "--prefer-offline", "--no-frozen-lockfile", "--no-optional"],
         yarn: ["install", "--prefer-offline"],
         bun:  ["install"],
         npm:  ["install", "--prefer-offline", "--no-audit", "--no-fund", "--legacy-peer-deps"],
