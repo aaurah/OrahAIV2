@@ -244,7 +244,7 @@ router.post("/projects/:id/run", async (req, res) => {
 
       // ── Install ─────────────────────────────────────────────────────────────
       const installArgs: Record<string, string[]> = {
-        pnpm: ["install", "--prefer-offline", "--no-frozen-lockfile", "--no-optional"],
+        pnpm: ["install", "--prefer-offline", "--no-frozen-lockfile"],
         yarn: ["install", "--prefer-offline"],
         bun:  ["install"],
         npm:  ["install", "--prefer-offline", "--no-audit", "--no-fund", "--legacy-peer-deps"],

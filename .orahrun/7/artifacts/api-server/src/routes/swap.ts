@@ -1,0 +1,483 @@
+/**
+ * swap.ts — AMM swap settlement with proper ledger accounting.
+ *
+ * For each swap:
+ *  1. Check user's available balance of assetIn.
+ *  2. Debit assetIn from available.
+ *  3. Credit assetOut to available.
+ *  4. All in one atomic DB transaction.
+ *
+ * The AMM price is computed from the marketsTable (same prices the chart shows).
+ * A 0.3% fee is deducted from the output amount.
+ */
+
+import { Router, type IRouter } from "express";
+import { db } from "@workspace/db";
+import { marketsTable } from "@workspace/db/schema";
+import { or, eq } from "drizzle-orm";
+import {
+  settleSwap,
+} from "../lib/ledger.js";
+import { recordPlatformFee } from "../lib/feeCollector.js";
+import { getHybridRoute } from "../lib/hybridRouter.js";
+import { leRequest, AFFILIATE_ID } from "../lib/lePriceCache.js";
+import { logger } from "../lib/logger.js";
+
+const router: IRouter = Router();
+
+const FEE_PCT = 0.003; // 0.3%
+
+// ── POST /swap/quote ───────────────────────────────────────────────────────────
+// Returns an estimated output amount without mutating any state.
+router.post("/swap/quote", async (req, res) => {
+  const { assetIn, assetOut, amountIn } = req.body ?? {};
+  if (!assetIn || !assetOut || !amountIn) {
+    res.status(400).json({ error: "assetIn, assetOut, amountIn are required" });
+    return;
+  }
+
+  try {
+    const rate = await resolveRate(assetIn.toUpperCase(), assetOut.toUpperCase());
+    if (!rate) {
+      res.status(422).json({ error: "No price available for this pair" });
+      return;
+    }
+
+    const amtIn   = parseFloat(amountIn);
+    const grossOut = amtIn * rate;
+    const fee      = grossOut * FEE_PCT;
+    const amtOut   = grossOut - fee;
+
+    res.json({
+      assetIn:    assetIn.toUpperCase(),
+      assetOut:   assetOut.toUpperCase(),
+      amountIn:   amtIn.toFixed(8),
+      amountOut:  amtOut.toFixed(8),
+      fee:        fee.toFixed(8),
+      feePct:     FEE_PCT * 100,
+      rate:       rate.toFixed(8),
+      priceImpactPct: 0.1,   // simplified — real AMM would calculate from reserves
+    });
+  } catch (err) {
+    req.log.error({ err }, "Swap quote failed");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── POST /swap ─────────────────────────────────────────────────────────────────
+// Executes a swap and settles the balances atomically.
+// NOTE: This endpoint trusts walletAddress from the body.  For internal (OrahDEX)
+// balances the ledger enforces that the address has sufficient funds, which prevents
+// funds-theft but does NOT prevent a user from submitting swaps under a different
+// address to observe balance/rate data.  External (on-chain) wallets with zero
+// internal balance are safe; on-chain funds are never touched here.
+router.post("/swap", async (req, res) => {
+  const { walletAddress, assetIn, assetOut, amountIn, minAmountOut } = req.body ?? {};
+  if (!walletAddress || !assetIn || !assetOut || !amountIn) {
+    res.status(400).json({ error: "walletAddress, assetIn, assetOut, amountIn are required" });
+    return;
+  }
+
+  // Strict numeric validation — reject NaN, Infinity, non-positive amounts
+  const amtInRaw = parseFloat(amountIn);
+  if (!Number.isFinite(amtInRaw) || amtInRaw <= 0) {
+    res.status(400).json({ error: "amountIn must be a positive finite number" });
+    return;
+  }
+  // Sanity cap: no single swap should exceed $10M equivalent (prevents overflow attacks)
+  if (amtInRaw > 1_000_000) {
+    res.status(400).json({ error: "amountIn exceeds maximum swap size" });
+    return;
+  }
+
+  // Validate asset symbols — alphanumeric only, max 20 chars
+  const symbolRe = /^[A-Z0-9.]{1,20}$/;
+  if (!symbolRe.test(String(assetIn).toUpperCase()) || !symbolRe.test(String(assetOut).toUpperCase())) {
+    res.status(400).json({ error: "Invalid asset symbol" });
+    return;
+  }
+
+  try {
+    const rate = await resolveRate(assetIn.toUpperCase(), assetOut.toUpperCase());
+    if (!rate) {
+      res.status(422).json({ error: "No price available for this pair" });
+      return;
+    }
+
+    const amtIn    = amtInRaw;
+    const grossOut = amtIn * rate;
+    const fee      = grossOut * FEE_PCT;
+    const amtOut   = grossOut - fee;
+
+    // Slippage check.
+    // If the client supplied minAmountOut, enforce it strictly. Otherwise
+    // apply a server-side default cap (5% below the quoted output) so a
+    // malformed/malicious request without a min cannot be filled at any
+    // arbitrarily bad rate. Clients should always send a real minAmountOut
+    // computed from a fresh quote — this is a safety net, not a substitute.
+    const DEFAULT_MAX_SLIPPAGE = 0.05; // 5%
+    const effectiveMinOut = minAmountOut != null && minAmountOut !== ""
+      ? parseFloat(minAmountOut)
+      : grossOut * (1 - DEFAULT_MAX_SLIPPAGE);
+    if (Number.isFinite(effectiveMinOut) && amtOut < effectiveMinOut) {
+      res.status(422).json({
+        error:    "Slippage exceeded",
+        code:     "SLIPPAGE_EXCEEDED",
+        amtOut:   amtOut.toFixed(8),
+        minOut:   effectiveMinOut.toFixed(8),
+        defaulted: minAmountOut == null || minAmountOut === "",
+      });
+      return;
+    }
+
+    await settleSwap({
+      walletAddress,
+      assetIn:   assetIn.toUpperCase(),
+      assetOut:  assetOut.toUpperCase(),
+      amountIn:  amtIn.toFixed(18),
+      amountOut: amtOut.toFixed(18),
+    });
+
+    // Record exchange platform fee revenue
+    await recordPlatformFee({ source: "swap", amount: fee, asset: assetOut.toUpperCase(), txRef: walletAddress });
+
+    req.log.info({
+      walletMask: `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`,
+      assetIn, assetOut, amtIn, amtOut, fee,
+    }, "Swap settled");
+
+    res.json({
+      success:   true,
+      assetIn:   assetIn.toUpperCase(),
+      assetOut:  assetOut.toUpperCase(),
+      amountIn:  amtIn.toFixed(8),
+      amountOut: amtOut.toFixed(8),
+      fee:       fee.toFixed(8),
+      feePct:    FEE_PCT * 100,
+      rate:      rate.toFixed(8),
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err: any) {
+    if (err?.message?.startsWith("INSUFFICIENT_FUNDS")) {
+      const asset = err.message.split(":")[1] ?? assetIn;
+      res.status(422).json({ error: "Insufficient balance", asset });
+      return;
+    }
+    req.log.error({ err }, "Swap failed");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// ── POST /swap/route ──────────────────────────────────────────────────────────
+// Read-only: returns which source (internal / letsexchange / split) would be
+// used to execute a swap, plus quotes, fee breakdown, and pair config.
+// Pass allowSplit=true to see whether a split-route would be used.
+router.post("/swap/route", async (req, res) => {
+  const { assetIn, assetOut, amountIn, allowSplit } = req.body ?? {};
+  if (!assetIn || !assetOut || !amountIn) {
+    res.status(400).json({ error: "assetIn, assetOut, amountIn are required" }); return;
+  }
+  const amt = parseFloat(String(amountIn));
+  if (!isFinite(amt) || amt <= 0) {
+    res.status(400).json({ error: "amountIn must be a positive number" }); return;
+  }
+
+  try {
+    const [a, b]   = [String(assetIn).toUpperCase(), String(assetOut).toUpperCase()];
+    const splitOpt = allowSplit === true || allowSplit === "true";
+    const decision = await getHybridRoute(a, b, amt, splitOpt);
+
+    // Build full internal quote using VWAP when available, oracle rate otherwise
+    let internalQuote: Record<string, unknown> | null = null;
+    const rate = decision.liquidity.vwap > 0 ? decision.liquidity.vwap : await resolveRate(a, b);
+    if (rate) {
+      const grossOut = amt * rate;
+      const fee      = grossOut * FEE_PCT;
+      internalQuote  = {
+        assetIn: a, assetOut: b,
+        amountIn:  amt.toFixed(8),
+        amountOut: (grossOut - fee).toFixed(8),
+        grossOut:  grossOut.toFixed(8),
+        fee:       fee.toFixed(8),
+        feePct:    FEE_PCT * 100,
+        rate:      rate.toFixed(8),
+        vwap:      decision.liquidity.vwap > 0 ? decision.liquidity.vwap.toFixed(8) : null,
+        slippage:  decision.liquidity.slippage !== null
+          ? parseFloat((decision.liquidity.slippage * 100).toFixed(4))
+          : null,
+        fillPct:   parseFloat(decision.liquidity.fillPct.toFixed(2)),
+      };
+    }
+
+    res.json({
+      source:                decision.source,
+      fillBehavior:          decision.fillBehavior,
+      reason:                decision.reason,
+      routeVersion:          decision.routeVersion,
+      oracleFallbackApplied: decision.oracleFallbackApplied,
+      liquidity:             decision.liquidity,
+      pairConfig:            decision.pairConfig,
+      splitLegs:             decision.splitLegs,
+      internalQuote,
+      internalRate:          decision.internalRate,
+      fees:                  decision.fees,
+      effectiveRate:         decision.effectiveRate,
+      slippageEstimate:      decision.slippageEstimate,
+    });
+  } catch (err: any) {
+    logger.error({ err }, "swap/route failed");
+    res.status(500).json({ error: "Routing check failed" });
+  }
+});
+
+// ── POST /swap/execute ────────────────────────────────────────────────────────
+// Unified dispatcher: auto-routes to internal / letsexchange / split.
+// Body:
+//   assetIn, assetOut, amountIn    — required for all paths
+//   walletAddress                  — required for internal leg
+//   withdrawal, networkFrom, networkTo — required for LE leg
+//   allowSplit                     — boolean; opt in to split routing
+//   forceSource                    — "internal"|"letsexchange" (trusted callers only)
+//   minAmountOut                   — slippage guard for internal leg
+//   withdrawal_extra_id, return, rate_id, email — forwarded to LE
+//
+// Response shape:
+//   source: "internal" | "letsexchange" | "split"
+//   For split: { internal: { ... }, external: { ... } }
+router.post("/swap/execute", async (req, res) => {
+  const {
+    walletAddress, assetIn, assetOut, amountIn,
+    minAmountOut, withdrawal, networkFrom, networkTo, withdrawal_extra_id,
+    return: refund, rate_id, email, forceSource, allowSplit,
+  } = req.body ?? {};
+
+  if (!assetIn || !assetOut || !amountIn) {
+    res.status(400).json({ error: "assetIn, assetOut, amountIn are required" }); return;
+  }
+  const amt = parseFloat(String(amountIn));
+  if (!isFinite(amt) || amt <= 0) {
+    res.status(400).json({ error: "amountIn must be a positive finite number" }); return;
+  }
+  const [a, b]   = [String(assetIn).toUpperCase(), String(assetOut).toUpperCase()];
+  const splitOpt = allowSplit === true || allowSplit === "true";
+
+  try {
+    // forceSource: only accepted from trusted server-side callers (X-Internal-Token header).
+    const INTERNAL_TOKEN  = process.env.INTERNAL_API_TOKEN;
+    const callerToken     = req.headers["x-internal-token"];
+    const isTrustedCaller = INTERNAL_TOKEN && callerToken && callerToken === INTERNAL_TOKEN;
+
+    // Route decision is always re-evaluated at execution time (never stale).
+    let decision = await getHybridRoute(a, b, amt, splitOpt);
+
+    if (isTrustedCaller && (forceSource === "internal" || forceSource === "letsexchange")) {
+      logger.info({ a, b, forceSource }, "swap/execute: trusted caller override");
+      // Rebuild decision with forced source — reuse liquidity data but override
+      decision = { ...decision, source: forceSource, fillBehavior: "reject_partial", splitLegs: null };
+    } else if (forceSource) {
+      logger.warn({ a, b, forceSource }, "swap/execute: forceSource ignored (missing/invalid token)");
+    }
+
+    const source = decision.source;
+
+    // ── Helper: execute LE leg ────────────────────────────────────────────────
+    const executeLELeg = async (leAmt: number): Promise<{ ok: boolean; status: number; data: unknown }> => {
+      if (!withdrawal) throw new Error("MISSING_WITHDRAWAL");
+      if (!networkFrom || !networkTo) throw new Error("MISSING_NETWORK");
+      const ws = String(withdrawal).trim();
+      if (ws.length < 10 || ws.length > 200) throw new Error("INVALID_WITHDRAWAL");
+      const leBody: Record<string, unknown> = {
+        float:               false,
+        coin_from:           a, coin_to: b,
+        network_from:        String(networkFrom),
+        network_to:          String(networkTo),
+        deposit_amount:      leAmt,
+        withdrawal:          ws,
+        withdrawal_extra_id: withdrawal_extra_id != null ? String(withdrawal_extra_id) : "",
+        affiliate_id:        AFFILIATE_ID,
+      };
+      if (refund)  leBody["return"]  = String(refund);
+      if (rate_id) leBody["rate_id"] = String(rate_id);
+      if (email)   leBody["email"]   = String(email);
+      return leRequest("/v1/transaction", "POST", leBody);
+    };
+
+    // ── Helper: execute internal leg ──────────────────────────────────────────
+    const executeInternalLeg = async (internalAmt: number) => {
+      if (!walletAddress) throw new Error("MISSING_WALLET");
+      const rate = await resolveRate(a, b);
+      if (!rate) throw new Error("NO_ORACLE");
+      const gross   = internalAmt * rate;
+      const fee     = gross * FEE_PCT;
+      const amtOut  = gross - fee;
+      if (minAmountOut) {
+        const minOut = parseFloat(String(minAmountOut)) * (internalAmt / amt);
+        if (amtOut < minOut) throw new Error(`SLIPPAGE_EXCEEDED:${amtOut.toFixed(8)}:${minOut.toFixed(8)}`);
+      }
+      await settleSwap({ walletAddress, assetIn: a, assetOut: b,
+        amountIn: internalAmt.toFixed(18), amountOut: amtOut.toFixed(18) });
+      await recordPlatformFee({ source: "swap", amount: fee, asset: b, txRef: walletAddress });
+      return { gross, fee, amtOut, rate };
+    };
+
+    // ── Internal-only execution ───────────────────────────────────────────────
+    if (source === "internal") {
+      const { gross, fee, amtOut, rate } = await executeInternalLeg(amt).catch(err => {
+        const msg = String(err?.message ?? "");
+        if (msg === "MISSING_WALLET")  throw Object.assign(new Error("walletAddress is required for internal swap"), { status: 400 });
+        if (msg === "NO_ORACLE")       throw Object.assign(new Error("No price available for this pair internally"), { status: 422 });
+        if (msg.startsWith("SLIPPAGE_EXCEEDED")) {
+          const [, out, min] = msg.split(":");
+          throw Object.assign(new Error("Slippage exceeded"), { status: 422, detail: { amtOut: out, minOut: min } });
+        }
+        throw err;
+      });
+      logger.info({ walletMask: `${walletAddress?.slice(0,6)}…${walletAddress?.slice(-4)}`, a, b, amt, amtOut, source }, "hybrid swap: internal settled");
+      return res.json({
+        success: true, source: "internal",
+        assetIn: a, assetOut: b,
+        amountIn: amt.toFixed(8), amountOut: amtOut.toFixed(8),
+        fee: fee.toFixed(8), feePct: FEE_PCT * 100,
+        rate: rate.toFixed(8), timestamp: new Date().toISOString(),
+      });
+    }
+
+    // ── Split execution: internal leg + LetsExchange leg ─────────────────────
+    if (source === "split" && decision.splitLegs) {
+      const internalAmt = decision.splitLegs.internal!.amount;
+      const externalAmt = decision.splitLegs.external!.amount;
+
+      // Execute internal leg first (ledger debit — reversible if LE fails)
+      const internalResult = await executeInternalLeg(internalAmt).catch(err => {
+        const msg = String(err?.message ?? "");
+        if (msg === "MISSING_WALLET") throw Object.assign(new Error("walletAddress is required for split swap internal leg"), { status: 400 });
+        if (msg === "NO_ORACLE")      throw Object.assign(new Error("No price available for internal leg"), { status: 422 });
+        throw err;
+      });
+
+      // Execute LE leg for the remainder
+      const leResult = await executeLELeg(externalAmt).catch(err => {
+        const msg = String(err?.message ?? "");
+        if (msg === "MISSING_WITHDRAWAL") throw Object.assign(new Error("withdrawal is required for split swap LetsExchange leg"), { status: 400 });
+        if (msg === "MISSING_NETWORK")    throw Object.assign(new Error("networkFrom and networkTo required for LE leg"), { status: 400 });
+        if (msg === "INVALID_WITHDRAWAL") throw Object.assign(new Error("Invalid withdrawal address"), { status: 400 });
+        throw err;
+      });
+
+      if (leResult.status === 403) { res.status(403).json({ error: "LetsExchange API key invalid" }); return; }
+      if (leResult.status === 422) { res.status(422).json({ error: "LE validation error", detail: leResult.data }); return; }
+      if (!leResult.ok) { res.status(leResult.status).json({ error: "LetsExchange error", detail: leResult.data }); return; }
+
+      logger.info({
+        walletMask: `${walletAddress?.slice(0,6)}…${walletAddress?.slice(-4)}`,
+        a, b, amt, internalAmt, externalAmt, source: "split",
+      }, "hybrid swap: split settled");
+
+      return res.json({
+        success: true, source: "split",
+        requestedAmount: amt.toFixed(8),
+        assetIn: a, assetOut: b,
+        timestamp: new Date().toISOString(),
+        internal: {
+          filled:    internalAmt.toFixed(8),
+          vwap:      internalResult.rate.toFixed(8),
+          amountOut: internalResult.amtOut.toFixed(8),
+          fee:       internalResult.fee.toFixed(8),
+          feePct:    FEE_PCT * 100,
+        },
+        external: {
+          filled:    externalAmt.toFixed(8),
+          provider:  "letsexchange",
+          ...(leResult.data as object),
+        },
+      });
+    }
+
+    // ── LetsExchange-only execution ───────────────────────────────────────────
+    if (!withdrawal) {
+      res.status(400).json({ error: "withdrawal address is required for LetsExchange routing" }); return;
+    }
+    if (!networkFrom || !networkTo) {
+      res.status(400).json({ error: "networkFrom and networkTo are required for LetsExchange routing" }); return;
+    }
+    const withdrawalStr = String(withdrawal).trim();
+    if (withdrawalStr.length < 10 || withdrawalStr.length > 200) {
+      res.status(400).json({ error: "Invalid withdrawal address" }); return;
+    }
+
+    const leBody: Record<string, unknown> = {
+      float:               false,
+      coin_from:           a,
+      coin_to:             b,
+      network_from:        String(networkFrom),
+      network_to:          String(networkTo),
+      deposit_amount:      amt,
+      withdrawal:          withdrawalStr,
+      withdrawal_extra_id: withdrawal_extra_id != null ? String(withdrawal_extra_id) : "",
+      affiliate_id:        AFFILIATE_ID,
+    };
+    if (refund)  leBody["return"]    = String(refund);
+    if (rate_id) leBody["rate_id"]   = String(rate_id);
+    if (email)   leBody["email"]     = String(email);
+
+    const { ok, data, status } = await leRequest("/v1/transaction", "POST", leBody);
+    if (status === 403) { res.status(403).json({ error: "Invalid API key" }); return; }
+    if (status === 422) { res.status(422).json({ error: "Validation error", detail: data }); return; }
+    if (!ok) { res.status(status).json({ error: "LetsExchange error", detail: data }); return; }
+
+    logger.info({ a, b, amt, withdrawal: withdrawalStr, source: "letsexchange" }, "hybrid swap: LE routed");
+    return res.json({ success: true, source: "letsexchange", ...(data as object) });
+
+  } catch (err: any) {
+    if (err?.message?.startsWith("INSUFFICIENT_FUNDS")) {
+      const asset = err.message.split(":")[1] ?? assetIn;
+      res.status(422).json({ error: "Insufficient balance", asset }); return;
+    }
+    logger.error({ err }, "swap/execute failed");
+    res.status(500).json({ error: "Internal server error" });
+    return;
+  }
+});
+async function resolveRate(assetIn: string, assetOut: string): Promise<number | null> {
+  const STABLES = new Set(["USDT", "USDC", "BUSD", "TUSD"]);
+
+  // Direct pair A/B
+  const direct = `${assetIn}/${assetOut}`;
+  // Inverse pair B/A
+  const inverse = `${assetOut}/${assetIn}`;
+
+  try {
+    const [mkt] = await db
+      .select({ symbol: marketsTable.symbol, lastPrice: marketsTable.lastPrice })
+      .from(marketsTable)
+      .where(or(eq(marketsTable.symbol, direct), eq(marketsTable.symbol, inverse)))
+      .limit(1);
+
+    if (!mkt) {
+      // Try routing via USDT if neither is stablecoin
+      if (!STABLES.has(assetIn) && !STABLES.has(assetOut)) {
+        const [inMkt]  = await db.select({ lastPrice: marketsTable.lastPrice })
+          .from(marketsTable).where(eq(marketsTable.symbol, `${assetIn}/USDT`)).limit(1);
+        const [outMkt] = await db.select({ lastPrice: marketsTable.lastPrice })
+          .from(marketsTable).where(eq(marketsTable.symbol, `${assetOut}/USDT`)).limit(1);
+        if (inMkt && outMkt) {
+          const inPrice  = parseFloat(inMkt.lastPrice);
+          const outPrice = parseFloat(outMkt.lastPrice);
+          if (outPrice > 0) return inPrice / outPrice;
+        }
+      }
+      return null;
+    }
+
+    const price = parseFloat(mkt.lastPrice);
+    if (!price || !Number.isFinite(price)) return null;
+
+    // If we got the inverse, flip it
+    if (mkt.symbol === inverse) return 1 / price;
+    return price;
+  } catch {
+    return null;
+  }
+}
+
+export default router;

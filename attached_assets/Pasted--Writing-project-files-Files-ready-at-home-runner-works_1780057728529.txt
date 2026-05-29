@@ -1,0 +1,159 @@
+📂 Writing project files…
+✅ Files ready at /home/runner/workspace/.orahrun/7
+🔍 Package manager: pnpm
+📦 Running pnpm install…
+Scope: all 13 workspace projects
+ WARN  Ignoring broken lockfile at /home/runner/workspace/.orahrun/7: The lockfile at "/home/runner/workspace/.orahrun/7/pnpm-lock.yaml" is broken: Cannot convert undefined or null to object
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 146, reused 127, downloaded 0, added 0
+Progress: resolved 436, reused 399, downloaded 0, added 0
+Progress: resolved 747, reused 710, downloaded 0, added 0
+Progress: resolved 994, reused 909, downloaded 0, added 0
+Progress: resolved 1267, reused 1171, downloaded 0, added 0
+Progress: resolved 1553, reused 1443, downloaded 0, added 0
+Progress: resolved 1629, reused 1533, downloaded 0, added 0
+Progress: resolved 1636, reused 1540, downloaded 0, added 0
+ WARN  9 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuild-kit/esm-loader@2.6.5, @safe-global/safe-gateway-typescript-sdk@3.23.1, glob@7.2.3, glob@8.1.0, inflight@1.0.6, lodash.isequal@4.5.0, lodash@4.18.0, rimraf@3.0.2
+Packages: +1469
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1636, reused 1540, downloaded 0, added 185
+Progress: resolved 1636, reused 1540, downloaded 0, added 649
+Progress: resolved 1636, reused 1540, downloaded 0, added 893
+Progress: resolved 1636, reused 1540, downloaded 0, added 1082
+Progress: resolved 1636, reused 1540, downloaded 0, added 1226
+Progress: resolved 1636, reused 1540, downloaded 0, added 1469, done
+.../esbuild@0.28.0/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.25.12/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.28.0/node_modules/esbuild postinstall: [esbuild] Failed to find package "@esbuild/linux-x64" on the file system
+.../esbuild@0.28.0/node_modules/esbuild postinstall: This can happen if you use the "--no-optional" flag. The "optionalDependencies"
+.../esbuild@0.28.0/node_modules/esbuild postinstall: package.json feature is used by esbuild to install the correct binary executable
+.../esbuild@0.28.0/node_modules/esbuild postinstall: for your current platform. This install script will now attempt to work around
+.../esbuild@0.28.0/node_modules/esbuild postinstall: this. If that fails, you need to remove the "--no-optional" flag to use esbuild.
+.../esbuild@0.28.0/node_modules/esbuild postinstall: [esbuild] Trying to install package "@esbuild/linux-x64" using npm
+.../esbuild@0.25.12/node_modules/esbuild postinstall: [esbuild] Failed to find package "@esbuild/linux-x64" on the file system
+.../esbuild@0.25.12/node_modules/esbuild postinstall: This can happen if you use the "--no-optional" flag. The "optionalDependencies"
+.../esbuild@0.25.12/node_modules/esbuild postinstall: package.json feature is used by esbuild to install the correct binary executable
+.../esbuild@0.25.12/node_modules/esbuild postinstall: for your current platform. This install script will now attempt to work around
+.../esbuild@0.25.12/node_modules/esbuild postinstall: this. If that fails, you need to remove the "--no-optional" flag to use esbuild.
+.../esbuild@0.25.12/node_modules/esbuild postinstall: [esbuild] Trying to install package "@esbuild/linux-x64" using npm
+.../esbuild@0.28.0/node_modules/esbuild postinstall: [esbuild] Failed to install package "@esbuild/linux-x64" using npm: Command failed: npm install --loglevel=error --prefer-offline --no-audit --progress=false @esbuild/linux-x64@0.28.0
+.../esbuild@0.28.0/node_modules/esbuild postinstall: npm error code Unknown system error -122
+.../esbuild@0.28.0/node_modules/esbuild postinstall: npm error syscall write
+.../esbuild@0.28.0/node_modules/esbuild postinstall: npm error errno -122
+.../esbuild@0.28.0/node_modules/esbuild postinstall: npm error Unknown system error -122: Unknown system error -122, write
+.../esbuild@0.28.0/node_modules/esbuild postinstall: npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-05-29T12_27_57_207Z-debug-0.log
+.../esbuild@0.28.0/node_modules/esbuild postinstall: [esbuild] Trying to download "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.0.tgz"
+.../esbuild@0.25.12/node_modules/esbuild postinstall: [esbuild] Failed to install package "@esbuild/linux-x64" using npm: Command failed: npm install --loglevel=error --prefer-offline --no-audit --progress=false @esbuild/linux-x64@0.25.12
+.../esbuild@0.25.12/node_modules/esbuild postinstall: npm error code Unknown system error -122
+.../esbuild@0.25.12/node_modules/esbuild postinstall: npm error syscall write
+.../esbuild@0.25.12/node_modules/esbuild postinstall: npm error errno -122
+.../esbuild@0.25.12/node_modules/esbuild postinstall: npm error Unknown system error -122: Unknown system error -122, write
+.../esbuild@0.25.12/node_modules/esbuild postinstall: npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-05-29T12_27_57_207Z-debug-0.log
+.../esbuild@0.25.12/node_modules/esbuild postinstall: [esbuild] Trying to download "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.25.12.tgz"
+.../esbuild@0.25.12/node_modules/esbuild postinstall: Done
+.../esbuild@0.28.0/node_modules/esbuild postinstall: Done
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm instead" >&2; exit 1 ;; esac'
+. preinstall: Done
+ WARN  Issues with peer dependencies found
+artifacts/api-server
+└─┬ esbuild-plugin-pino 2.3.3
+  └── ✕ unmet peer esbuild@">=0.25.0 <=0.25.8": found 0.28.0
+
+artifacts/aura-dex-mobile
+├─┬ react-native 0.84.1
+│ └─┬ @react-native/community-cli-plugin 0.84.1
+│   └── ✕ missing peer @react-native/metro-config@"*"
+├─┬ react-native-worklets 0.8.1
+│ └── ✕ missing peer @react-native/metro-config@"*"
+└─┬ expo 55.0.26
+  └─┬ expo-asset 55.0.17
+    └─┬ @expo/image-utils 0.8.14
+      └─┬ @expo/require-utils 55.0.5
+        └── ✕ unmet peer typescript@"^5.0.0 || ^5.0.0-0": found 6.0.3
+Peer dependencies that should be installed:
+  @react-native/metro-config@"*"
+
+dependencies:
++ stripe 22.2.0
++ stripe-replit-sync 1.0.0
+
+optionalDependencies: skipped
+
+devDependencies:
++ prettier 3.8.3
++ typescript 6.0.3
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @reown/appkit@1.8.20, keccak@3.0.4.                 │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 17.6s using pnpm v10.26.1
+📦 App dir: artifacts/bsv-dex
+📦 Installing sub-package deps…
+Scope: all 13 workspace projects
+
+optionalDependencies: skipped
+../.. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm instead" >&2; exit 1 ;; esac'
+../.. preinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @reown/appkit@1.8.20, keccak@3.0.4.                 │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.6s using pnpm v10.26.1
+🚀 Starting: pnpm run dev
+
+> @workspace/bsv-dex@0.0.0 dev /home/runner/workspace/.orahrun/7/artifacts/bsv-dex
+> fuser -k ${PORT:-20180}/tcp 2>/dev/null; sleep 1; vite --config vite.config.ts --host 0.0.0.0 --port ${PORT:-20180} --strictPort
+file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:507
+		if (loadErrors.length > 0) throw new Error("Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.", { cause: loadErrors.reduce((err, cur) => {
+		                                 ^
+
+Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.
+    at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:507:36
+    at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:9:49
+    at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/parse-DRL-bdRR.mjs:3:46
+    at ModuleJob.run (node:internal/modules/esm/module_job:413:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26)
+    at async CAC.<anonymous> (file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/vite@8.0.14_@types+node@25.9.1_esbuild@0.28.0_jiti@2.7.0_terser@5.48.0_tsx@4.22.3_yaml@2.9.0/node_modules/vite/dist/node/cli.js:706:27) {
+  [cause]: Error: Cannot find module '@rolldown/binding-linux-x64-gnu'
+  Require stack:
+  - /home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15)
+      ... 6 lines matching cause stack trace ...
+      at require (node:internal/modules/helpers:152:16)
+      at requireNative (file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:277:21)
+      at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:475:18 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [
+      '/home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs'
+    ],
+    cause: Error: Cannot find module '../rolldown-binding.linux-x64-gnu.node'
+    Require stack:
+    - /home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs
+        at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15)
+        at defaultResolveImpl (node:internal/modules/cjs/loader:1059:19)
+        at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1064:22)
+        at Module._load (node:internal/modules/cjs/loader:1227:37)
+        at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+        at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+        at Module.require (node:internal/modules/cjs/loader:1504:12)
+        at require (node:internal/modules/helpers:152:16)
+        at requireNative (file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:272:12)
+        at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:475:18 {
+      code: 'MODULE_NOT_FOUND',
+      requireStack: [
+        '/home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs'
+      ]
+    }
+  }
+}
+
+Node.js v24.13.0
+ ELIFECYCLE  Command failed with exit code 1.
+⏹ Process exited (1)
+❌ dependencies: + stripe 22.2.0 + stripe-replit-sync 1.0.0 optionalDependencies: skipped devDependencies: + prettier 3.8.3 + typescript 6.0.3 ╭ Warning ─────────────────────────────────────────────────────────────────────╮ │ │ │ Ignored build scripts: @reown/appkit@1.8.20, keccak@3.0.4. │ │ Run "pnpm approve-builds" to pick which dependencies should be allowed │ │ to run scripts. │ │ │ ╰──────────────────────────────────────────────────────────────────────────────╯ Done in 17.6s using pnpm v10.26.1 > @workspace/bsv-dex@0.0.0 dev /home/runner/workspace/.orahrun/7/artifacts/bsv-dex > fuser -k ${PORT:-20180}/tcp 2>/dev/null; sleep 1; vite --config vite.config.ts --host 0.0.0.0 --port ${PORT:-20180} --strictPort file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:507 if (loadErrors.length > 0) throw new Error("Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.", { cause: loadErrors.reduce((err, cur) => { ^ Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory. at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:507:36 at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:9:49 at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/parse-DRL-bdRR.mjs:3:46 at ModuleJob.run (node:internal/modules/esm/module_job:413:25) at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:660:26) at async CAC.<anonymous> (file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/vite@8.0.14_@types+node@25.9.1_esbuild@0.28.0_jiti@2.7.0_terser@5.48.0_tsx@4.22.3_yaml@2.9.0/node_modules/vite/dist/node/cli.js:706:27) { [cause]: Error: Cannot find module '@rolldown/binding-linux-x64-gnu' Require stack: - /home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15) ... 6 lines matching cause stack trace ... at require (node:internal/modules/helpers:152:16) at requireNative (file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:277:21) at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:475:18 { code: 'MODULE_NOT_FOUND', requireStack: [ '/home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs' ], cause: Error: Cannot find module '../rolldown-binding.linux-x64-gnu.node' Require stack: - /home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15) at defaultResolveImpl (node:internal/modules/cjs/loader:1059:19) at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1064:22) at Module._load (node:internal/modules/cjs/loader:1227:37) at TracingChannel.traceSync (node:diagnostics_channel:328:14) at wrapModuleLoad (node:internal/modules/cjs/loader:245:24) at Module.require (node:internal/modules/cjs/loader:1504:12) at require (node:internal/modules/helpers:152:16) at requireNative (file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:272:12) at file:///home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs:475:18 { code: 'MODULE_NOT_FOUND', requireStack: [ '/home/runner/workspace/.orahrun/7/node_modules/.pnpm/rolldown@1.0.2/node_modules/rolldown/dist/shared/binding-lLxFxuG-.mjs' ] } } } Node.js v24.13.0  ELIFECYCLE  Command failed with exit code 1.
