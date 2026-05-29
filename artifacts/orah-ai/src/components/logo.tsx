@@ -9,8 +9,8 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
   const [beat, setBeat] = useState(0);
 
   useEffect(() => {
-    // heartbeat: beat1 → rest → beat2 → long pause → repeat
-    const pattern = [0, 1, 0, 1, 0, 0, 0];
+    // heartbeat: two quick beats then long pause
+    const pattern = [0, 1, 0, 1, 0, 0, 0, 0];
     let step = 0;
     const id = setInterval(() => {
       step = (step + 1) % pattern.length;
@@ -20,46 +20,63 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
   }, []);
 
   const dims = {
-    sm: { ring: 28, fontSize: 15, dot: 5, text: "text-base" },
-    md: { ring: 36, fontSize: 20, dot: 6, text: "text-lg" },
-    lg: { ring: 50, fontSize: 28, dot: 9, text: "text-2xl" },
+    sm: { outer: 30, text: "text-base", gap: "gap-1.5" },
+    md: { outer: 42, text: "text-2xl", gap: "gap-2" },
+    lg: { outer: 60, text: "text-4xl", gap: "gap-3" },
   }[size];
 
   const active = beat === 1;
+  const o = dims.outer;
+  const border = o * 0.14;   // white ring thickness
+  const inner = o * 0.52;    // dark inner circle diameter
+  const mid = o * 0.32;      // medium dark-green ring diameter
+  const dot = o * 0.18;      // green dot diameter
 
   return (
-    <div className="flex items-center gap-1.5 select-none">
-      {/* O circle */}
+    <div className={`flex items-center ${dims.gap} select-none`}>
+      {/* O ring — white border + concentric inner rings + green dot */}
       <div
-        className="relative flex-shrink-0 flex items-center justify-center rounded-full border-2"
+        className="relative flex-shrink-0 rounded-full flex items-center justify-center"
         style={{
-          width: dims.ring,
-          height: dims.ring,
-          borderColor: "#22c55e",
-          background: "rgba(34,197,94,0.07)",
+          width: o,
+          height: o,
+          border: `${border}px solid #ffffff`,
+          background: "#000",
+          boxSizing: "border-box",
         }}
       >
-        {/* Heartbeat dot */}
-        <span
+        {/* Mid dark-green ring */}
+        <div
+          className="absolute rounded-full flex items-center justify-center"
           style={{
-            display: "block",
-            width: active ? dims.dot + 3 : dims.dot,
-            height: active ? dims.dot + 3 : dims.dot,
-            borderRadius: "50%",
-            background: active ? "#4ade80" : "#166534",
-            boxShadow: active
-              ? "0 0 0 3px rgba(34,197,94,0.25), 0 0 10px 3px rgba(34,197,94,0.6)"
-              : "none",
-            transition: "width 0.06s ease, height 0.06s ease, background 0.06s ease, box-shadow 0.06s ease",
+            width: inner,
+            height: inner,
+            border: `${Math.max(2, o * 0.065)}px solid #166534`,
+            background: "#000",
+            boxSizing: "border-box",
           }}
-        />
+        >
+          {/* Centre green dot — heartbeat pulse */}
+          <div
+            className="rounded-full"
+            style={{
+              width: active ? dot * 1.35 : dot,
+              height: active ? dot * 1.35 : dot,
+              background: active ? "#4ade80" : "#22c55e",
+              boxShadow: active
+                ? `0 0 ${o * 0.22}px ${o * 0.12}px rgba(34,197,94,0.85), 0 0 ${o * 0.5}px ${o * 0.18}px rgba(34,197,94,0.35)`
+                : `0 0 ${o * 0.1}px ${o * 0.04}px rgba(34,197,94,0.4)`,
+              transition: "width 0.07s ease, height 0.07s ease, background 0.07s ease, box-shadow 0.07s ease",
+            }}
+          />
+        </div>
       </div>
 
-      {/* rahAI */}
+      {/* rahAI text */}
       {showText && (
         <span
-          className={`font-bold text-foreground ${dims.text}`}
-          style={{ letterSpacing: "-0.02em" }}
+          className={`font-bold leading-none text-foreground ${dims.text}`}
+          style={{ letterSpacing: "-0.03em" }}
         >
           rah<span style={{ color: "#4ade80" }}>AI</span>
         </span>
