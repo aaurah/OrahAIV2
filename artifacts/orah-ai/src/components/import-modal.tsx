@@ -207,16 +207,44 @@ export function ImportModal({ open, onClose }: Props) {
                   )}
                 </div>
               </div>
-              <a
-                href={result.source.downloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg border transition-colors"
-                style={{ borderColor: "rgba(34,197,94,0.4)", color: "#4ade80" }}
-              >
-                <Download className="w-3.5 h-3.5" />
-                Download tar.gz ({maxSize >= 1024 ? `${(maxSize / 1024).toFixed(0)} GB` : `${maxSize} MB`} max)
-              </a>
+
+              {/* Replit: link OR tar.gz inline */}
+              {result.source.type === "replit" ? (
+                <div className="flex items-center gap-2 text-xs">
+                  <a
+                    href={`https://replit.com/@${result.source.user}/${result.source.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 font-medium"
+                    style={{ color: "#4ade80" }}
+                  >
+                    <Code2 className="w-3.5 h-3.5" />
+                    View on Replit
+                  </a>
+                  <span className="text-muted-foreground">or</span>
+                  <a
+                    href={result.source.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 font-medium"
+                    style={{ color: "#4ade80" }}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    .tar.gz
+                  </a>
+                </div>
+              ) : (
+                <a
+                  href={result.source.downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg border transition-colors"
+                  style={{ borderColor: "rgba(34,197,94,0.4)", color: "#4ade80" }}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Download .tar.gz
+                </a>
+              )}
             </div>
           )}
 
