@@ -129,7 +129,7 @@ export function ProjectWorkspace() {
           )}
           {mobileTab === "preview" && (
             <div className="flex-1 flex flex-col overflow-hidden">
-              <PreviewPane projectId={projectId} />
+              <PreviewPane projectId={projectId} projectName={project.name} />
             </div>
           )}
         </div>

@@ -5,11 +5,12 @@ const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 interface PreviewPaneProps {
   projectId: number;
+  projectName?: string;
 }
 
 type RunStatus = "idle" | "installing" | "starting" | "running" | "error" | "stopped";
 
-export function PreviewPane({ projectId }: PreviewPaneProps) {
+export function PreviewPane({ projectId, projectName }: PreviewPaneProps) {
   const [iframeKey, setIframeKey] = useState(0);
   const [mobile, setMobile] = useState(true);
   const [status, setStatus] = useState<RunStatus>("idle");
@@ -119,7 +120,18 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
   return (
     <div className="flex flex-col h-full bg-[#0a0a0c]">
       {/* ── Toolbar ── */}
-      <div className="flex items-center gap-1.5 px-2 py-1.5 border-b border-border bg-card/80 shrink-0">
+      <div className="flex flex-col border-b border-border bg-card/80 shrink-0">
+        {/* Project name bar */}
+        {projectName && (
+          <div className="flex items-center gap-2 px-2 pt-1.5 pb-0.5">
+            <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest shrink-0">Previewing:</span>
+            <span className="text-[11px] font-mono font-semibold text-green-400 truncate">{projectName}</span>
+            {isRunning && (
+              <span className="ml-auto text-[9px] font-mono text-zinc-600 truncate shrink-0">/preview/{projectId}/</span>
+            )}
+          </div>
+        )}
+        <div className="flex items-center gap-1.5 px-2 py-1.5">
         {/* Status dot + label */}
         <div className="flex items-center gap-1.5 bg-secondary/40 border border-border rounded-lg px-2.5 py-1.5 flex-1 min-w-0">
           <div className={`w-2 h-2 rounded-full shrink-0 ${statusColor[status]}`} />
@@ -178,6 +190,7 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
         >
           <ExternalLink className="w-3.5 h-3.5" />
         </button>
+        </div>
       </div>
 
       {/* ── Log panel ── */}
@@ -214,6 +227,32 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
               >
                 Retry
               </button>
+            </div>
+          ) : status === "idle" || status === "stopped" ? (
+            <div className="h-full flex flex-col items-center justify-center bg-[#0a0a0c] text-center p-6 gap-4">
+              <div className="w-14 h-14 rounded-full bg-green-500/10 border border-green-500/20 flex items-center justify-center">
+                <Play className="w-6 h-6 text-green-400 ml-0.5" />
+              </div>
+              <div>
+                <p className="text-sm font-mono text-foreground font-semibold">
+                  {projectName ?? "Project"} is not running
+                </p>
+                <p className="text-xs text-zinc-500 mt-1">Press ▶ to install &amp; start the dev server</p>
+              </div>
+              <button
+                onClick={handleRun}
+                className="px-5 py-2 rounded-lg bg-green-500/15 border border-green-500/40 text-green-400 text-xs font-mono font-semibold hover:bg-green-500/25 transition-all"
+              >
+                ▶ Run Project
+              </button>
+            </div>
+          ) : status === "installing" || status === "starting" ? (
+            <div className="h-full flex flex-col items-center justify-center bg-[#0a0a0c] text-center p-6 gap-3">
+              <div className="w-10 h-10 rounded-full border-2 border-green-500/30 border-t-green-400 animate-spin" />
+              <p className="text-xs font-mono text-zinc-400">
+                {status === "installing" ? "Installing dependencies…" : "Starting dev server…"}
+              </p>
+              <p className="text-[10px] font-mono text-zinc-600">Check the terminal (⬛) for logs</p>
             </div>
           ) : (
             <iframe
