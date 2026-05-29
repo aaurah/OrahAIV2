@@ -12,7 +12,7 @@ const MENU_SECTIONS = [
   {
     label: null,
     items: [
-      { icon: CreditCard, label: "Billing", chevron: true },
+      { icon: CreditCard, label: "Billing", chevron: true, redBadge: "!" },
       { icon: BarChart2, label: "Usage", chevron: true },
     ],
   },
@@ -26,7 +26,7 @@ const MENU_SECTIONS = [
   {
     label: "NOTIFICATIONS",
     items: [
-      { icon: Bell, label: "Notifications", chevron: true },
+      { icon: Bell, label: "Notifications", chevron: true, redBadge: "3" },
     ],
   },
   {
@@ -62,20 +62,34 @@ export function AccountPage() {
 
         {/* Profile header */}
         <div className="flex flex-col items-start gap-3 pb-2">
-          <div
-            className="w-20 h-20 rounded-full flex items-center justify-center"
-            style={{
-              background: "rgba(34,197,94,0.12)",
-              border: "2px solid rgba(34,197,94,0.5)",
-              boxShadow: "0 0 18px 4px rgba(34,197,94,0.25), inset 0 0 12px 2px rgba(34,197,94,0.1)",
-            }}
-          >
-            <span className="text-2xl font-bold" style={{ color: "#4ade80" }}>OR</span>
+          <div className="relative">
+            <div
+              className="w-20 h-20 rounded-full flex items-center justify-center"
+              style={{
+                background: "rgba(34,197,94,0.12)",
+                border: "2px solid rgba(34,197,94,0.5)",
+                boxShadow: "0 0 18px 4px rgba(34,197,94,0.25), inset 0 0 12px 2px rgba(34,197,94,0.1)",
+              }}
+            >
+              <span className="text-2xl font-bold" style={{ color: "#4ade80" }}>OR</span>
+            </div>
+            {/* Red online indicator dot */}
+            <span
+              className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border-2 border-background"
+              style={{ background: "#ef4444", boxShadow: "0 0 6px 2px rgba(239,68,68,0.6)" }}
+            />
           </div>
+
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xl font-bold text-foreground">Orahai</span>
-              <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-600 text-white">+ Core</span>
+              {/* Red +Core badge */}
+              <span
+                className="px-2 py-0.5 rounded text-xs font-bold text-white"
+                style={{ background: "#dc2626", boxShadow: "0 0 8px 2px rgba(220,38,38,0.4)" }}
+              >
+                + Core
+              </span>
             </div>
             <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
               <User className="w-3.5 h-3.5" />
@@ -105,6 +119,15 @@ export function AccountPage() {
                 >
                   <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                   <span className="flex-1 text-sm text-foreground font-medium">{item.label}</span>
+                  {/* Red badge (notification count or alert) */}
+                  {item.redBadge && (
+                    <span
+                      className="min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+                      style={{ background: "#ef4444", boxShadow: "0 0 6px 2px rgba(239,68,68,0.4)" }}
+                    >
+                      {item.redBadge}
+                    </span>
+                  )}
                   {item.external && <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />}
                   {item.chevron && !item.external && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                 </button>
@@ -113,7 +136,7 @@ export function AccountPage() {
           </div>
         ))}
 
-        {/* THEME section — collapsed row + expander */}
+        {/* THEME section */}
         <div className="space-y-1">
           <p className="text-[11px] font-semibold tracking-widest text-muted-foreground px-1 mb-2 uppercase">
             THEME
@@ -127,7 +150,7 @@ export function AccountPage() {
               <span className="flex-1 text-sm text-foreground font-medium">Theme</span>
               <span className="text-sm text-muted-foreground mr-1">{currentThemeLabel}</span>
               {themeOpen ? (
-                <ChevronDown className="w-4 h-4 text-muted-foreground transition-transform" />
+                <ChevronDown className="w-4 h-4 text-muted-foreground" />
               ) : (
                 <ChevronRight className="w-4 h-4 text-muted-foreground" />
               )}
@@ -140,11 +163,17 @@ export function AccountPage() {
           </div>
         </div>
 
-        {/* Log out */}
-        <div className="rounded-2xl overflow-hidden border border-border bg-card">
-          <button className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-destructive/10 transition-colors text-left">
-            <LogOut className="w-4 h-4 text-destructive flex-shrink-0" />
-            <span className="flex-1 text-sm font-medium text-destructive">Log Out</span>
+        {/* Log out — red border glow */}
+        <div
+          className="rounded-2xl overflow-hidden bg-card"
+          style={{
+            border: "1px solid rgba(239,68,68,0.35)",
+            boxShadow: "0 0 12px 2px rgba(239,68,68,0.12)",
+          }}
+        >
+          <button className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-red-500/10 transition-colors text-left">
+            <LogOut className="w-4 h-4 flex-shrink-0" style={{ color: "#ef4444" }} />
+            <span className="flex-1 text-sm font-bold" style={{ color: "#ef4444" }}>Log Out</span>
           </button>
         </div>
 

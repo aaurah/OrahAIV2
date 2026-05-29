@@ -25,9 +25,9 @@ const CATEGORIES = [
   { label: "App", icon: Smartphone },
   { label: "Design", icon: Palette },
   { label: "Slides", icon: PresentationIcon },
-  { label: "Animation", icon: Sparkles },
+  { label: "Animation", icon: Sparkles, hot: true },
   { label: "Data Vis", icon: BarChart2 },
-  { label: "Game", icon: Gamepad2 },
+  { label: "Game", icon: Gamepad2, hot: true },
   { label: "API", icon: Zap },
 ];
 
@@ -93,8 +93,15 @@ export function CreatePage() {
 
       {/* Import from GitHub */}
       <div className="flex justify-center px-5 pb-4 flex-shrink-0">
-        <button className="flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-card hover:bg-secondary/60 transition-colors text-sm text-foreground font-medium">
-          <Github className="w-4 h-4" />
+        <button
+          className="flex items-center gap-2 px-4 py-2 rounded-full text-sm text-foreground font-medium hover:bg-secondary/60 transition-colors"
+          style={{
+            border: "1px solid rgba(239,68,68,0.4)",
+            background: "rgba(239,68,68,0.06)",
+            boxShadow: "0 0 10px 2px rgba(239,68,68,0.1)",
+          }}
+        >
+          <Github className="w-4 h-4" style={{ color: "#f87171" }} />
           Import from GitHub
         </button>
       </div>
@@ -117,7 +124,7 @@ export function CreatePage() {
                 <button
                   key={label}
                   onClick={() => setSelectedCategory(active ? null : label)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-sm font-medium flex-shrink-0 transition-all"
+                  className="relative flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-sm font-medium flex-shrink-0 transition-all"
                   style={
                     active
                       ? { background: "#16a34a", borderColor: "#22c55e", color: "#000" }
@@ -126,6 +133,15 @@ export function CreatePage() {
                 >
                   <Icon className="w-3.5 h-3.5" />
                   {label}
+                  {/* Red HOT tag on certain categories */}
+                  {(CATEGORIES.find(c => c.label === label) as any)?.hot && (
+                    <span
+                      className="absolute -top-1.5 -right-1 text-[8px] font-black px-1 rounded-full text-white leading-4"
+                      style={{ background: "#ef4444", boxShadow: "0 0 5px 1px rgba(239,68,68,0.5)" }}
+                    >
+                      HOT
+                    </span>
+                  )}
                 </button>
               );
             })}
