@@ -110,7 +110,7 @@ async function findAppDir(rootDir: string): Promise<{ dir: string; pkg: any }> {
     }
   }
 
-  // Score each dir: prefer ones that have a dev/start script
+  // Score each dir — strongly prefer frontend apps over backend servers
   let best: { dir: string; pkg: any; score: number } = { dir: rootDir, pkg: {}, score: -1 };
   for (const dir of candidates) {
     const pkgPath = nodePath.join(dir, "package.json");
@@ -119,12 +119,36 @@ async function findAppDir(rootDir: string): Promise<{ dir: string; pkg: any }> {
 
     const s = pkg?.scripts ?? {};
     const deps = { ...(pkg?.dependencies ?? {}), ...(pkg?.devDependencies ?? {}) };
+    const devScript: string = s.dev ?? "";
     let score = 0;
-    if (s.dev) score += 10;
-    if (s.start) score += 8;
-    if (deps.vite || deps.next || deps.nuxt || deps["@sveltejs/kit"]) score += 5;
-    if (deps.react || deps.vue) score += 3;
-    if (dir !== rootDir) score += 1; // slight preference for sub-packages over bare root
+
+    // Frontend framework = strong signal
+    if (deps.vite) score += 15;
+    if (deps.next) score += 15;
+    if (deps.nuxt) score += 15;
+    if (deps["@sveltejs/kit"]) score += 15;
+    if (deps.react) score += 8;
+    if (deps.vue) score += 8;
+
+    // Dev script that clearly runs a bundler
+    if (devScript.includes("vite")) score += 12;
+    if (devScript.includes("next")) score += 12;
+    if (devScript.includes("react-scripts")) score += 12;
+
+    // Has a runnable dev script
+    if (s.dev) score += 5;
+    if (s.start) score += 3;
+
+    // Has public/index.html → definitely a web app
+    try { await fs.access(nodePath.join(dir, "index.html")); score += 10; } catch {}
+    try { await fs.access(nodePath.join(dir, "public", "index.html")); score += 8; } catch {}
+
+    // Backend penalty — API/server packages
+    if (deps.express || deps.fastify || deps.koa || deps.hapi) score -= 12;
+    if (devScript.includes("build.mjs") || devScript.includes("tsc") || devScript.includes("esbuild")) score -= 8;
+
+    // Monorepo root usually has no direct frontend code
+    if (pkg?.workspaces || pkg?.pnpm?.overrides) score -= 5;
 
     if (score > best.score) best = { dir, pkg, score };
   }

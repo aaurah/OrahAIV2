@@ -1,0 +1,393 @@
+📂 Writing project files…
+✅ Files ready at /tmp/orahrun_7_1780056954736
+🔍 Package manager: pnpm
+📦 Running pnpm install…
+Scope: all 13 workspace projects
+ WARN  Ignoring broken lockfile at /tmp/orahrun_7_1780056954736: The lockfile at "/tmp/orahrun_7_1780056954736/pnpm-lock.yaml" is broken: Cannot convert undefined or null to object
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Progress: resolved 63, reused 11, downloaded 15, added 0
+Progress: resolved 100, reused 11, downloaded 46, added 0
+Progress: resolved 150, reused 12, downloaded 47, added 0
+Progress: resolved 225, reused 92, downloaded 62, added 0
+Progress: resolved 260, reused 120, downloaded 105, added 0
+Progress: resolved 374, reused 130, downloaded 201, added 0
+Progress: resolved 455, reused 160, downloaded 257, added 0
+Progress: resolved 511, reused 178, downloaded 291, added 0
+Progress: resolved 653, reused 228, downloaded 362, added 0
+Progress: resolved 799, reused 243, downloaded 485, added 0
+Progress: resolved 912, reused 264, downloaded 538, added 0
+Progress: resolved 1099, reused 319, downloaded 638, added 0
+Progress: resolved 1173, reused 321, downloaded 664, added 0
+Progress: resolved 1256, reused 335, downloaded 767, added 0
+Progress: resolved 1419, reused 374, downloaded 873, added 0
+Progress: resolved 1592, reused 392, downloaded 1037, added 0
+Progress: resolved 1607, reused 392, downloaded 1052, added 0
+Progress: resolved 1618, reused 392, downloaded 1126, added 0
+Progress: resolved 1628, reused 392, downloaded 1137, added 0
+ WARN  9 deprecated subdependencies found: @esbuild-kit/core-utils@3.3.2, @esbuild-kit/esm-loader@2.6.5, @safe-global/safe-gateway-typescript-sdk@3.23.1, glob@7.2.3, glob@8.1.0, inflight@1.0.6, lodash.isequal@4.5.0, lodash@4.18.0, rimraf@3.0.2
+Progress: resolved 1636, reused 392, downloaded 1148, added 0
+Packages: +1550
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 1636, reused 392, downloaded 1148, added 139
+Progress: resolved 1636, reused 392, downloaded 1148, added 188
+Progress: resolved 1636, reused 392, downloaded 1148, added 401
+Progress: resolved 1636, reused 392, downloaded 1148, added 497
+Progress: resolved 1636, reused 392, downloaded 1148, added 646
+Progress: resolved 1636, reused 392, downloaded 1148, added 723
+Progress: resolved 1636, reused 392, downloaded 1148, added 759
+Progress: resolved 1636, reused 392, downloaded 1148, added 900
+Progress: resolved 1636, reused 392, downloaded 1148, added 912
+Progress: resolved 1636, reused 392, downloaded 1148, added 1012
+Progress: resolved 1636, reused 392, downloaded 1148, added 1081
+Progress: resolved 1636, reused 392, downloaded 1148, added 1108
+Progress: resolved 1636, reused 392, downloaded 1148, added 1205
+Progress: resolved 1636, reused 392, downloaded 1148, added 1333
+Progress: resolved 1636, reused 392, downloaded 1148, added 1396
+Progress: resolved 1636, reused 392, downloaded 1148, added 1524
+Progress: resolved 1636, reused 392, downloaded 1148, added 1550, done
+.../esbuild@0.25.12/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.28.0/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.25.12/node_modules/esbuild postinstall: Done
+.../esbuild@0.28.0/node_modules/esbuild postinstall: Done
+. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm instead" >&2; exit 1 ;; esac'
+. preinstall: Done
+ WARN  Issues with peer dependencies found
+artifacts/api-server
+└─┬ esbuild-plugin-pino 2.3.3
+  └── ✕ unmet peer esbuild@">=0.25.0 <=0.25.8": found 0.28.0
+
+artifacts/aura-dex-mobile
+├─┬ react-native 0.84.1
+│ └─┬ @react-native/community-cli-plugin 0.84.1
+│   └── ✕ missing peer @react-native/metro-config@"*"
+├─┬ react-native-worklets 0.8.1
+│ └── ✕ missing peer @react-native/metro-config@"*"
+└─┬ expo 55.0.26
+  └─┬ @expo/cli 55.0.32
+    └─┬ @expo/config 55.0.17
+      └─┬ @expo/require-utils 55.0.5
+        └── ✕ unmet peer typescript@"^5.0.0 || ^5.0.0-0": found 6.0.3
+Peer dependencies that should be installed:
+  @react-native/metro-config@"*"
+
+dependencies:
++ stripe 22.2.0
++ stripe-replit-sync 1.0.0
+
+devDependencies:
++ prettier 3.8.3
++ typescript 6.0.3
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @reown/appkit@1.8.20, keccak@3.0.4.                 │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 39.8s using pnpm v10.26.1
+📦 App dir: artifacts/api-server
+📦 Installing sub-package deps…
+Scope: all 13 workspace projects
+../.. preinstall$ sh -c 'rm -f package-lock.json yarn.lock; case "$npm_config_user_agent" in pnpm/*) ;; *) echo "Use pnpm instead" >&2; exit 1 ;; esac'
+../.. preinstall: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: @reown/appkit@1.8.20, keccak@3.0.4.                 │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 1.8s using pnpm v10.26.1
+🚀 Starting: pnpm run dev
+
+> @workspace/api-server@0.0.0 dev /tmp/orahrun_7_1780056954736/artifacts/api-server
+> export NODE_ENV=development && fuser -k ${PORT:-8080}/tcp 2>/dev/null; sleep 2; node ./build.mjs && exec node --enable-source-maps --max-old-space-size=512 ./dist/index.mjs
+
+  dist/index.mjs                       5.2mb ⚠️
+  dist/pino-worker.mjs               156.3kb
+  dist/pino-file.mjs                 145.0kb
+  dist/pino-pretty.mjs               114.6kb
+  dist/thread-stream-worker.mjs        7.5kb
+  dist/index.mjs.map                  10.9mb
+  dist/pino-worker.mjs.map           262.1kb
+  dist/pino-file.mjs.map             234.3kb
+  dist/pino-pretty.mjs.map           204.0kb
+  dist/thread-stream-worker.mjs.map   12.5kb
+
+⚡ Done in 657ms
+[12:16:40.599] [32mINFO[39m (16220): [36mAPI key call counter flusher started[39m
+    [35mintervalMs[39m: 30000
+[12:16:40.599] [32mINFO[39m (16220): [36mcopyOrchestrator: ready (event-driven via settleSpotFill hook)[39m
+[12:16:40.601] [32mINFO[39m (16220): [36m[SelfHeal] price-updater: registered[39m
+    [35mservice[39m: "price-updater"
+    [35mintervalMs[39m: 60000
+    [35mtimeoutMs[39m: 55000
+[12:16:40.601] [32mINFO[39m (16220): [36mLive price updater started (interval: 60s, self-healing)[39m
+[12:16:40.601] [32mINFO[39m (16220): [36mLiquidity bot starting — seeding order books…[39m
+[12:16:40.601] [32mINFO[39m (16220): [36m[SelfHeal] liquidity-bot: registered[39m
+    [35mservice[39m: "liquidity-bot"
+    [35mintervalMs[39m: 120000
+    [35mtimeoutMs[39m: 110000
+[12:16:40.601] [32mINFO[39m (16220): [36mArbBot: started (60 s interval)[39m
+[12:16:40.601] [32mINFO[39m (16220): [36mFutures profit engine starting — funding rates & liquidations active[39m
+[12:16:40.601] [32mINFO[39m (16220): [36m[SelfHeal] futures-funding: registered[39m
+    [35mservice[39m: "futures-funding"
+    [35mintervalMs[39m: 28800000
+    [35mtimeoutMs[39m: 28740000
+[12:16:40.602] [32mINFO[39m (16220): [36m[SelfHeal] futures-liquidation: registered[39m
+    [35mservice[39m: "futures-liquidation"
+    [35mintervalMs[39m: 60000
+    [35mtimeoutMs[39m: 55000
+[12:16:40.602] [32mINFO[39m (16220): [36mBSV chain monitor starting — polling WhatsOnChain every 60 s[39m
+[12:16:40.603] [32mINFO[39m (16220): [36mBSV deposit watcher starting[39m
+    [35mintervalMs[39m: 60000
+    [35mbatch[39m: 50
+[12:16:40.603] [32mINFO[39m (16220): [36m[SelfHeal] bsv-deposit-watcher: registered[39m
+    [35mservice[39m: "bsv-deposit-watcher"
+    [35mintervalMs[39m: 60000
+    [35mtimeoutMs[39m: 55000
+[12:16:40.603] [32mINFO[39m (16220): [36mEVM deposit watcher starting[39m
+    [35mintervalMs[39m: 90000
+    [35mchains[39m: [
+      "BASE",
+      "ETH",
+      "ARB",
+      "OP",
+      "BNB",
+      "MATIC"
+    ]
+    [35mbatchPerChain[39m: 25
+    [35mconfirmations[39m: 6
+[12:16:40.603] [32mINFO[39m (16220): [36m[SelfHeal] evm-deposit-watcher: registered[39m
+    [35mservice[39m: "evm-deposit-watcher"
+    [35mintervalMs[39m: 90000
+    [35mtimeoutMs[39m: 80000
+[12:16:40.603] [32mINFO[39m (16220): [36mHTLC watcher starting (adaptive polling, DB-backed, keeper actions)[39m
+    [35mloopMs[39m: 15000
+[12:16:40.603] [32mINFO[39m (16220): [36mevmHtlc: EVM HTLC watcher starting (30 s poll interval)[39m
+[12:16:40.603] [32mINFO[39m (16220): [36m[SelfHeal] Order reconciler started[39m
+    [35mintervalMs[39m: 300000
+    [35mstuckAgeMs[39m: 1800000
+[12:16:40.616] [32mINFO[39m (16220): [36mServer listening[39m
+    [35mport[39m: 4200
+[12:16:40.790] [31mERROR[39m (16220): [36mFutures profit engine: funding cycle failed[39m
+    err: {
+      "type": "_DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"wallet_address\", \"symbol\", \"side\", \"leverage\", \"entry_price\", \"mark_price\", \"liquidation_price\", \"quantity\", \"margin\", \"unrealized_pnl\", \"unrealized_pnl_percent\", \"realized_pnl\", \"funding_fee\", \"margin_mode\", \"status\", \"txid\", \"opened_at\", \"closed_at\" from \"futures_positions\" where \"futures_positions\".\"status\" = $1\nparams: open: relation \"futures_positions\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "wallet_address", "symbol", "side", "leverage", "entry_price", "mark_price", "liquidation_price", "quantity", "margin", "unrealized_pnl", "unrealized_pnl_percent", "realized_pnl", "funding_fee", "margin_mode", "status", "txid", "opened_at", "closed_at" from "futures_positions" where "futures_positions"."status" = $1
+          params: open
+              at NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:73:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async runFundingCycle (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/futuresProfitEngine.ts:62:23)
+          caused by: error: relation "futures_positions" does not exist
+              at <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/pg-pool@3.14.0_pg@8.21.0/node_modules/pg-pool/index.js:45:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:161:13)
+              at async NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:71:12)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async runFundingCycle (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/futuresProfitEngine.ts:62:23)
+      "query": "select \"id\", \"wallet_address\", \"symbol\", \"side\", \"leverage\", \"entry_price\", \"mark_price\", \"liquidation_price\", \"quantity\", \"margin\", \"unrealized_pnl\", \"unrealized_pnl_percent\", \"realized_pnl\", \"funding_fee\", \"margin_mode\", \"status\", \"txid\", \"opened_at\", \"closed_at\" from \"futures_positions\" where \"futures_positions\".\"status\" = $1",
+      "params": [
+        "open"
+      ]
+    }
+[12:16:40.794] [33mWARN[39m (16220): [36madminAuth: could not hydrate tokens from DB[39m
+    err: "Failed query: select \"key\", \"value\", \"updated_at\" from \"platform_settings\" where \"platform_settings\".\"key\" like $1\nparams: admin_session:%"
+[12:16:40.794] [33mWARN[39m (16220): [36mFailed to seed markets[39m
+    err: {
+      "type": "_DrizzleQueryError",
+      "message": "Failed query: select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"\nparams: : relation \"markets\" does not exist",
+      "stack":
+          Error: Failed query: select "symbol", "base_asset", "quote_asset", "last_price", "price_change_24h", "price_change_percent_24h", "volume_24h", "high_24h", "low_24h", "market_cap", "status", "type", "min_order_size", "max_order_size", "tick_size", "maker_fee", "taker_fee", "contract_addresses", "enabled", "pinned", "updated_at" from "markets"
+          params: 
+              at NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:73:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async seedMarketsIfNeeded (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:749:24)
+          caused by: error: relation "markets" does not exist
+              at <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/pg-pool@3.14.0_pg@8.21.0/node_modules/pg-pool/index.js:45:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:161:13)
+              at async NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:71:12)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async seedMarketsIfNeeded (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:749:24)
+      "query": "select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"",
+      "params": []
+    }
+[12:16:40.796] [33mWARN[39m (16220): [36mFailed to seed markets[39m
+    err: {
+      "type": "_DrizzleQueryError",
+      "message": "Failed query: select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"\nparams: : relation \"markets\" does not exist",
+      "stack":
+          Error: Failed query: select "symbol", "base_asset", "quote_asset", "last_price", "price_change_24h", "price_change_percent_24h", "volume_24h", "high_24h", "low_24h", "market_cap", "status", "type", "min_order_size", "max_order_size", "tick_size", "maker_fee", "taker_fee", "contract_addresses", "enabled", "pinned", "updated_at" from "markets"
+          params: 
+              at NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:73:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async seedMarketsIfNeeded (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:749:24)
+          caused by: error: relation "markets" does not exist
+              at <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/pg-pool@3.14.0_pg@8.21.0/node_modules/pg-pool/index.js:45:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:161:13)
+              at async NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:71:12)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async seedMarketsIfNeeded (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:749:24)
+      "query": "select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"",
+      "params": []
+    }
+[12:16:40.808] [31mERROR[39m (16220): [36mFutures profit engine: liquidation cycle failed[39m
+    err: {
+      "type": "_DrizzleQueryError",
+      "message": "Failed query: select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"\nparams: : relation \"markets\" does not exist",
+      "stack":
+          Error: Failed query: select "symbol", "base_asset", "quote_asset", "last_price", "price_change_24h", "price_change_percent_24h", "volume_24h", "high_24h", "low_24h", "market_cap", "status", "type", "min_order_size", "max_order_size", "tick_size", "maker_fee", "taker_fee", "contract_addresses", "enabled", "pinned", "updated_at" from "markets"
+          params: 
+              at NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:73:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async runLiquidationCycle (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/futuresProfitEngine.ts:165:23)
+          caused by: error: relation "markets" does not exist
+              at <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/pg-pool@3.14.0_pg@8.21.0/node_modules/pg-pool/index.js:45:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:161:13)
+              at async NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:71:12)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async runLiquidationCycle (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/futuresProfitEngine.ts:165:23)
+      "query": "select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"",
+      "params": []
+    }
+[12:16:40.808] [33mWARN[39m (16220): [36mHTLC watcher: DB hydration failed — starting with empty registry[39m
+    err: {
+      "type": "_DrizzleQueryError",
+      "message": "Failed query: select \"trade_id\", \"htlc_address\", \"secret_hash\", \"locktime_blocks\", \"settlement_txid\", \"pair\", \"user_address\", \"status\", \"spend_txid\", \"terminal_at\", \"next_check_at\", \"created_at\", \"updated_at\" from \"htlc_registry\" where \"htlc_registry\".\"status\" not in ($1, $2)\nparams: CLAIMED,REFUNDED: relation \"htlc_registry\" does not exist",
+      "stack":
+          Error: Failed query: select "trade_id", "htlc_address", "secret_hash", "locktime_blocks", "settlement_txid", "pair", "user_address", "status", "spend_txid", "terminal_at", "next_check_at", "created_at", "updated_at" from "htlc_registry" where "htlc_registry"."status" not in ($1, $2)
+          params: CLAIMED,REFUNDED
+              at NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:73:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async hydrateFromDb (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/htlcWatcher.ts:399:18)
+              at async startHtlcWatcher (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/htlcWatcher.ts:439:3)
+          caused by: error: relation "htlc_registry" does not exist
+              at <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/pg-pool@3.14.0_pg@8.21.0/node_modules/pg-pool/index.js:45:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:161:13)
+              at async NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:71:12)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async hydrateFromDb (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/htlcWatcher.ts:399:18)
+              at async startHtlcWatcher (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/htlcWatcher.ts:439:3)
+      "query": "select \"trade_id\", \"htlc_address\", \"secret_hash\", \"locktime_blocks\", \"settlement_txid\", \"pair\", \"user_address\", \"status\", \"spend_txid\", \"terminal_at\", \"next_check_at\", \"created_at\", \"updated_at\" from \"htlc_registry\" where \"htlc_registry\".\"status\" not in ($1, $2)",
+      "params": [
+        "CLAIMED",
+        "REFUNDED"
+      ]
+    }
+[12:16:40.810] [31mERROR[39m (16220): [36mLiquidity bot cycle failed[39m
+    err: {
+      "type": "_DrizzleQueryError",
+      "message": "Failed query: select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"\nparams: : relation \"markets\" does not exist",
+      "stack":
+          Error: Failed query: select "symbol", "base_asset", "quote_asset", "last_price", "price_change_24h", "price_change_percent_24h", "volume_24h", "high_24h", "low_24h", "market_cap", "status", "type", "min_order_size", "max_order_size", "tick_size", "maker_fee", "taker_fee", "contract_addresses", "enabled", "pinned", "updated_at" from "markets"
+          params: 
+              at NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:73:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async runCycle (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/liquidityBot.ts:221:21)
+          caused by: error: relation "markets" does not exist
+              at <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/pg-pool@3.14.0_pg@8.21.0/node_modules/pg-pool/index.js:45:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:161:13)
+              at async NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:71:12)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async runCycle (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/liquidityBot.ts:221:21)
+      "query": "select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"",
+      "params": []
+    }
+[12:16:40.919] [32mINFO[39m (16220): [36mBSV chain monitor: chain info updated[39m
+    [35mblockHeight[39m: 951219
+    [35mdifficulty[39m: 29987217368.9203
+[12:16:40.966] [33mWARN[39m (16220): [36mStartup: LE full sync failed, falling back to seed[39m
+    err: {
+      "type": "Error",
+      "message": "LE /v2/coins returned no data",
+      "stack":
+          Error: LE /v2/coins returned no data
+              at syncAllLEPairs (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:1092:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    }
+[12:16:40.978] [33mWARN[39m (16220): [36mLE currencies warm-up failed (non-fatal)[39m
+    err: {
+      "type": "Error",
+      "message": "LE /v2/coins returned 403",
+      "stack":
+          Error: LE /v2/coins returned 403
+              at <anonymous> (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/routes/letsexchange.ts:51:22)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async warmCurrenciesCache (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/routes/letsexchange.ts:64:9)
+    }
+[12:16:41.143] [32mINFO[39m (16220): [36mBSV chain monitor: mempool info updated[39m
+    [35mmempoolTxCount[39m: 130546
+    [35mmempoolBytes[39m: 121143508
+[12:16:41.368] [31mERROR[39m (16220): [36munhandledRejection — process stays alive[39m
+    [35mreason[39m: "Failed query: insert into \"platform_settings\" (\"key\", \"value\", \"updated_at\") values ($1, $2, default) on conflict (\"key\") do update set \"value\" = $3, \"updated_at\" = $4\nparams: bsv_chain_online,true,true,2026-05-29T12:16:41.366Z"
+    [35mstack[39m: "Error: Failed query: insert into \"platform_settings\" (\"key\", \"value\", \"updated_at\") values ($1, $2, default) on conflict (\"key\") do update set \"value\" = $3, \"updated_at\" = $4\nparams: bsv_chain_online,true,true,2026-05-29T12:16:41.366Z\n    at NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:73:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async setSetting3 (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/bsvChainMonitor.ts:48:3)\n    at async fetchChainInfo (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/bsvChainMonitor.ts:124:3)"
+[12:16:41.452] [32mINFO[39m (16220): [36mrequest completed[39m
+    [35mreq[39m: {
+      "id": 1,
+      "method": "GET",
+      "url": "/"
+    }
+    [35mres[39m: {
+      "statusCode": 404
+    }
+    [35mresponseTime[39m: 4
+[12:16:42.026] [33mWARN[39m (16220): [36mOwn-trades volume overlay failed[39m
+    err: {
+      "type": "_DrizzleQueryError",
+      "message": "Failed query: select \"id\", \"symbol\", \"side\", \"price\", \"quantity\", \"total\", \"fee\", \"fee_asset\", \"wallet_address\", \"txid\", \"timestamp\" from \"trades\" where \"trades\".\"timestamp\" >= $1 order by \"trades\".\"timestamp\" desc\nparams: 2026-05-29T11:16:42.024Z: relation \"trades\" does not exist",
+      "stack":
+          Error: Failed query: select "id", "symbol", "side", "price", "quantity", "total", "fee", "fee_asset", "wallet_address", "txid", "timestamp" from "trades" where "trades"."timestamp" >= $1 order by "trades"."timestamp" desc
+          params: 2026-05-29T11:16:42.024Z
+              at NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:73:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async fetchSovereignPrices (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:549:26)
+              at async updateMarketPrices (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:1206:20)
+          caused by: error: relation "trades" does not exist
+              at <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/pg-pool@3.14.0_pg@8.21.0/node_modules/pg-pool/index.js:45:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:161:13)
+              at async NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:71:12)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async fetchSovereignPrices (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:549:26)
+              at async updateMarketPrices (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:1206:20)
+      "query": "select \"id\", \"symbol\", \"side\", \"price\", \"quantity\", \"total\", \"fee\", \"fee_asset\", \"wallet_address\", \"txid\", \"timestamp\" from \"trades\" where \"trades\".\"timestamp\" >= $1 order by \"trades\".\"timestamp\" desc",
+      "params": [
+        "2026-05-29T11:16:42.024Z"
+      ]
+    }
+[12:16:42.027] [32mINFO[39m (16220): [36mMarket prices updated (sovereign engine)[39m
+    [35msymbols[39m: 214
+[12:16:42.029] [33mWARN[39m (16220): [36mFailed to update prices from sovereign price engine[39m
+    err: {
+      "type": "_DrizzleQueryError",
+      "message": "Failed query: select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"\nparams: : relation \"markets\" does not exist",
+      "stack":
+          Error: Failed query: select "symbol", "base_asset", "quote_asset", "last_price", "price_change_24h", "price_change_percent_24h", "volume_24h", "high_24h", "low_24h", "market_cap", "status", "type", "min_order_size", "max_order_size", "tick_size", "maker_fee", "taker_fee", "contract_addresses", "enabled", "pinned", "updated_at" from "markets"
+          params: 
+              at NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:73:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async updateMarketPrices (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:1235:21)
+          caused by: error: relation "markets" does not exist
+              at <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/pg-pool@3.14.0_pg@8.21.0/node_modules/pg-pool/index.js:45:11)
+              at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:161:13)
+              at async NodePgPreparedQuery.queryWithCache (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/pg-core/session.ts:71:12)
+              at async <anonymous> (/tmp/orahrun_7_1780056954736/node_modules/.pnpm/drizzle-orm@0.45.2_@types+pg@8.20.0_pg@8.21.0/node_modules/src/node-postgres/session.ts:154:19)
+              at async updateMarketPrices (/tmp/orahrun_7_1780056954736/artifacts/api-server/src/lib/priceUpdater.ts:1235:21)
+      "query": "select \"symbol\", \"base_asset\", \"quote_asset\", \"last_price\", \"price_change_24h\", \"price_change_percent_24h\", \"volume_24h\", \"high_24h\", \"low_24h\", \"market_cap\", \"status\", \"type\", \"min_order_size\", \"max_order_size\", \"tick_size\", \"maker_fee\", \"taker_fee\", \"contract_addresses\", \"enabled\", \"pinned\", \"updated_at\" from \"markets\"",
+      "params": []
+    }
