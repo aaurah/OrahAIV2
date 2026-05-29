@@ -7,6 +7,18 @@ interface LogoProps {
 
 export function Logo({ size = "md", showText = true }: LogoProps) {
   const [beat, setBeat] = useState(0);
+  const [online, setOnline] = useState(() => navigator.onLine);
+
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => {
+      window.removeEventListener("online", on);
+      window.removeEventListener("offline", off);
+    };
+  }, []);
 
   useEffect(() => {
     const pattern = [0, 1, 0, 1, 0, 0, 0, 0];
@@ -20,6 +32,12 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
 
   const active = beat === 1;
 
+  // colours switch to red when offline
+  const dotColorActive  = online ? "#4ade80" : "#f87171";
+  const dotColorIdle    = online ? "#22c55e" : "#dc2626";
+  const midRingColor    = online ? "#166534" : "#7f1d1d";
+  const glowColorHex    = online ? "34,197,94"  : "239,68,68";
+
   const sizes = {
     sm: { px: 30, text: "text-base" },
     md: { px: 42, text: "text-2xl" },
@@ -31,12 +49,12 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
   // SVG coordinate space: 100×100 viewBox
   const cx = 50;
   const cy = 50;
-  const rOuter = 46;      // white ring outer edge
-  const rRingInner = 37;  // white ring inner edge (thickness ~9)
-  const rMidOuter = 30;   // dark-green ring outer edge
-  const rMidInner = 22;   // dark-green ring inner edge
+  const rOuter = 46;
+  const rRingInner = 37;
+  const rMidOuter = 30;
+  const rMidInner = 22;
   const rDot = active ? 13 : 9;
-  const dotColor = active ? "#4ade80" : "#22c55e";
+  const dotColor = active ? dotColorActive : dotColorIdle;
   const glowRadius = active ? 20 : 10;
   const glowOpacity = active ? 0.7 : 0.25;
 
@@ -53,8 +71,8 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
         {/* Glow filter */}
         <defs>
           <radialGradient id="dotGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#4ade80" stopOpacity={glowOpacity} />
-            <stop offset="100%" stopColor="#4ade80" stopOpacity="0" />
+            <stop offset="0%" stopColor={dotColorActive} stopOpacity={glowOpacity} />
+            <stop offset="100%" stopColor={dotColorActive} stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -68,9 +86,9 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
           fill="none"
         />
 
-        {/* Dark-green mid ring */}
+        {/* Mid ring — dark-green online, dark-red offline */}
         <circle cx={cx} cy={cy} r={(rMidOuter + rMidInner) / 2}
-          stroke="#166534"
+          stroke={midRingColor}
           strokeWidth={rMidOuter - rMidInner}
           fill="none"
         />
