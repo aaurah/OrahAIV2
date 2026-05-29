@@ -162,6 +162,14 @@ async function isDir(p: string): Promise<boolean> {
   try { return (await fs.stat(p)).isDirectory(); } catch { return false; }
 }
 
+/** Returns true if the directory contains any vite.config.* file */
+async function isViteProject(dir: string): Promise<boolean> {
+  for (const c of ["vite.config.ts","vite.config.js","vite.config.mts","vite.config.mjs","vite.config.cjs"]) {
+    try { await fs.access(nodePath.join(dir, c)); return true; } catch {}
+  }
+  return false;
+}
+
 /** Build the dev command for a given package.json and package manager */
 function buildDevCmd(pkg: any, pm: string): string {
   const s = pkg?.scripts ?? {};
@@ -325,7 +333,19 @@ router.post("/projects/:id/run", async (req, res) => {
         });
       }
 
-      const devCmd = buildDevCmd(appPkg, pm);
+      const proxyBase = `/api/projects/${projectId}/run/proxy/`;
+      const exec = pm === "pnpm" ? "pnpm exec" : "npx";
+
+      // Prefer running Vite directly with --base so all asset/import paths are
+      // already prefixed — no HTML/JS rewriting needed in the proxy.
+      let devCmd: string;
+      const vite = await isViteProject(appDir);
+      if (vite) {
+        devCmd = `${exec} vite --host 0.0.0.0 --port ${port} --strictPort --base ${proxyBase}`;
+        pushLog(state, `🎯 Vite detected — launching with --base ${proxyBase}`);
+      } else {
+        devCmd = buildDevCmd(appPkg, pm);
+      }
 
       // ── Start dev server ─────────────────────────────────────────────────────
       pushLog(state, `🚀 Starting: ${devCmd}`);
