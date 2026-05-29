@@ -8,10 +8,14 @@ import { db } from "@workspace/db";
 import { projectsTable, filesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 
+// Use workspace dir (same filesystem as pnpm store, avoids /tmp ENOSPC)
+const WORK_TMP = "/home/runner/workspace/.orahrun/tmp";
+fs.mkdirSync(WORK_TMP, { recursive: true });
+
 // ─── Disk storage (handles large files without OOM) ───────────────────────────
 const upload = multer({
   storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, os.tmpdir()),
+    destination: (_req, _file, cb) => cb(null, WORK_TMP),
     filename: (_req, file, cb) => cb(null, `orahai-upload-${Date.now()}-${file.originalname}`),
   }),
   fileFilter: (_req, file, cb) => {
@@ -168,7 +172,7 @@ router.post("/import/github", async (req, res) => {
   });
 
   // Download tarball to disk and extract
-  const tmpPath = path.join(os.tmpdir(), `orahai-gh-${Date.now()}-${repo}.tar.gz`);
+  const tmpPath = path.join(WORK_TMP, `orahai-gh-${Date.now()}-${repo}.tar.gz`);
   (async () => {
     try {
       const dlRes = await fetch(tarballUrl, {
