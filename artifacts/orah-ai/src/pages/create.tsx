@@ -117,11 +117,12 @@ export function CreatePage() {
                 <button
                   key={label}
                   onClick={() => setSelectedCategory(active ? null : label)}
-                  className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-sm font-medium flex-shrink-0 transition-all ${
+                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-sm font-medium flex-shrink-0 transition-all"
+                  style={
                     active
-                      ? "bg-primary text-primary-foreground border-primary"
-                      : "bg-card border-border text-foreground hover:border-primary/50 hover:bg-secondary/60"
-                  }`}
+                      ? { background: "#16a34a", borderColor: "#22c55e", color: "#000" }
+                      : {}
+                  }
                 >
                   <Icon className="w-3.5 h-3.5" />
                   {label}
@@ -161,11 +162,12 @@ export function CreatePage() {
               {/* Plan toggle */}
               <button
                 onClick={() => setPlanMode(!planMode)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all flex-shrink-0 ${
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all flex-shrink-0"
+                style={
                   planMode
-                    ? "bg-primary/15 border-primary text-primary"
-                    : "border-border bg-secondary/60 text-muted-foreground hover:bg-secondary"
-                }`}
+                    ? { background: "rgba(34,197,94,0.15)", borderColor: "#22c55e", color: "#4ade80" }
+                    : {}
+                }
               >
                 <Sparkles className="w-3 h-3" />
                 Plan
@@ -182,11 +184,12 @@ export function CreatePage() {
               <button
                 onClick={handleSend}
                 disabled={!canSend || createProject.isPending}
-                className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                className="w-9 h-9 rounded-full flex items-center justify-center transition-all"
+                style={
                   canSend
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_0_12px_rgba(var(--primary),0.4)]"
-                    : "bg-secondary text-muted-foreground/40"
-                }`}
+                    ? { background: "#22c55e", color: "#000", boxShadow: "0 0 12px 3px rgba(34,197,94,0.45)" }
+                    : { background: "var(--color-secondary)", color: "rgba(255,255,255,0.25)" }
+                }
               >
                 <ArrowUp className="w-4 h-4" strokeWidth={2.5} />
               </button>

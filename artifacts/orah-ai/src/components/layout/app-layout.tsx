@@ -48,10 +48,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <Link key={tab.href} href={tab.href} className="flex-1 flex items-center justify-center">
               <div className="flex flex-col items-center gap-1">
                 <tab.icon
-                  className={`w-5 h-5 transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}
+                  className="w-5 h-5 transition-colors"
+                  style={{ color: active ? "#4ade80" : undefined }}
                   strokeWidth={active ? 2.5 : 2}
                 />
-                <span className={`text-[10px] font-medium ${active ? "text-primary" : "text-muted-foreground"}`}>
+                <span
+                  className="text-[10px] font-medium"
+                  style={{ color: active ? "#4ade80" : undefined }}
+                >
                   {tab.label}
                 </span>
               </div>
