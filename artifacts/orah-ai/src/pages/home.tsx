@@ -104,7 +104,7 @@ export function Home() {
         ) : (
           <>
             <p className="text-[11px] text-muted-foreground/50 px-1 mb-2 mt-1">
-              Swipe left to delete
+              Swipe right to open · Swipe left to delete
             </p>
             <div className="space-y-2.5">
               {projects.map((project) => (
