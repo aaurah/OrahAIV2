@@ -99,7 +99,6 @@ export function AiChat({ projectId }: AiChatProps) {
   const queryClient = useQueryClient();
   const bottomRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: messages, isLoading } = useListMessages(projectId, {
     query: { enabled: !!projectId, queryKey: getListMessagesQueryKey(projectId) }
@@ -351,23 +350,26 @@ export function AiChat({ projectId }: AiChatProps) {
         )}
 
         <div className="relative">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*,video/*"
-            multiple
-            className="hidden"
-            onChange={handleAttach}
-          />
-          {/* Attach button */}
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isPending}
-            className="absolute bottom-2.5 left-2.5 h-7 w-7 rounded flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-40"
+          {/* Use <label> wrapping the input — required for iOS Safari where
+              programmatic .click() on hidden file inputs is silently blocked */}
+          <label
+            className={`absolute bottom-2.5 left-2.5 h-7 w-7 rounded flex items-center justify-center transition-colors cursor-pointer ${
+              isPending
+                ? "opacity-40 pointer-events-none"
+                : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+            }`}
             title="Attach image or video"
           >
             <Paperclip className="w-3.5 h-3.5" />
-          </button>
+            <input
+              type="file"
+              accept="image/*,video/*"
+              multiple
+              className="sr-only"
+              onChange={handleAttach}
+              disabled={isPending}
+            />
+          </label>
 
           <Textarea
             value={input}
