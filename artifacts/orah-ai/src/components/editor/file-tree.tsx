@@ -9,9 +9,10 @@ interface FileTreeProps {
   projectId: number;
   activeFileId: number | null;
   onSelectFile: (fileId: number) => void;
+  generating?: boolean;
 }
 
-export function FileTree({ projectId, activeFileId, onSelectFile }: FileTreeProps) {
+export function FileTree({ projectId, activeFileId, onSelectFile, generating }: FileTreeProps) {
   const [isCreating, setIsCreating] = useState(false);
   const [newFileName, setNewFileName] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -106,8 +107,17 @@ export function FileTree({ projectId, activeFileId, onSelectFile }: FileTreeProp
         ) : files && files.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
             <Loader2 className="w-5 h-5 text-primary animate-spin" />
-            <p className="text-xs text-muted-foreground font-mono">Extracting files…</p>
-            <p className="text-[10px] text-muted-foreground/50">This may take a moment for large archives</p>
+            {generating ? (
+              <>
+                <p className="text-xs text-muted-foreground font-mono">Generating files…</p>
+                <p className="text-[10px] text-muted-foreground/50">AI is writing your app</p>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-muted-foreground font-mono">Extracting files…</p>
+                <p className="text-[10px] text-muted-foreground/50">This may take a moment for large archives</p>
+              </>
+            )}
           </div>
         ) : (
           <div className="space-y-[1px]">

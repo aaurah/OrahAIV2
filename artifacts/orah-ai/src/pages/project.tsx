@@ -1,12 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, Link } from "wouter";
 import { ArrowLeft, Loader2, FolderOpen, Code2, MessageSquare, MonitorPlay } from "lucide-react";
-import { useGetProject, useListFiles } from "@workspace/api-client-react";
+import { useGetProject, useListFiles, getListFilesQueryKey } from "@workspace/api-client-react";
 import { FileTree } from "@/components/editor/file-tree";
 import { CodeEditor } from "@/components/editor/code-editor";
 import { AiChat } from "@/components/chat/ai-chat";
 import { PreviewPane } from "@/components/editor/preview-pane";
 import { getGetProjectQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+
+const BASE = (import.meta.env.BASE_URL ?? "").replace(/\/$/, "");
 
 type MobileTab = "files" | "editor" | "ai" | "preview";
 
@@ -15,6 +18,9 @@ export function ProjectWorkspace() {
   const projectId = Number(params.id);
   const [activeFileId, setActiveFileId] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>("files");
+  const [generating, setGenerating] = useState(false);
+  const genPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const queryClient = useQueryClient();
 
   const { data: project, isLoading: projectLoading } = useGetProject(projectId, {
     query: { enabled: !!projectId, queryKey: getGetProjectQueryKey(projectId) }
@@ -23,6 +29,32 @@ export function ProjectWorkspace() {
   const { data: files } = useListFiles(projectId, {
     query: { enabled: !!projectId }
   });
+
+  // Poll generation status on mount
+  useEffect(() => {
+    if (!projectId) return;
+    function pollGen() {
+      fetch(`${BASE}/api/projects/${projectId}/generate/status`)
+        .then(r => r.json())
+        .then((d: { status: string; fileCount: number }) => {
+          if (d.status === "generating") {
+            setGenerating(true);
+          } else if (d.status === "done" || d.status === "idle") {
+            setGenerating(false);
+            if (genPollRef.current) clearInterval(genPollRef.current);
+            // Refresh file list
+            queryClient.invalidateQueries({ queryKey: getListFilesQueryKey(projectId) });
+          } else if (d.status === "error") {
+            setGenerating(false);
+            if (genPollRef.current) clearInterval(genPollRef.current);
+          }
+        })
+        .catch(() => {});
+    }
+    pollGen();
+    genPollRef.current = setInterval(pollGen, 3000);
+    return () => { if (genPollRef.current) clearInterval(genPollRef.current); };
+  }, [projectId]);
 
   const activeFile = files?.find(f => f.id === activeFileId);
 
@@ -90,7 +122,7 @@ export function ProjectWorkspace() {
 
         {/* ── Desktop layout (md+): sidebar + editor + AI ── */}
         <aside className="hidden md:flex w-56 shrink-0 border-r border-border overflow-hidden flex-col">
-          <FileTree projectId={projectId} activeFileId={activeFileId} onSelectFile={setActiveFileId} />
+          <FileTree projectId={projectId} activeFileId={activeFileId} onSelectFile={setActiveFileId} generating={generating} />
         </aside>
         <main className="hidden md:flex flex-1 min-w-0 flex-col bg-[#0a0a0c] overflow-hidden">
           {activeFile ? (
@@ -110,7 +142,7 @@ export function ProjectWorkspace() {
         >
           {mobileTab === "files" && (
             <div className="flex-1 overflow-hidden flex flex-col">
-              <FileTree projectId={projectId} activeFileId={activeFileId} onSelectFile={handleSelectFile} />
+              <FileTree projectId={projectId} activeFileId={activeFileId} onSelectFile={handleSelectFile} generating={generating} />
             </div>
           )}
           {mobileTab === "editor" && (

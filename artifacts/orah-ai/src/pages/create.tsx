@@ -51,11 +51,12 @@ export function CreatePage() {
 
   const handleSend = () => {
     const name = prompt.trim() || selectedCategory || "New Project";
+    const description = prompt.trim() || `A ${selectedCategory ?? "new"} project`;
     createProject.mutate(
       {
         data: {
           name: name.slice(0, 60),
-          description: prompt.trim() || `A ${selectedCategory ?? "new"} project`,
+          description,
           language: "typescript",
           isPublic: false,
         },
@@ -63,6 +64,9 @@ export function CreatePage() {
       {
         onSuccess: (project) => {
           queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+          // Kick off AI generation in the background — workspace will poll status
+          const base = (import.meta.env.BASE_URL ?? "").replace(/\/$/, "");
+          fetch(`${base}/api/projects/${project.id}/generate`, { method: "POST" }).catch(() => {});
           navigate(`/projects/${project.id}`);
         },
       }

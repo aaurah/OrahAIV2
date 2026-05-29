@@ -7,6 +7,7 @@ import adminRouter from "./admin";
 import importRouter from "./import";
 import previewRouter from "./preview";
 import runnerRouter from "./runner";
+import generateRouter from "./generate";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(adminRouter);
 router.use(importRouter);
 router.use(previewRouter);
 router.use(runnerRouter);
+router.use(generateRouter);
 
 export default router;
