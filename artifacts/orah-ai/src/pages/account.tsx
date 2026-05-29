@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { useTheme, THEMES } from "@/hooks/use-theme";
 import { Logo } from "@/components/logo";
+import { useAuth } from "@workspace/replit-auth-web";
 import {
   User, CreditCard, BarChart2, Pencil, Gift,
   Bell, HelpCircle, BookOpen, Info, Settings,
@@ -50,14 +50,10 @@ export function AccountPage() {
   const { theme } = useTheme();
   const currentThemeLabel = THEMES.find((t) => t.value === theme)?.label ?? "Dark";
   const [themeOpen, setThemeOpen] = useState(false);
-  const [, navigate] = useLocation();
+  const { user, logout } = useAuth();
 
-  const handleLogout = () => {
-    // Clear any cached query data and redirect to home
-    localStorage.clear();
-    sessionStorage.clear();
-    navigate("/");
-  };
+  const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.email?.split("@")[0] || "User";
+  const initials = (displayName.slice(0, 2) || "OR").toUpperCase();
 
   return (
     <div className="flex-1 overflow-auto bg-background">
@@ -80,7 +76,11 @@ export function AccountPage() {
                 boxShadow: "0 0 18px 4px rgba(34,197,94,0.25), inset 0 0 12px 2px rgba(34,197,94,0.1)",
               }}
             >
-              <span className="text-2xl font-bold" style={{ color: "#4ade80" }}>OR</span>
+              {user?.profileImageUrl ? (
+                <img src={user.profileImageUrl} alt={displayName} className="w-full h-full rounded-full object-cover" />
+              ) : (
+                <span className="text-2xl font-bold" style={{ color: "#4ade80" }}>{initials}</span>
+              )}
             </div>
             <span
               className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border-2 border-background"
@@ -90,7 +90,7 @@ export function AccountPage() {
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xl font-bold text-foreground">Orahai</span>
+              <span className="text-xl font-bold text-foreground">{displayName}</span>
               <span
                 className="px-2 py-0.5 rounded text-xs font-bold text-white"
                 style={{ background: "#dc2626", boxShadow: "0 0 8px 2px rgba(220,38,38,0.4)" }}
@@ -98,15 +98,12 @@ export function AccountPage() {
                 + Core
               </span>
             </div>
-            <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
-              <User className="w-3.5 h-3.5" />
-              <span>orahai</span>
-            </div>
-            <div className="flex items-center gap-1.5 mt-0.5 text-sm text-muted-foreground">
-              <span className="w-3.5 h-3.5 flex items-center justify-center text-xs">@</span>
-              <span>orahai@proton.me</span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-2 italic">You don't have a bio yet...</p>
+            {user?.email && (
+              <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
+                <span className="w-3.5 h-3.5 flex items-center justify-center text-xs">@</span>
+                <span>{user.email}</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -178,7 +175,7 @@ export function AccountPage() {
           }}
         >
           <button
-            onClick={handleLogout}
+            onClick={logout}
             className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-red-500/10 transition-colors text-left"
           >
             <LogOut className="w-4 h-4 flex-shrink-0" style={{ color: "#ef4444" }} />

@@ -1,0 +1,5 @@
+- [Replit Auth setup](replit-auth.md) — full OIDC auth wired; users/sessions tables use varchar id not serial; DB applied via raw SQL.
+- [Preview proxy routing](preview-proxy.md) — proxy must be at /api/preview/:id/ so Replit routes to port 8080.
+- [iOS file input](ios-file-input.md) — sr-only clips file inputs on iOS; use position:absolute inset:0 opacity:0 overlay inside label.
+- [Runner static apps](runner-static.md) — apps with no package.json skip npm install and use inline _orahserve.js static server.
+- [Blocked sandbox files](sandbox-blocked.md) — writeFiles() blocks artifact.toml/.replit/replit.nix/.workflow from sandbox writes.
