@@ -65,14 +65,95 @@ async function writeFiles(projectId: number, outDir: string) {
     await fs.mkdir(nodePath.dirname(abs), { recursive: true });
     await fs.writeFile(abs, f.content ?? "", "utf-8");
   }
-  return files;
+  return { files, root };
 }
 
-function detectCmd(pkg: any): string {
+/** Detect which package manager to use based on lock files and .npmrc */
+async function detectPM(dir: string): Promise<"pnpm" | "yarn" | "bun" | "npm"> {
+  for (const [file, pm] of [
+    ["pnpm-lock.yaml", "pnpm"],
+    ["yarn.lock", "yarn"],
+    ["bun.lockb", "bun"],
+  ] as const) {
+    try { await fs.access(nodePath.join(dir, file)); return pm; } catch {}
+  }
+  // Check .npmrc for pnpm hints
+  try {
+    const rc = await fs.readFile(nodePath.join(dir, ".npmrc"), "utf-8");
+    if (rc.includes("shamefully-hoist") || rc.includes("strict-peer-dependencies")) return "pnpm";
+  } catch {}
+  // Check preinstall script in package.json
+  try {
+    const pkg = JSON.parse(await fs.readFile(nodePath.join(dir, "package.json"), "utf-8"));
+    const pre: string = pkg?.scripts?.preinstall ?? "";
+    if (pre.includes("pnpm")) return "pnpm";
+  } catch {}
+  return "npm";
+}
+
+/**
+ * Find the best app directory to run.
+ * For monorepos: look for packages with a dev/start script.
+ * Returns { dir, pkg } of the best candidate.
+ */
+async function findAppDir(rootDir: string): Promise<{ dir: string; pkg: any }> {
+  // Candidate dirs: root first, then sub-dirs up to 2 levels deep
+  const candidates: string[] = [rootDir];
+  for (const sub1 of await safeReaddir(rootDir)) {
+    const d1 = nodePath.join(rootDir, sub1);
+    if (await isDir(d1)) {
+      candidates.push(d1);
+      for (const sub2 of await safeReaddir(d1)) {
+        const d2 = nodePath.join(d1, sub2);
+        if (await isDir(d2)) candidates.push(d2);
+      }
+    }
+  }
+
+  // Score each dir: prefer ones that have a dev/start script
+  let best: { dir: string; pkg: any; score: number } = { dir: rootDir, pkg: {}, score: -1 };
+  for (const dir of candidates) {
+    const pkgPath = nodePath.join(dir, "package.json");
+    let pkg: any;
+    try { pkg = JSON.parse(await fs.readFile(pkgPath, "utf-8")); } catch { continue; }
+
+    const s = pkg?.scripts ?? {};
+    const deps = { ...(pkg?.dependencies ?? {}), ...(pkg?.devDependencies ?? {}) };
+    let score = 0;
+    if (s.dev) score += 10;
+    if (s.start) score += 8;
+    if (deps.vite || deps.next || deps.nuxt || deps["@sveltejs/kit"]) score += 5;
+    if (deps.react || deps.vue) score += 3;
+    if (dir !== rootDir) score += 1; // slight preference for sub-packages over bare root
+
+    if (score > best.score) best = { dir, pkg, score };
+  }
+  return { dir: best.dir, pkg: best.pkg };
+}
+
+async function safeReaddir(dir: string): Promise<string[]> {
+  try { return await fs.readdir(dir); } catch { return []; }
+}
+async function isDir(p: string): Promise<boolean> {
+  try { return (await fs.stat(p)).isDirectory(); } catch { return false; }
+}
+
+/** Build the dev command for a given package.json and package manager */
+function buildDevCmd(pkg: any, pm: string): string {
   const s = pkg?.scripts ?? {};
-  const name = s.dev ? "dev" : s.start ? "start" : s.serve ? "serve" : null;
-  if (!name) return "npm start";
-  return `npm run ${name}`;
+  const deps = { ...(pkg?.dependencies ?? {}), ...(pkg?.devDependencies ?? {}) };
+
+  for (const name of ["dev", "start", "serve", "preview"]) {
+    if (s[name]) return `${pm} run ${name}`;
+  }
+  // Framework binary fallbacks (no script found)
+  if (deps["vite"]) return `${pm === "pnpm" ? "pnpm exec" : "npx"} vite --host 0.0.0.0`;
+  if (deps["next"]) return `${pm === "pnpm" ? "pnpm exec" : "npx"} next dev`;
+  if (deps["nuxt"]) return `${pm === "pnpm" ? "pnpm exec" : "npx"} nuxt dev`;
+  // First script in package.json
+  const first = Object.keys(s)[0];
+  if (first) return `${pm} run ${first}`;
+  return `${pm} start`;
 }
 
 /** Rewrite HTML to inject <base> so relative URLs resolve through our proxy */
@@ -104,35 +185,69 @@ router.post("/projects/:id/run", async (req, res) => {
 
   // Async runner lifecycle
   (async () => {
+    const lastLines: string[] = [];
+    function pushAndCapture(text: string) {
+      pushLog(state, text);
+      lastLines.push(text);
+      if (lastLines.length > 30) lastLines.shift();
+    }
+
     try {
       await fs.mkdir(dir, { recursive: true });
       pushLog(state, "📂 Writing project files…");
       await writeFiles(projectId, dir);
       pushLog(state, `✅ Files ready at ${dir}`);
 
-      // Detect start command
-      let devCmd = "npm run dev";
-      try {
-        const raw = await fs.readFile(nodePath.join(dir, "package.json"), "utf-8");
-        devCmd = detectCmd(JSON.parse(raw));
-      } catch { /* no package.json */ }
+      // ── Detect package manager ──────────────────────────────────────────────
+      const pm = await detectPM(dir);
+      pushLog(state, `🔍 Package manager: ${pm}`);
 
-      // ── npm install ──────────────────────────────────────────────────────────
-      pushLog(state, "📦 Running npm install…");
+      // ── Install ─────────────────────────────────────────────────────────────
+      const installArgs: Record<string, string[]> = {
+        pnpm: ["install", "--prefer-offline", "--no-frozen-lockfile"],
+        yarn: ["install", "--prefer-offline"],
+        bun:  ["install"],
+        npm:  ["install", "--prefer-offline", "--no-audit", "--no-fund", "--legacy-peer-deps"],
+      };
+
+      pushLog(state, `📦 Running ${pm} install…`);
       broadcast(state, { type: "status", status: "installing" });
 
       await new Promise<void>((resolve, reject) => {
-        const proc = spawn("npm", ["install", "--prefer-offline", "--no-audit", "--no-fund", "--legacy-peer-deps"], {
+        const proc = spawn(pm, installArgs[pm], {
           cwd: dir,
-          env: { ...process.env, NODE_ENV: "development" },
+          env: { ...process.env, NODE_ENV: "development", npm_config_user_agent: `${pm}/0.0.0` },
           shell: false,
         });
-        proc.stdout.on("data", (d: Buffer) => pushLog(state, d.toString().trimEnd()));
-        proc.stderr.on("data", (d: Buffer) => pushLog(state, d.toString().trimEnd()));
-        proc.on("close", code =>
-          code === 0 ? resolve() : reject(new Error(`npm install exited ${code}`))
-        );
+        proc.stdout.on("data", (d: Buffer) => pushAndCapture(d.toString().trimEnd()));
+        proc.stderr.on("data", (d: Buffer) => pushAndCapture(d.toString().trimEnd()));
+        proc.on("close", code => {
+          if (code === 0) resolve();
+          else reject(new Error(`${pm} install failed (exit ${code})\n${lastLines.slice(-5).join("\n")}`));
+        });
       });
+
+      // ── Find the best runnable sub-package ──────────────────────────────────
+      const { dir: appDir, pkg: appPkg } = await findAppDir(dir);
+      const isMonorepo = appDir !== dir;
+      if (isMonorepo) pushLog(state, `📦 App dir: ${nodePath.relative(dir, appDir)}`);
+
+      // If it's a sub-package, install its deps separately
+      if (isMonorepo) {
+        pushLog(state, `📦 Installing sub-package deps…`);
+        await new Promise<void>((resolve) => {
+          const p = spawn(pm, installArgs[pm], {
+            cwd: appDir,
+            env: { ...process.env, NODE_ENV: "development" },
+            shell: false,
+          });
+          p.stdout.on("data", (d: Buffer) => pushLog(state, d.toString().trimEnd()));
+          p.stderr.on("data", (d: Buffer) => pushLog(state, d.toString().trimEnd()));
+          p.on("close", () => resolve()); // don't fail — best effort
+        });
+      }
+
+      const devCmd = buildDevCmd(appPkg, pm);
 
       // ── Start dev server ─────────────────────────────────────────────────────
       pushLog(state, `🚀 Starting: ${devCmd}`);
@@ -140,7 +255,7 @@ router.post("/projects/:id/run", async (req, res) => {
       broadcast(state, { type: "status", status: "starting" });
 
       const proc = spawn(devCmd, {
-        cwd: dir,
+        cwd: appDir,
         env: {
           ...process.env,
           NODE_ENV: "development",
@@ -148,37 +263,51 @@ router.post("/projects/:id/run", async (req, res) => {
           HOST: "0.0.0.0",
           VITE_PORT: String(port),
           BROWSER: "none",
+          OPEN: "false",
         },
         shell: true,
       });
       state.proc = proc;
 
+      function checkReady(text: string) {
+        if (state.status !== "starting") return;
+        const lower = text.toLowerCase();
+        if (
+          lower.includes("localhost") ||
+          lower.includes("local:") ||
+          lower.includes("ready") ||
+          lower.includes("listening") ||
+          lower.includes(String(port))
+        ) {
+          state.status = "running";
+          broadcast(state, { type: "status", status: "running", port });
+        }
+      }
+
       proc.stdout.on("data", (d: Buffer) => {
         const text = d.toString().trimEnd();
-        pushLog(state, text);
-        if (state.status === "starting") {
-          const lower = text.toLowerCase();
-          if (lower.includes("localhost") || lower.includes("ready") || lower.includes("local:") || lower.includes(String(port))) {
-            state.status = "running";
-            broadcast(state, { type: "status", status: "running", port });
-          }
-        }
+        pushAndCapture(text);
+        checkReady(text);
       });
 
       proc.stderr.on("data", (d: Buffer) => {
         const text = d.toString().trimEnd();
-        pushLog(state, text);
-        // Vite logs to stderr too
-        if (state.status === "starting" && text.toLowerCase().includes("local:")) {
-          state.status = "running";
-          broadcast(state, { type: "status", status: "running", port });
-        }
+        pushAndCapture(text);
+        checkReady(text); // Vite + Next print to stderr
       });
 
       proc.on("close", code => {
-        pushLog(state, `⏹ Process exited (${code})`);
-        state.status = code === 0 ? "stopped" : "error";
-        broadcast(state, { type: "status", status: state.status });
+        const msg = `⏹ Process exited (${code})`;
+        pushLog(state, msg);
+        if (code !== 0 && state.status !== "running") {
+          const detail = lastLines.slice(-6).join("\n");
+          state.error = detail || `Exit code ${code}`;
+          state.status = "error";
+          broadcast(state, { type: "status", status: "error", error: state.error });
+        } else {
+          state.status = code === 0 ? "stopped" : "error";
+          broadcast(state, { type: "status", status: state.status });
+        }
         state.proc = null;
       });
 
