@@ -1,24 +1,32 @@
 import { Router } from "express";
 import multer from "multer";
 import * as tar from "tar";
-import { Readable } from "stream";
+import * as fs from "fs";
+import * as path from "path";
+import * as os from "os";
 import { db } from "@workspace/db";
 import { projectsTable, filesTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
 
+// ─── Disk storage (handles large files without OOM) ───────────────────────────
 const upload = multer({
-  storage: multer.memoryStorage(),
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, os.tmpdir()),
+    filename: (_req, file, cb) => cb(null, `orahai-upload-${Date.now()}-${file.originalname}`),
+  }),
   fileFilter: (_req, file, cb) => {
     const ok = /\.(tar\.gz|tgz)$/i.test(file.originalname) ||
       file.mimetype === "application/gzip" ||
       file.mimetype === "application/x-tar" ||
-      file.mimetype === "application/x-gzip";
+      file.mimetype === "application/x-gzip" ||
+      file.mimetype === "application/octet-stream";
     cb(null, ok);
   },
 });
 
 const router = Router();
 
-// Text file extensions we'll store content for
+// ─── Text extensions to extract ───────────────────────────────────────────────
 const TEXT_EXTS = new Set([
   "ts","tsx","js","jsx","mjs","cjs","json","md","txt","html","htm","css","scss","sass",
   "less","yaml","yml","toml","env","sh","bash","zsh","py","rb","go","rs","java","c","cpp",
@@ -26,27 +34,35 @@ const TEXT_EXTS = new Set([
   "svg","gitignore","prettierrc","eslintrc","editorconfig","dockerfile","makefile",
 ]);
 
-const SKIP_DIRS = new Set(["node_modules",".git",".cache","dist","build",".next","__pycache__"]);
+const SKIP_DIRS = new Set([
+  "node_modules",".git",".cache","dist","build",".next","__pycache__",".venv","venv",
+]);
 
-function isTextFile(filePath: string): boolean {
-  const parts = filePath.split("/");
+const MAX_FILE_CONTENT = 500 * 1024; // 500 KB per file
+
+function isTextFile(entryPath: string): boolean {
+  const parts = entryPath.split("/");
   if (parts.some((p) => SKIP_DIRS.has(p))) return false;
-  const ext = filePath.split(".").pop()?.toLowerCase() ?? "";
+  const ext = entryPath.split(".").pop()?.toLowerCase() ?? "";
   const base = parts[parts.length - 1].toLowerCase();
   return TEXT_EXTS.has(ext) || TEXT_EXTS.has(base);
 }
 
-/** Extract text files from a tar.gz Buffer */
-async function extractFiles(buffer: Buffer): Promise<{ name: string; path: string; content: string }[]> {
+/** Stream-extract text files from a tar.gz file on disk */
+async function extractFilesFromDisk(
+  filePath: string
+): Promise<{ name: string; path: string; content: string }[]> {
   const results: { name: string; path: string; content: string }[] = [];
 
   await new Promise<void>((resolve, reject) => {
-    const parser = new tar.Parser();
+    const parser = new (tar as any).Parser();
 
     parser.on("entry", (entry: any) => {
       const rawPath: string = entry.path;
-      // Strip leading top-level dir (GitHub/Replit archives wrap everything in one dir)
+      // Strip the top-level wrapper directory GitHub/Replit/zip tools add
       const stripped = rawPath.replace(/^[^/]+\//, "");
+      if (!stripped || stripped.endsWith("/")) { entry.resume(); return; }
+
       const cleanPath = "/" + stripped;
       const name = stripped.split("/").pop() ?? stripped;
 
@@ -56,14 +72,18 @@ async function extractFiles(buffer: Buffer): Promise<{ name: string; path: strin
       }
 
       const chunks: Buffer[] = [];
-      entry.on("data", (chunk: Buffer) => chunks.push(chunk));
+      let total = 0;
+      entry.on("data", (chunk: Buffer) => {
+        total += chunk.length;
+        if (total <= MAX_FILE_CONTENT) chunks.push(chunk);
+        else entry.resume(); // too large — skip the rest
+      });
       entry.on("end", () => {
+        if (chunks.length === 0) return;
         try {
           const content = Buffer.concat(chunks).toString("utf-8");
           results.push({ name, path: cleanPath, content });
-        } catch {
-          // skip binary that slipped through
-        }
+        } catch { /* skip non-utf8 */ }
       });
       entry.on("error", () => entry.resume());
     });
@@ -71,21 +91,22 @@ async function extractFiles(buffer: Buffer): Promise<{ name: string; path: strin
     parser.on("end", resolve);
     parser.on("error", reject);
 
-    Readable.from(buffer).pipe(parser);
+    fs.createReadStream(filePath).pipe(parser);
   });
 
   return results;
 }
 
-function parseBody(body: unknown): { url: string; branch: string; maxSizeMb: number } {
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function parseBody(body: unknown) {
   const b = (body ?? {}) as Record<string, unknown>;
   const url = typeof b.url === "string" ? b.url.trim() : "";
-  const branch = typeof b.branch === "string" ? b.branch.trim() : "main";
+  const branch = typeof b.branch === "string" ? b.branch.trim() || "main" : "main";
   const maxSizeMb = typeof b.maxSizeMb === "number" && b.maxSizeMb > 0 ? b.maxSizeMb : 500;
-  return { url, branch: branch || "main", maxSizeMb };
+  return { url, branch, maxSizeMb };
 }
 
-function parseGitHubUrl(raw: string): { owner: string; repo: string } | null {
+function parseGitHubUrl(raw: string) {
   try {
     const url = new URL(raw.trim().replace(/\.git$/, ""));
     if (!url.hostname.includes("github.com")) return null;
@@ -95,48 +116,40 @@ function parseGitHubUrl(raw: string): { owner: string; repo: string } | null {
   } catch { return null; }
 }
 
-function parseReplitUrl(raw: string): { user: string; slug: string } | null {
+function parseReplitUrl(raw: string) {
   try {
     const url = new URL(raw.trim());
     if (!url.hostname.includes("replit.com")) return null;
     const atPath = url.pathname.match(/^\/@([\w-]+)\/([\w-]+)/);
     if (atPath) return { user: atPath[1], slug: atPath[2] };
-    const subdomain = url.hostname.match(/^([\w-]+)\.replit\.app$/);
-    if (subdomain) {
-      const slug = url.pathname.split("/").filter(Boolean)[0] ?? subdomain[1];
-      return { user: subdomain[1], slug };
-    }
+    const sub = url.hostname.match(/^([\w-]+)\.replit\.app$/);
+    if (sub) return { user: sub[1], slug: url.pathname.split("/").filter(Boolean)[0] ?? sub[1] };
     return null;
   } catch { return null; }
 }
 
+// ─── Routes ───────────────────────────────────────────────────────────────────
 router.post("/import/github", async (req, res) => {
   const body = parseBody(req.body);
   if (!body.url) return res.status(400).json({ error: "url is required" });
   const parsed = parseGitHubUrl(body.url);
-  if (!parsed) return res.status(400).json({ error: "Invalid GitHub URL. Example: https://github.com/owner/repo" });
+  if (!parsed) return res.status(400).json({ error: "Invalid GitHub URL." });
 
   const { owner, repo } = parsed;
-  const apiUrl = `https://api.github.com/repos/${owner}/${repo}`;
   let repoMeta: Record<string, any> = {};
   try {
-    const ghRes = await fetch(apiUrl, {
-      headers: { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "OrahAI-Import/1.0" },
+    const ghRes = await fetch(`https://api.github.com/repos/${owner}/${repo}`, {
+      headers: { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "OrahAI/1.0" },
       signal: AbortSignal.timeout(10_000),
     });
     if (!ghRes.ok) {
-      const errJson = await ghRes.json().catch(() => ({})) as any;
-      if (ghRes.status === 404) return res.status(404).json({ error: "Repository not found or is private." });
-      return res.status(ghRes.status).json({ error: errJson.message ?? "GitHub API error" });
+      const e = await ghRes.json().catch(() => ({})) as any;
+      return res.status(ghRes.status).json({ error: e.message ?? "GitHub API error" });
     }
-    repoMeta = await ghRes.json() as Record<string, any>;
+    repoMeta = await ghRes.json() as any;
   } catch (err: any) {
-    if (err?.name === "TimeoutError") return res.status(504).json({ error: "GitHub API timed out." });
-    return res.status(502).json({ error: "Could not reach GitHub API." });
+    return res.status(err?.name === "TimeoutError" ? 504 : 502).json({ error: "Could not reach GitHub API." });
   }
-
-  const tarballUrl = `https://api.github.com/repos/${owner}/${repo}/tarball/${body.branch}`;
-  const downloadUrl = `https://github.com/${owner}/${repo}/archive/refs/heads/${repoMeta.default_branch ?? body.branch}.tar.gz`;
 
   const [project] = await db.insert(projectsTable).values({
     name: repoMeta.name ?? repo,
@@ -147,7 +160,11 @@ router.post("/import/github", async (req, res) => {
 
   res.status(201).json({
     project: { ...project, createdAt: project.createdAt.toISOString(), updatedAt: project.updatedAt.toISOString() },
-    source: { type: "github", owner, repo, branch: repoMeta.default_branch ?? body.branch, stars: repoMeta.stargazers_count ?? 0, tarballUrl, downloadUrl, maxSizeMb: body.maxSizeMb },
+    source: {
+      type: "github", owner, repo, branch: repoMeta.default_branch ?? body.branch,
+      tarballUrl: `https://api.github.com/repos/${owner}/${repo}/tarball/${body.branch}`,
+      downloadUrl: `https://github.com/${owner}/${repo}/archive/refs/heads/${repoMeta.default_branch ?? body.branch}.tar.gz`,
+    },
   });
 });
 
@@ -174,19 +191,19 @@ router.post("/import/replit", async (req, res) => {
 });
 
 router.post("/import/upload", upload.single("archive"), async (req, res) => {
-  if (!req.file) return res.status(400).json({ error: "No file received. Upload a .tar.gz or .tgz file." });
+  if (!req.file) {
+    return res.status(400).json({ error: "No file received. Upload a .tar.gz or .tgz file." });
+  }
 
+  const tmpPath = req.file.path;
   const filename = req.file.originalname;
   const fileSizeMb = req.file.size / (1024 * 1024);
 
   const baseName = filename
-    .replace(/\.tar\.gz$/i, "")
-    .replace(/\.tgz$/i, "")
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase())
-    .trim() || "Uploaded Project";
+    .replace(/\.tar\.gz$/i, "").replace(/\.tgz$/i, "")
+    .replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase()).trim()
+    || "Uploaded Project";
 
-  // Create the project row
   const [project] = await db.insert(projectsTable).values({
     name: baseName,
     description: `Uploaded from ${filename} (${fileSizeMb.toFixed(1)} MB)`,
@@ -194,46 +211,51 @@ router.post("/import/upload", upload.single("archive"), async (req, res) => {
     isPublic: false,
   }).returning();
 
-  // Extract files from the archive and insert them
-  let fileCount = 0;
-  try {
-    const extracted = await extractFiles(req.file.buffer);
-
-    // Detect language from file extensions
-    const extCounts: Record<string, number> = {};
-    for (const f of extracted) {
-      const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
-      if (ext) extCounts[ext] = (extCounts[ext] ?? 0) + 1;
-    }
-    const dominant = Object.entries(extCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
-    const langMap: Record<string, string> = { ts: "typescript", tsx: "typescript", js: "javascript", jsx: "javascript", py: "python", rs: "rust", go: "go" };
-    const language = langMap[dominant ?? ""] ?? "javascript";
-
-    if (extracted.length > 0) {
-      await db.insert(filesTable).values(
-        extracted.map((f) => ({
-          projectId: project.id,
-          name: f.name,
-          path: f.path,
-          content: f.content,
-        }))
-      );
-      fileCount = extracted.length;
-
-      // Update language on project
-      await db.update(projectsTable).set({ language }).where(
-        (await import("drizzle-orm")).eq(projectsTable.id, project.id)
-      );
-    }
-  } catch (err) {
-    console.error("tar extraction error:", err);
-    // Project is still created even if extraction fails
-  }
-
+  // Async extraction — respond immediately so the client isn't waiting
   res.status(201).json({
     project: { ...project, createdAt: project.createdAt.toISOString(), updatedAt: project.updatedAt.toISOString() },
-    source: { type: "upload", filename, fileSizeMb, fileCount },
+    source: { type: "upload", filename, fileSizeMb, status: "extracting" },
   });
+
+  // Extract in background after response is sent
+  extractFilesFromDisk(tmpPath)
+    .then(async (extracted) => {
+      if (extracted.length === 0) return;
+
+      // Detect dominant language
+      const extCounts: Record<string, number> = {};
+      for (const f of extracted) {
+        const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
+        if (ext) extCounts[ext] = (extCounts[ext] ?? 0) + 1;
+      }
+      const dominant = Object.entries(extCounts).sort((a, b) => b[1] - a[1])[0]?.[0];
+      const langMap: Record<string, string> = {
+        ts: "typescript", tsx: "typescript", js: "javascript", jsx: "javascript",
+        py: "python", rs: "rust", go: "go", rb: "ruby", java: "java", php: "php",
+      };
+      const language = langMap[dominant ?? ""] ?? "javascript";
+
+      // Batch insert files (in chunks of 200 to avoid huge queries)
+      const CHUNK = 200;
+      for (let i = 0; i < extracted.length; i += CHUNK) {
+        await db.insert(filesTable).values(
+          extracted.slice(i, i + CHUNK).map(f => ({
+            projectId: project.id,
+            name: f.name,
+            path: f.path,
+            content: f.content,
+          }))
+        );
+      }
+
+      await db.update(projectsTable).set({ language }).where(eq(projectsTable.id, project.id));
+      console.log(`[import] Extracted ${extracted.length} files for project ${project.id}`);
+    })
+    .catch((err) => console.error("[import] Extraction failed:", err))
+    .finally(() => {
+      // Always clean up the tmp file
+      fs.unlink(tmpPath, () => {});
+    });
 });
 
 export default router;

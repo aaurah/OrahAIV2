@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { File as FileIcon, FileText, Code2, Terminal } from "lucide-react";
+import { File as FileIcon, FileText, Code2, Terminal, Loader2 } from "lucide-react";
 import { useListFiles, getListFilesQueryKey, useCreateFile } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
@@ -20,7 +20,12 @@ export function FileTree({ projectId, activeFileId, onSelectFile }: FileTreeProp
   const { data: files, isLoading } = useListFiles(projectId, {
     query: {
       enabled: !!projectId,
-      queryKey: getListFilesQueryKey(projectId)
+      queryKey: getListFilesQueryKey(projectId),
+      // Poll every 3s while no files yet (extraction in progress)
+      refetchInterval: (query) => {
+        const data = query.state.data as any[] | undefined;
+        return (!data || data.length === 0) ? 3000 : false;
+      },
     }
   });
 
@@ -97,6 +102,12 @@ export function FileTree({ projectId, activeFileId, onSelectFile }: FileTreeProp
           <div className="px-4 py-2 space-y-2">
             <div className="h-6 bg-secondary/50 rounded animate-pulse" />
             <div className="h-6 bg-secondary/50 rounded animate-pulse w-3/4" />
+          </div>
+        ) : files && files.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
+            <Loader2 className="w-5 h-5 text-primary animate-spin" />
+            <p className="text-xs text-muted-foreground font-mono">Extracting files…</p>
+            <p className="text-[10px] text-muted-foreground/50">This may take a moment for large archives</p>
           </div>
         ) : (
           <div className="space-y-[1px]">
