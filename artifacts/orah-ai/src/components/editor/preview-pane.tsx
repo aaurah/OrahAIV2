@@ -13,6 +13,7 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
   const [iframeKey, setIframeKey] = useState(0);
   const [mobile, setMobile] = useState(true);
   const [status, setStatus] = useState<RunStatus>("idle");
+  const [runPort, setRunPort] = useState<number | null>(null);
   const [logs, setLogs] = useState<string[]>([]);
   const [showLogs, setShowLogs] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -21,10 +22,20 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
   const sseRef = useRef<EventSource | null>(null);
 
   const staticPreviewUrl = `${BASE}/api/projects/${projectId}/preview`;
-  const proxyUrl = `${BASE}/api/projects/${projectId}/run/proxy/`;
   const isRunning = status === "running";
   const isActive = status === "installing" || status === "starting" || status === "running";
-  const iframeUrl = isRunning ? proxyUrl : staticPreviewUrl;
+
+  // Build the direct port URL for Replit's port-based proxy
+  // e.g. port 4200 on host "abc.kirk.replit.dev" → "https://4200-abc.kirk.replit.dev"
+  function buildPortUrl(port: number) {
+    const host = window.location.hostname; // e.g. "99-00-abc.kirk.replit.dev"
+    // Strip leading port prefix if already present (e.g. "3000-abc.dev" → "abc.dev")
+    const base = host.replace(/^\d+-/, "");
+    return `https://${port}-${base}`;
+  }
+
+  const liveUrl = isRunning && runPort ? buildPortUrl(runPort) : null;
+  const iframeUrl = liveUrl ?? staticPreviewUrl;
 
   // Poll status on mount in case project is already running
   useEffect(() => {
@@ -33,6 +44,7 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
       .then(d => {
         if (d.status && d.status !== "idle") {
           setStatus(d.status);
+          if (d.port) setRunPort(d.port);
           if (d.status === "running") connectSse();
         }
       })
@@ -65,7 +77,10 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
       } else if (msg.type === "status") {
         setStatus(msg.status);
         if (msg.status === "error") setError(msg.error ?? "Unknown error");
-        if (msg.status === "running") setIframeKey(k => k + 1);
+        if (msg.status === "running") {
+          if (msg.port) setRunPort(msg.port);
+          setIframeKey(k => k + 1);
+        }
         if (msg.status === "stopped" || msg.status === "error") es.close();
       }
     };
@@ -86,6 +101,7 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
     sseRef.current?.close();
     await fetch(`${BASE}/api/projects/${projectId}/run`, { method: "DELETE" });
     setStatus("stopped");
+    setRunPort(null);
     setIframeKey(k => k + 1);
   }
 
@@ -163,9 +179,9 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
         </button>
 
         <button
-          onClick={() => window.open(iframeUrl, "_blank")}
+          onClick={() => window.open(liveUrl ?? iframeUrl, "_blank")}
           className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-all shrink-0"
-          title="Open in new tab"
+          title={liveUrl ? "Open live app in new tab" : "Open in new tab"}
         >
           <ExternalLink className="w-3.5 h-3.5" />
         </button>
