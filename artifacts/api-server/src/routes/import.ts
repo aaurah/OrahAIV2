@@ -1,20 +1,16 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { projectsTable } from "@workspace/db";
-import { z } from "zod/v4";
 
 const router = Router();
 
-const GithubImportBody = z.object({
-  url: z.string().url(),
-  branch: z.string().optional().default("main"),
-  maxSizeMb: z.number().optional().default(500),
-});
-
-const ReplitImportBody = z.object({
-  url: z.string().url(),
-  maxSizeMb: z.number().optional().default(500),
-});
+function parseBody(body: unknown): { url: string; branch: string; maxSizeMb: number } {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const url = typeof b.url === "string" ? b.url.trim() : "";
+  const branch = typeof b.branch === "string" ? b.branch.trim() : "main";
+  const maxSizeMb = typeof b.maxSizeMb === "number" && b.maxSizeMb > 0 ? b.maxSizeMb : 500;
+  return { url, branch: branch || "main", maxSizeMb };
+}
 
 /** Parse a GitHub URL into owner + repo */
 function parseGitHubUrl(raw: string): { owner: string; repo: string } | null {
@@ -49,7 +45,8 @@ function parseReplitUrl(raw: string): { user: string; slug: string } | null {
 }
 
 router.post("/import/github", async (req, res) => {
-  const body = GithubImportBody.parse(req.body);
+  const body = parseBody(req.body);
+  if (!body.url) return res.status(400).json({ error: "url is required" });
   const parsed = parseGitHubUrl(body.url);
   if (!parsed) {
     return res.status(400).json({ error: "Invalid GitHub URL. Example: https://github.com/owner/repo" });
@@ -115,7 +112,8 @@ router.post("/import/github", async (req, res) => {
 });
 
 router.post("/import/replit", async (req, res) => {
-  const body = ReplitImportBody.parse(req.body);
+  const body = parseBody(req.body);
+  if (!body.url) return res.status(400).json({ error: "url is required" });
   const parsed = parseReplitUrl(body.url);
   if (!parsed) {
     return res.status(400).json({ error: "Invalid Replit URL. Example: https://replit.com/@username/repl-name" });
