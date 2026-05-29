@@ -4,10 +4,12 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { AppLayout } from "@/components/layout/app-layout";
+import { ThemeProvider } from "@/components/layout/theme-provider";
 import { Home } from "@/pages/home";
 import { ProjectWorkspace } from "@/pages/project";
 import { ChatScreen } from "@/pages/chat";
 import { AdminPanel } from "@/pages/admin";
+import { AccountPage } from "@/pages/account";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -39,6 +41,11 @@ function Router() {
           <AdminPanel />
         </AppLayout>
       </Route>
+      <Route path="/account">
+        <AppLayout>
+          <AccountPage />
+        </AppLayout>
+      </Route>
       <Route>
         <AppLayout>
           <NotFound />
@@ -50,14 +57,16 @@ function Router() {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 

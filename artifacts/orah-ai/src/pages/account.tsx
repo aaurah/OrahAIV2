@@ -1,0 +1,121 @@
+import { ThemeSwitcher } from "@/components/layout/theme-switcher";
+import { useTheme, THEMES } from "@/hooks/use-theme";
+import {
+  User, CreditCard, BarChart2, Pencil, Gift,
+  Bell, HelpCircle, BookOpen, Info, Settings,
+  LogOut, ExternalLink, ChevronRight, Palette
+} from "lucide-react";
+
+const MENU_SECTIONS = [
+  {
+    label: null,
+    items: [
+      { icon: CreditCard, label: "Billing", chevron: true },
+      { icon: BarChart2, label: "Usage", chevron: true },
+    ],
+  },
+  {
+    label: "PROFILE",
+    items: [
+      { icon: Pencil, label: "Edit Profile", chevron: true },
+      { icon: Gift, label: "Refer and earn credits", chevron: true },
+    ],
+  },
+  {
+    label: "NOTIFICATIONS",
+    items: [
+      { icon: Bell, label: "Notifications", chevron: true },
+    ],
+  },
+  {
+    label: "SUPPORT",
+    items: [
+      { icon: HelpCircle, label: "Help", chevron: false },
+      { icon: BookOpen, label: "Docs", chevron: false, external: true },
+    ],
+  },
+  {
+    label: "OTHER",
+    items: [
+      { icon: Info, label: "About", chevron: true },
+      { icon: Settings, label: "Manage Account", chevron: true },
+    ],
+  },
+];
+
+export function AccountPage() {
+  const { theme } = useTheme();
+  const currentThemeLabel = THEMES.find(t => t.value === theme)?.label ?? "Dark";
+
+  return (
+    <div className="flex-1 overflow-auto bg-background">
+      <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
+
+        {/* Profile header */}
+        <div className="flex flex-col items-start gap-3 pb-4">
+          <div className="w-20 h-20 rounded-full bg-secondary flex items-center justify-center border border-border">
+            <span className="text-2xl font-bold font-mono text-foreground">OR</span>
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xl font-bold text-foreground">Orahai</span>
+              <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-600 text-white">+ Core</span>
+            </div>
+            <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
+              <User className="w-3.5 h-3.5" />
+              <span>orahai</span>
+            </div>
+            <div className="flex items-center gap-1.5 mt-0.5 text-sm text-muted-foreground">
+              <span className="w-3.5 h-3.5 flex items-center justify-center text-xs">@</span>
+              <span>orahai@proton.me</span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-2 italic">You don't have a bio yet...</p>
+          </div>
+        </div>
+
+        {/* Menu sections */}
+        {MENU_SECTIONS.map((section, si) => (
+          <div key={si} className="space-y-1">
+            {section.label && (
+              <p className="text-[11px] font-semibold tracking-widest text-muted-foreground px-1 mb-2 uppercase">
+                {section.label}
+              </p>
+            )}
+            <div className="rounded-xl overflow-hidden border border-border divide-y divide-border bg-card">
+              {section.items.map((item, ii) => (
+                <button
+                  key={ii}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/60 transition-colors text-left"
+                >
+                  <item.icon className="w-4.5 h-4.5 text-muted-foreground flex-shrink-0" />
+                  <span className="flex-1 text-sm text-foreground font-medium">{item.label}</span>
+                  {item.external && <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />}
+                  {item.chevron && !item.external && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {/* THEME section */}
+        <div className="space-y-2">
+          <p className="text-[11px] font-semibold tracking-widest text-muted-foreground px-1 uppercase flex items-center gap-2">
+            <Palette className="w-3 h-3" />
+            Theme
+          </p>
+          <ThemeSwitcher />
+        </div>
+
+        {/* Log out */}
+        <div className="rounded-xl overflow-hidden border border-border bg-card">
+          <button className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-destructive/10 transition-colors text-left">
+            <LogOut className="w-4.5 h-4.5 text-destructive flex-shrink-0" />
+            <span className="flex-1 text-sm font-medium text-destructive">Log Out</span>
+          </button>
+        </div>
+
+        <div className="pb-8" />
+      </div>
+    </div>
+  );
+}
