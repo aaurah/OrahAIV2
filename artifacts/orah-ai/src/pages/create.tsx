@@ -16,6 +16,7 @@ import {
   User,
   Menu,
 } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -72,12 +73,7 @@ export function CreatePage() {
     <div className="flex flex-col h-full bg-background">
       {/* Top bar */}
       <div className="flex items-center justify-between px-5 pt-14 pb-3 flex-shrink-0">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-            <Zap className="w-4 h-4 text-primary-foreground" />
-          </div>
-          <span className="font-bold text-base text-foreground">OrahAI</span>
-        </div>
+        <Logo size="sm" />
         <div className="flex items-center gap-3">
           <button className="w-8 h-8 flex items-center justify-center text-muted-foreground">
             <Menu className="w-5 h-5" />
