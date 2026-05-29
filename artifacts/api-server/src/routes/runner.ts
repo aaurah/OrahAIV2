@@ -180,12 +180,26 @@ function buildDevCmd(pkg: any, pm: string): string {
   return `${pm} start`;
 }
 
-/** Rewrite HTML to inject <base> so relative URLs resolve through our proxy */
+/** Inject base tag + history reset so SPA routers initialise at "/" */
 function injectBase(html: string, base: string): string {
-  const tag = `<base href="${base}">`;
-  if (html.includes("<head>")) return html.replace("<head>", `<head>${tag}`);
-  if (html.includes("<head ")) return html.replace(/<head[^>]*>/, m => m + tag);
-  return tag + html;
+  // 1. <base> so all relative asset URLs resolve through the proxy
+  // 2. history.replaceState so React/Vue/etc routers see pathname="/" not "/api/projects/7/run/proxy/"
+  const inject = `<base href="${base}"><script>` +
+    `(function(){` +
+    `var pfx="${base.replace(/\/$/, "")}";` +
+    // Reset current path to "/" so SPA router initialises at root
+    `history.replaceState(null,"","/");` +
+    // Wrap pushState/replaceState: when app navigates to "/trade", rewrite to "${pfx}/trade"
+    // so the proxy can intercept it — but keep pathname as "/trade" so router stays happy
+    `var _push=history.pushState.bind(history),_rep=history.replaceState.bind(history);` +
+    `function fix(u){if(typeof u==="string"&&u.startsWith("/")&&!u.startsWith(pfx))return pfx+u;return u;}` +
+    `history.pushState=function(s,t,u){return _push(s,t,fix(u));};` +
+    `history.replaceState=function(s,t,u){if(u&&!String(u).startsWith(pfx))return _rep(s,t,fix(u));return _rep(s,t,u);};` +
+    `})();` +
+    `</script>`;
+  if (html.includes("<head>")) return html.replace("<head>", `<head>${inject}`);
+  if (html.includes("<head ")) return html.replace(/<head[^>]*>/, m => m + inject);
+  return inject + html;
 }
 
 // ── POST /api/projects/:id/run ────────────────────────────────────────────────

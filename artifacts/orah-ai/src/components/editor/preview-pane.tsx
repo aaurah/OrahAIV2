@@ -22,19 +22,10 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
   const sseRef = useRef<EventSource | null>(null);
 
   const staticPreviewUrl = `${BASE}/api/projects/${projectId}/preview`;
+  const proxyUrl = `${BASE}/api/projects/${projectId}/run/proxy/`;
   const isRunning = status === "running";
   const isActive = status === "installing" || status === "starting" || status === "running";
-
-  // Build the direct port URL for Replit's port-based proxy
-  // e.g. port 4200 on host "abc.kirk.replit.dev" → "https://4200-abc.kirk.replit.dev"
-  function buildPortUrl(port: number) {
-    const host = window.location.hostname; // e.g. "99-00-abc.kirk.replit.dev"
-    // Strip leading port prefix if already present (e.g. "3000-abc.dev" → "abc.dev")
-    const base = host.replace(/^\d+-/, "");
-    return `https://${port}-${base}`;
-  }
-
-  const liveUrl = isRunning && runPort ? buildPortUrl(runPort) : null;
+  const liveUrl = isRunning ? proxyUrl : null;
   const iframeUrl = liveUrl ?? staticPreviewUrl;
 
   // Poll status on mount in case project is already running
