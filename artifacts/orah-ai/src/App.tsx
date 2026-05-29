@@ -11,6 +11,7 @@ import { ProjectWorkspace } from "@/pages/project";
 import { ChatScreen } from "@/pages/chat";
 import { AdminPanel } from "@/pages/admin";
 import { AccountPage } from "@/pages/account";
+import { BinPage } from "@/pages/bin";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -49,6 +50,9 @@ function Router() {
         <AppLayout>
           <AccountPage />
         </AppLayout>
+      </Route>
+      <Route path="/bin">
+        <BinPage />
       </Route>
       <Route>
         <AppLayout>

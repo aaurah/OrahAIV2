@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Link } from "wouter";
-import { Search, User, FolderCode, ArrowDown, Plus } from "lucide-react";
+import { useLocation } from "wouter";
+import { Search, User, FolderCode, ArrowDown, Trash2 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useListProjects, useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,19 +11,15 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { SwipeableProjectCard } from "@/components/swipeable-project-card";
 
-const LANG_COLORS: Record<string, string> = {
-  typescript: "bg-blue-500/15 text-blue-400",
-  javascript: "bg-yellow-500/15 text-yellow-400",
-  python: "bg-green-500/15 text-green-400",
-  rust: "bg-orange-500/15 text-orange-400",
-  go: "bg-cyan-500/15 text-cyan-400",
-};
+const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
 export function Home() {
   const { data: projects, isLoading } = useListProjects();
   const createProject = useCreateProject();
   const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -46,6 +42,11 @@ export function Home() {
     );
   };
 
+  const handleDelete = async (id: number) => {
+    await fetch(`${BASE}/api/projects/${id}`, { method: "DELETE" });
+    queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+  };
+
   return (
     <div className="flex flex-col flex-1 bg-background min-h-full">
       {/* Header */}
@@ -54,9 +55,17 @@ export function Home() {
           <Logo size="sm" />
           <span className="text-sm font-semibold text-muted-foreground">Projects</span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <button className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
             <Search className="w-5 h-5" />
+          </button>
+          {/* Bin button */}
+          <button
+            onClick={() => navigate("/bin")}
+            className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors relative"
+            aria-label="Bin"
+          >
+            <Trash2 className="w-4 h-4" />
           </button>
           <button
             className="w-8 h-8 rounded-full flex items-center justify-center"
@@ -80,7 +89,6 @@ export function Home() {
             ))}
           </div>
         ) : !projects || projects.length === 0 ? (
-          /* Empty state — Replit style */
           <div className="flex flex-col items-center justify-center h-[50vh] text-center px-6">
             <div className="w-16 h-16 rounded-2xl bg-secondary/60 flex items-center justify-center mb-5">
               <FolderCode className="w-8 h-8 text-muted-foreground/60" />
@@ -94,32 +102,20 @@ export function Home() {
             </div>
           </div>
         ) : (
-          <div className="space-y-2.5 mt-2">
-            {projects.map((project) => {
-              const colorClass = LANG_COLORS[project.language.toLowerCase()] ?? "bg-primary/15 text-primary";
-              return (
-                <Link key={project.id} href={`/projects/${project.id}`}>
-                  <div
-                    data-testid={`project-card-${project.id}`}
-                    className="flex items-center gap-4 px-4 py-4 rounded-2xl bg-card border border-border hover:border-primary/30 hover:bg-card/80 transition-all cursor-pointer active:scale-[0.98]"
-                  >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${colorClass}`}>
-                      <FolderCode className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-foreground truncate text-sm">{project.name}</p>
-                      <p className="text-xs text-muted-foreground truncate mt-0.5">
-                        {project.description || project.language}
-                      </p>
-                    </div>
-                    <span className="text-[10px] text-muted-foreground/60 flex-shrink-0">
-                      {new Date(project.updatedAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+          <>
+            <p className="text-[11px] text-muted-foreground/50 px-1 mb-2 mt-1">
+              Swipe left to delete
+            </p>
+            <div className="space-y-2.5">
+              {projects.map((project) => (
+                <SwipeableProjectCard
+                  key={project.id}
+                  project={project}
+                  onDelete={handleDelete}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
 
