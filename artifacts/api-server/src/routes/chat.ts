@@ -2,8 +2,8 @@ import { Router } from "express";
 import { db } from "@workspace/db";
 import { messagesTable, projectsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { SendMessageBody } from "@workspace/api-zod";
 import OpenAI from "openai";
+import type { ChatCompletionContentPart } from "openai/resources/chat/completions";
 
 const router = Router();
 
@@ -14,6 +14,29 @@ function getOpenAIClient() {
   return new OpenAI({ baseURL, apiKey });
 }
 
+/**
+ * Parse the stored content — may be a plain string or a JSON blob
+ * {"text":"...","images":["data:..."],"videos":["data:..."]}
+ * Returns an OpenAI-compatible content string or content array.
+ */
+function parseStoredContent(raw: string): string | ChatCompletionContentPart[] {
+  try {
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.text === "string") {
+      const images: string[] = parsed.images ?? [];
+      if (images.length === 0) return parsed.text || "(no text)";
+      // Build vision content array
+      const parts: ChatCompletionContentPart[] = [];
+      if (parsed.text) parts.push({ type: "text", text: parsed.text });
+      for (const img of images) {
+        parts.push({ type: "image_url", image_url: { url: img, detail: "auto" } });
+      }
+      return parts;
+    }
+  } catch {}
+  return raw;
+}
+
 router.get("/projects/:id/chat", async (req, res) => {
   const projectId = parseInt(req.params.id);
   const messages = await db.select().from(messagesTable)
@@ -22,28 +45,40 @@ router.get("/projects/:id/chat", async (req, res) => {
   res.json(messages.map(m => ({ ...m, createdAt: m.createdAt.toISOString() })));
 });
 
-// Streaming chat endpoint (SSE)
+// Streaming chat endpoint (SSE) — supports text + image attachments (vision)
 router.post("/projects/:id/chat", async (req, res) => {
   const projectId = parseInt(req.params.id);
 
-  let body: { content: string };
-  try {
-    body = SendMessageBody.parse(req.body);
-  } catch {
-    return res.status(400).json({ error: "content is required" });
+  const { content, images, videos } = req.body as {
+    content: string;
+    images?: string[]; // base64 data URLs
+    videos?: string[]; // base64 data URLs (not sent to OpenAI, only stored for display)
+  };
+
+  if (!content && !images?.length && !videos?.length) {
+    return res.status(400).json({ error: "content or media required" });
   }
 
   const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId));
 
-  // Save user message
-  await db.insert(messagesTable).values({ projectId, role: "user", content: body.content });
+  // Build stored content: plain string when no media, JSON blob when media present
+  const hasMedia = (images && images.length > 0) || (videos && videos.length > 0);
+  const storedUserContent = hasMedia
+    ? JSON.stringify({
+        text: content || "",
+        ...(images?.length ? { images } : {}),
+        ...(videos?.length ? { videos } : {}),
+      })
+    : content;
+
+  await db.insert(messagesTable).values({ projectId, role: "user", content: storedUserContent });
 
   // Load history
   const history = await db.select().from(messagesTable)
     .where(eq(messagesTable.projectId, projectId))
     .orderBy(messagesTable.createdAt);
 
-  // SSE headers — keeps connection alive so mobile never times out
+  // SSE headers
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
@@ -54,8 +89,21 @@ router.post("/projects/:id/chat", async (req, res) => {
 
   try {
     const client = getOpenAIClient();
-    // Keep only last 6 messages for speed + cost
     const recent = history.slice(0, -1).slice(-6);
+
+    // Build the current user message content (with vision if images present)
+    let currentUserContent: string | ChatCompletionContentPart[];
+    if (images && images.length > 0) {
+      const parts: ChatCompletionContentPart[] = [];
+      if (content) parts.push({ type: "text", text: content });
+      for (const img of images) {
+        parts.push({ type: "image_url", image_url: { url: img, detail: "auto" } });
+      }
+      currentUserContent = parts;
+    } else {
+      currentUserContent = content || "(media attached)";
+    }
+
     const stream = await client.chat.completions.create({
       model: "gpt-4o-mini",
       max_completion_tokens: 1024,
@@ -63,21 +111,21 @@ router.post("/projects/:id/chat", async (req, res) => {
       messages: [
         {
           role: "system",
-          content: `You are OrahAI, a coding assistant. Project: "${project?.name ?? "Unknown"}" (${project?.language ?? "unknown"}). Be brief and direct. Use markdown code blocks.`,
+          content: `You are OrahAI, a coding assistant. Project: "${project?.name ?? "Unknown"}" (${project?.language ?? "unknown"}). Be brief and direct. Use markdown code blocks. When given images or videos, describe and analyze them helpfully.`,
         },
         ...recent.map(m => ({
           role: m.role as "user" | "assistant",
-          content: m.content,
+          content: parseStoredContent(m.content),
         })),
-        { role: "user", content: body.content },
+        { role: "user", content: currentUserContent },
       ],
     });
 
     for await (const chunk of stream) {
-      const content = chunk.choices[0]?.delta?.content;
-      if (content) {
-        fullContent += content;
-        res.write(`data: ${JSON.stringify({ content })}\n\n`);
+      const delta = chunk.choices[0]?.delta?.content;
+      if (delta) {
+        fullContent += delta;
+        res.write(`data: ${JSON.stringify({ content: delta })}\n\n`);
       }
     }
   } catch (err: any) {
