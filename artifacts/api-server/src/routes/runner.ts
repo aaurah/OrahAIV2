@@ -515,6 +515,7 @@ function doProxy(req: Request, res: Response, urlPath: string) {
   };
 
   const proxyReq = http.request(opts, proxyRes => {
+    proxyReq.setTimeout(0); // clear timeout once connected
     const ct = (proxyRes.headers["content-type"] ?? "").toLowerCase();
     const isHtml = ct.includes("text/html");
 
@@ -536,8 +537,16 @@ function doProxy(req: Request, res: Response, urlPath: string) {
     }
   });
 
+  // 25s timeout — Vite can be slow on first compile for large projects
+  proxyReq.setTimeout(25000, () => {
+    proxyReq.destroy();
+    if (!res.headersSent) {
+      res.status(504).json({ error: "timeout", message: "Vite is still warming up — please wait a moment and retry." });
+    }
+  });
+
   proxyReq.on("error", err => {
-    if (!res.headersSent) res.status(502).send(`Proxy error: ${err.message}`);
+    if (!res.headersSent) res.status(502).json({ error: "proxy_error", message: err.message });
   });
 
   req.pipe(proxyReq, { end: true });

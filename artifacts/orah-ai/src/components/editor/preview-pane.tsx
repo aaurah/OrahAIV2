@@ -18,9 +18,11 @@ export function PreviewPane({ projectId, projectName }: PreviewPaneProps) {
   const [logs, setLogs] = useState<string[]>([]);
   const [showLogs, setShowLogs] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [warmingUp, setWarmingUp] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const logsEndRef = useRef<HTMLDivElement>(null);
   const sseRef = useRef<EventSource | null>(null);
+  const warmupRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const staticPreviewUrl = `${BASE}/api/projects/${projectId}/preview`;
   // Preview proxy lives at /preview/:id/ (outside /api) so Vite apps that
@@ -73,17 +75,55 @@ export function PreviewPane({ projectId, projectName }: PreviewPaneProps) {
         if (msg.status === "error") setError(msg.error ?? "Unknown error");
         if (msg.status === "running") {
           if (msg.port) setRunPort(msg.port);
-          setIframeKey(k => k + 1);
+          // Don't load iframe immediately — Vite may still be compiling.
+          // Poll the proxy until it responds 200, then load.
+          waitForVite();
         }
-        if (msg.status === "stopped" || msg.status === "error") es.close();
+        if (msg.status === "stopped" || msg.status === "error") {
+          es.close();
+          if (warmupRef.current) clearTimeout(warmupRef.current);
+          setWarmingUp(false);
+        }
       }
     };
     es.onerror = () => es.close();
   }
 
+  // Poll the proxy URL until Vite responds with real HTML (not a 502/504)
+  function waitForVite() {
+    if (warmupRef.current) clearTimeout(warmupRef.current);
+    setWarmingUp(true);
+    let attempts = 0;
+    function tryLoad() {
+      fetch(`${BASE}/preview/${projectId}/`, { method: "HEAD" })
+        .then(r => {
+          if (r.ok) {
+            setWarmingUp(false);
+            setIframeKey(k => k + 1);
+          } else if (attempts < 30) {
+            attempts++;
+            warmupRef.current = setTimeout(tryLoad, 3000);
+          } else {
+            setWarmingUp(false);
+            setError("Vite server did not respond after 90s");
+            setStatus("error");
+          }
+        })
+        .catch(() => {
+          if (attempts < 30) {
+            attempts++;
+            warmupRef.current = setTimeout(tryLoad, 3000);
+          }
+        });
+    }
+    tryLoad();
+  }
+
   async function handleRun() {
     setLogs([]);
     setError(null);
+    setWarmingUp(false);
+    if (warmupRef.current) clearTimeout(warmupRef.current);
     setStatus("installing");
     setShowLogs(true);
 
@@ -246,11 +286,13 @@ export function PreviewPane({ projectId, projectName }: PreviewPaneProps) {
                 ▶ Run Project
               </button>
             </div>
-          ) : status === "installing" || status === "starting" ? (
+          ) : status === "installing" || status === "starting" || warmingUp ? (
             <div className="h-full flex flex-col items-center justify-center bg-[#0a0a0c] text-center p-6 gap-3">
               <div className="w-10 h-10 rounded-full border-2 border-green-500/30 border-t-green-400 animate-spin" />
               <p className="text-xs font-mono text-zinc-400">
-                {status === "installing" ? "Installing dependencies…" : "Starting dev server…"}
+                {status === "installing" ? "Installing dependencies…"
+                  : status === "starting" ? "Starting dev server…"
+                  : "Vite warming up — compiling first load…"}
               </p>
               <p className="text-[10px] font-mono text-zinc-600">Check the terminal (⬛) for logs</p>
             </div>
