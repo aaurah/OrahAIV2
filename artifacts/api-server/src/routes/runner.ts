@@ -19,6 +19,8 @@ interface RunState {
   sseClients: Response[];
   dir: string;
   error?: string;
+  /** True when Vite runs with --base; proxy must forward the full path, not strip the prefix */
+  useFullPath?: boolean;
 }
 
 const runners = new Map<number, RunState>();
@@ -355,6 +357,8 @@ router.post("/projects/:id/run", async (req, res) => {
       const vite = await isViteProject(appDir);
       if (vite) {
         devCmd = `${exec} vite --host 0.0.0.0 --port ${port} --strictPort --base ${proxyBase}`;
+        // Vite with --base expects full paths; proxy must NOT strip the prefix
+        state.useFullPath = true;
         pushLog(state, `🎯 Vite detected — launching with --base ${proxyBase}`);
       } else {
         devCmd = buildDevCmd(appPkg, pm);
@@ -485,8 +489,13 @@ function doProxy(req: Request, res: Response, urlPath: string) {
     return res.status(503).send("Project not running");
   }
 
+  // Vite with --base expects the FULL path (including /api/projects/:id/run/proxy/...)
+  // because it responds at the base path and redirects bare "/" to it.
+  // Non-Vite projects get the stripped path (just the part after /proxy/).
   const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
-  const target = (urlPath || "/") + qs;
+  const target = state.useFullPath
+    ? (req.originalUrl || urlPath || "/")
+    : (urlPath || "/") + qs;
 
   const opts: http.RequestOptions = {
     hostname: "127.0.0.1",
