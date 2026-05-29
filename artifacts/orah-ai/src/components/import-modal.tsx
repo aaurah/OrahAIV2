@@ -129,11 +129,11 @@ export function ImportModal({ open, onClose }: Props) {
 
   return (
     <>
-      <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" onClick={handleClose} />
+      <div className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm" onClick={handleClose} />
 
       <div
-        className="fixed bottom-0 left-0 right-0 z-50 rounded-t-3xl border-t border-border bg-card shadow-2xl"
-        style={{ maxHeight: "90dvh", overflowY: "auto", paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))" }}
+        className="fixed bottom-0 left-0 right-0 z-[201] rounded-t-3xl border-t border-border bg-card shadow-2xl"
+        style={{ maxHeight: "85dvh", overflowY: "auto", paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))" }}
       >
         {/* Handle */}
         <div className="flex justify-center pt-3 pb-1">
