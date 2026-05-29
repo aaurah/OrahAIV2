@@ -288,6 +288,19 @@ router.post("/projects/:id/run", async (req, res) => {
       const pm = await detectPM(dir);
       pushLog(state, `🔍 Package manager: ${pm}`);
 
+      // ── Isolate from OrahAI's pnpm workspace ────────────────────────────────
+      // pnpm traverses up the filesystem to find a workspace root. Without this,
+      // it finds /home/runner/workspace/pnpm-workspace.yaml and installs ALL 14
+      // OrahAI packages instead of just the user's project.
+      if (pm === "pnpm") {
+        const workspaceFile = nodePath.join(dir, "pnpm-workspace.yaml");
+        const hasWorkspace = await fs.access(workspaceFile).then(() => true).catch(() => false);
+        if (!hasWorkspace) {
+          await fs.writeFile(workspaceFile, "# Isolate from parent workspace\npackages:\n  - '.'\n");
+          pushLog(state, "🔒 Isolated from parent pnpm workspace");
+        }
+      }
+
       // ── Install ─────────────────────────────────────────────────────────────
       const installArgs: Record<string, string[]> = {
         pnpm: ["install", "--prefer-offline", "--no-frozen-lockfile"],
