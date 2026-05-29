@@ -1,6 +1,19 @@
 import { Router } from "express";
+import multer from "multer";
 import { db } from "@workspace/db";
 import { projectsTable } from "@workspace/db";
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: Infinity },
+  fileFilter: (_req, file, cb) => {
+    const ok = /\.(tar\.gz|tgz)$/i.test(file.originalname) ||
+      file.mimetype === "application/gzip" ||
+      file.mimetype === "application/x-tar" ||
+      file.mimetype === "application/x-gzip";
+    cb(null, ok ? true : false);
+  },
+});
 
 const router = Router();
 
@@ -143,6 +156,43 @@ router.post("/import/replit", async (req, res) => {
       tarballUrl,
       downloadUrl: tarballUrl,
       maxSizeMb: body.maxSizeMb,
+    },
+  });
+});
+
+router.post("/import/upload", upload.single("archive"), async (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "No file received. Upload a .tar.gz or .tgz file." });
+  }
+
+  const filename = req.file.originalname;
+  const fileSizeMb = req.file.size / (1024 * 1024);
+
+  // Derive a project name from the filename (strip extensions)
+  const baseName = filename
+    .replace(/\.tar\.gz$/i, "")
+    .replace(/\.tgz$/i, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .trim() || "Uploaded Project";
+
+  const [project] = await db.insert(projectsTable).values({
+    name: baseName,
+    description: `Uploaded from ${filename} (${fileSizeMb.toFixed(1)} MB)`,
+    language: "javascript",
+    isPublic: false,
+  }).returning();
+
+  res.status(201).json({
+    project: {
+      ...project,
+      createdAt: project.createdAt.toISOString(),
+      updatedAt: project.updatedAt.toISOString(),
+    },
+    source: {
+      type: "upload",
+      filename,
+      fileSizeMb,
     },
   });
 });
