@@ -180,34 +180,64 @@ function buildDevCmd(pkg: any, pm: string): string {
   return `${pm} start`;
 }
 
-/** Inject base tag + transparent location shim so SPA routers initialise at "/" */
+/** Rewrite every absolute /path in HTML attrs to go through the proxy prefix */
+function rewriteAbsoluteUrls(html: string, pfx: string): string {
+  // Matches: src="/...", href="/...", action="/...", url("/..."), url('/...')
+  // Does NOT rewrite: full URLs (http/https), protocol-relative (//), data:, #fragments
+  // Does NOT double-rewrite paths already starting with the prefix
+  return html
+    // HTML attributes: src, href, action, content (meta refresh)
+    .replace(/((?:src|href|action|content)=["'])(\/[^"']*)/g, (m, attr, path) => {
+      if (path.startsWith(pfx) || path.startsWith("//")) return m;
+      return attr + pfx + path;
+    })
+    // CSS url() references
+    .replace(/(url\(['"]?)(\/[^)'"\s]*)/g, (m, prefix, path) => {
+      if (path.startsWith(pfx) || path.startsWith("//")) return m;
+      return prefix + pfx + path;
+    });
+}
+
+/** Inject router shim so SPA routers initialise at "/" while staying in the proxy */
 function injectBase(html: string, base: string): string {
   const pfx = base.replace(/\/$/, ""); // e.g. /api/projects/7/run/proxy
-  // Strategy:
-  // 1. <base href="…"> makes relative asset URLs resolve through the proxy (JS, CSS, etc.)
-  // 2. Patch Location.prototype.pathname so reading window.location.pathname returns the
-  //    path WITHOUT the proxy prefix — React/Vue/Svelte routers see "/" not "/api/…/proxy/"
-  //    This does NOT move the iframe away from the proxy URL.
-  // 3. Wrap pushState/replaceState so client-side navigation to "/trade" becomes
-  //    "/api/…/proxy/trade" in the actual URL — keeping requests inside the proxy.
+
+  // 1. Rewrite ALL absolute /paths in HTML so <script src="/@vite/client"> etc.
+  //    go through the proxy rather than the host server (which would serve OrahAI)
+  html = rewriteAbsoluteUrls(html, pfx);
+
+  // 2. Runtime shims injected into <head>:
+  //    a. Patch Location.prototype.pathname → SPA router sees "/" not "/api/…/proxy/"
+  //    b. Wrap pushState/replaceState → client-side navigation stays inside the proxy
+  //    c. Patch fetch/XHR to prepend proxy prefix to absolute /paths so runtime API
+  //       calls (e.g. /api/...) also go through the proxy
   const script =
     `<script>(function(){` +
     `var pfx=${JSON.stringify(pfx)};` +
-    // Patch Location.prototype.pathname getter
+    // Patch pathname getter
     `try{var d=Object.getOwnPropertyDescriptor(Location.prototype,"pathname");` +
     `if(d&&d.get){Object.defineProperty(Location.prototype,"pathname",{` +
     `get:function(){var p=d.get.call(this);return p.startsWith(pfx)?p.slice(pfx.length)||"/":p;},` +
     `configurable:true});}}catch(e){}` +
-    // Wrap history API
+    // Wrap history
     `var _pu=history.pushState.bind(history),_re=history.replaceState.bind(history);` +
-    `function fix(u){if(typeof u==="string"&&u.startsWith("/")&&!u.startsWith(pfx))return pfx+u;return u;}` +
-    `history.pushState=function(s,t,u){return _pu(s,t,fix(u));};` +
-    `history.replaceState=function(s,t,u){return _re(s,t,fix(u));};` +
+    `function fixU(u){if(typeof u==="string"&&u.startsWith("/")&&!u.startsWith(pfx)&&!u.startsWith("//"))return pfx+u;return u;}` +
+    `history.pushState=function(s,t,u){return _pu(s,t,fixU(u));};` +
+    `history.replaceState=function(s,t,u){return _re(s,t,fixU(u));};` +
+    // Patch fetch so runtime /api calls also route through proxy
+    `var _f=window.fetch;window.fetch=function(r,o){` +
+    `if(typeof r==="string"&&r.startsWith("/")&&!r.startsWith(pfx)&&!r.startsWith("//"))r=pfx+r;` +
+    `return _f.call(this,r,o);};` +
+    // Patch XMLHttpRequest.open
+    `var _xo=XMLHttpRequest.prototype.open;` +
+    `XMLHttpRequest.prototype.open=function(m,u){` +
+    `if(typeof u==="string"&&u.startsWith("/")&&!u.startsWith(pfx)&&!u.startsWith("//"))u=pfx+u;` +
+    `return _xo.apply(this,arguments);};` +
     `})();</script>`;
-  const inject = `<base href="${base}">${script}`;
-  if (html.includes("<head>")) return html.replace("<head>", `<head>${inject}`);
-  if (html.includes("<head ")) return html.replace(/<head[^>]*>/, m => m + inject);
-  return inject + html;
+
+  if (html.includes("<head>")) return html.replace("<head>", `<head>${script}`);
+  if (html.includes("<head ")) return html.replace(/<head[^>]*>/, m => m + script);
+  return script + html;
 }
 
 // ── POST /api/projects/:id/run ────────────────────────────────────────────────
