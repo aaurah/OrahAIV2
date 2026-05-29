@@ -24,6 +24,8 @@ interface RunState {
   error?: string;
   /** True when Vite runs with --base; proxy must forward the full path, not strip the prefix */
   useFullPath?: boolean;
+  /** The proxy base path, e.g. /preview/9/ — used by HTML injector */
+  proxyBase?: string;
 }
 
 const runners = new Map<number, RunState>();
@@ -365,6 +367,7 @@ router.post("/projects/:id/run", async (req, res) => {
         devCmd = `${exec} vite --host 0.0.0.0 --port ${port} --strictPort --base ${proxyBase}`;
         // Vite with --base expects full paths; proxy must NOT strip the prefix
         state.useFullPath = true;
+        state.proxyBase = proxyBase;
         pushLog(state, `🎯 Vite detected — launching with --base ${proxyBase}`);
       } else {
         devCmd = buildDevCmd(appPkg, pm);
@@ -524,7 +527,7 @@ function doProxy(req: Request, res: Response, urlPath: string) {
       const chunks: Buffer[] = [];
       proxyRes.on("data", c => chunks.push(c));
       proxyRes.on("end", () => {
-        const base = `/api/projects/${projectId}/run/proxy/`;
+        const base = state.proxyBase ?? `/preview/${projectId}/`;
         const html = injectBase(Buffer.concat(chunks).toString("utf-8"), base);
         res.end(html);
       });
