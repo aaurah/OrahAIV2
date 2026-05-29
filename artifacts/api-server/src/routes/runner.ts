@@ -180,23 +180,31 @@ function buildDevCmd(pkg: any, pm: string): string {
   return `${pm} start`;
 }
 
-/** Inject base tag + history reset so SPA routers initialise at "/" */
+/** Inject base tag + transparent location shim so SPA routers initialise at "/" */
 function injectBase(html: string, base: string): string {
-  // 1. <base> so all relative asset URLs resolve through the proxy
-  // 2. history.replaceState so React/Vue/etc routers see pathname="/" not "/api/projects/7/run/proxy/"
-  const inject = `<base href="${base}"><script>` +
-    `(function(){` +
-    `var pfx="${base.replace(/\/$/, "")}";` +
-    // Reset current path to "/" so SPA router initialises at root
-    `history.replaceState(null,"","/");` +
-    // Wrap pushState/replaceState: when app navigates to "/trade", rewrite to "${pfx}/trade"
-    // so the proxy can intercept it — but keep pathname as "/trade" so router stays happy
-    `var _push=history.pushState.bind(history),_rep=history.replaceState.bind(history);` +
+  const pfx = base.replace(/\/$/, ""); // e.g. /api/projects/7/run/proxy
+  // Strategy:
+  // 1. <base href="…"> makes relative asset URLs resolve through the proxy (JS, CSS, etc.)
+  // 2. Patch Location.prototype.pathname so reading window.location.pathname returns the
+  //    path WITHOUT the proxy prefix — React/Vue/Svelte routers see "/" not "/api/…/proxy/"
+  //    This does NOT move the iframe away from the proxy URL.
+  // 3. Wrap pushState/replaceState so client-side navigation to "/trade" becomes
+  //    "/api/…/proxy/trade" in the actual URL — keeping requests inside the proxy.
+  const script =
+    `<script>(function(){` +
+    `var pfx=${JSON.stringify(pfx)};` +
+    // Patch Location.prototype.pathname getter
+    `try{var d=Object.getOwnPropertyDescriptor(Location.prototype,"pathname");` +
+    `if(d&&d.get){Object.defineProperty(Location.prototype,"pathname",{` +
+    `get:function(){var p=d.get.call(this);return p.startsWith(pfx)?p.slice(pfx.length)||"/":p;},` +
+    `configurable:true});}}catch(e){}` +
+    // Wrap history API
+    `var _pu=history.pushState.bind(history),_re=history.replaceState.bind(history);` +
     `function fix(u){if(typeof u==="string"&&u.startsWith("/")&&!u.startsWith(pfx))return pfx+u;return u;}` +
-    `history.pushState=function(s,t,u){return _push(s,t,fix(u));};` +
-    `history.replaceState=function(s,t,u){if(u&&!String(u).startsWith(pfx))return _rep(s,t,fix(u));return _rep(s,t,u);};` +
-    `})();` +
-    `</script>`;
+    `history.pushState=function(s,t,u){return _pu(s,t,fix(u));};` +
+    `history.replaceState=function(s,t,u){return _re(s,t,fix(u));};` +
+    `})();</script>`;
+  const inject = `<base href="${base}">${script}`;
   if (html.includes("<head>")) return html.replace("<head>", `<head>${inject}`);
   if (html.includes("<head ")) return html.replace(/<head[^>]*>/, m => m + inject);
   return inject + html;
