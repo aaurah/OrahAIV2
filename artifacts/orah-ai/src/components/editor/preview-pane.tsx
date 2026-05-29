@@ -89,30 +89,36 @@ export function PreviewPane({ projectId, projectName }: PreviewPaneProps) {
     es.onerror = () => es.close();
   }
 
-  // Poll the proxy URL until Vite responds with real HTML (not a 502/504)
+  // Poll the proxy URL until the server responds 200 (Vite or static server)
   function waitForVite() {
     if (warmupRef.current) clearTimeout(warmupRef.current);
     setWarmingUp(true);
     let attempts = 0;
+    const MAX = 30; // 90 seconds total
     function tryLoad() {
       fetch(`${BASE}/api/preview/${projectId}/`, { method: "HEAD" })
         .then(r => {
           if (r.ok) {
             setWarmingUp(false);
             setIframeKey(k => k + 1);
-          } else if (attempts < 30) {
+          } else if (attempts < MAX) {
             attempts++;
             warmupRef.current = setTimeout(tryLoad, 3000);
           } else {
             setWarmingUp(false);
-            setError("Vite server did not respond after 90s");
+            setError("Server did not respond after 90s — check logs");
             setStatus("error");
           }
         })
         .catch(() => {
-          if (attempts < 30) {
+          // Also count failed attempts so we don't poll forever
+          if (attempts < MAX) {
             attempts++;
             warmupRef.current = setTimeout(tryLoad, 3000);
+          } else {
+            setWarmingUp(false);
+            setError("Server did not respond after 90s — check logs");
+            setStatus("error");
           }
         });
     }

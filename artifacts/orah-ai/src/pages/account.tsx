@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { useTheme, THEMES } from "@/hooks/use-theme";
 import { Logo } from "@/components/logo";
@@ -49,6 +50,14 @@ export function AccountPage() {
   const { theme } = useTheme();
   const currentThemeLabel = THEMES.find((t) => t.value === theme)?.label ?? "Dark";
   const [themeOpen, setThemeOpen] = useState(false);
+  const [, navigate] = useLocation();
+
+  const handleLogout = () => {
+    // Clear any cached query data and redirect to home
+    localStorage.clear();
+    sessionStorage.clear();
+    navigate("/");
+  };
 
   return (
     <div className="flex-1 overflow-auto bg-background">
@@ -73,7 +82,6 @@ export function AccountPage() {
             >
               <span className="text-2xl font-bold" style={{ color: "#4ade80" }}>OR</span>
             </div>
-            {/* Red online indicator dot */}
             <span
               className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border-2 border-background"
               style={{ background: "#ef4444", boxShadow: "0 0 6px 2px rgba(239,68,68,0.6)" }}
@@ -83,7 +91,6 @@ export function AccountPage() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xl font-bold text-foreground">Orahai</span>
-              {/* Red +Core badge */}
               <span
                 className="px-2 py-0.5 rounded text-xs font-bold text-white"
                 style={{ background: "#dc2626", boxShadow: "0 0 8px 2px rgba(220,38,38,0.4)" }}
@@ -119,7 +126,6 @@ export function AccountPage() {
                 >
                   <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
                   <span className="flex-1 text-sm text-foreground font-medium">{item.label}</span>
-                  {/* Red badge (notification count or alert) */}
                   {item.redBadge && (
                     <span
                       className="min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
@@ -163,7 +169,7 @@ export function AccountPage() {
           </div>
         </div>
 
-        {/* Log out — red border glow */}
+        {/* Log out */}
         <div
           className="rounded-2xl overflow-hidden bg-card"
           style={{
@@ -171,7 +177,10 @@ export function AccountPage() {
             boxShadow: "0 0 12px 2px rgba(239,68,68,0.12)",
           }}
         >
-          <button className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-red-500/10 transition-colors text-left">
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-red-500/10 transition-colors text-left"
+          >
             <LogOut className="w-4 h-4 flex-shrink-0" style={{ color: "#ef4444" }} />
             <span className="flex-1 text-sm font-bold" style={{ color: "#ef4444" }}>Log Out</span>
           </button>

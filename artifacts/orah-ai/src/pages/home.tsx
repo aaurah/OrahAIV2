@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Search, User, FolderCode, ArrowDown, Trash2 } from "lucide-react";
+import { Search, User, FolderCode, ArrowDown, Trash2, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useListProjects, useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,6 +21,8 @@ export function Home() {
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -47,6 +49,12 @@ export function Home() {
     queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
   };
 
+  const filteredProjects = (projects ?? []).filter(p =>
+    !searchQuery.trim() ||
+    p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (p.description ?? "").toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <div className="flex flex-col flex-1 bg-background min-h-full">
       {/* Header */}
@@ -56,18 +64,21 @@ export function Home() {
           <span className="text-sm font-semibold text-muted-foreground">Projects</span>
         </div>
         <div className="flex items-center gap-2">
-          <button className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
-            <Search className="w-5 h-5" />
+          <button
+            onClick={() => { setSearchOpen(v => !v); setSearchQuery(""); }}
+            className={`w-8 h-8 flex items-center justify-center transition-colors ${searchOpen ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {searchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
           </button>
-          {/* Bin button */}
           <button
             onClick={() => navigate("/bin")}
-            className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors relative"
+            className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Bin"
           >
             <Trash2 className="w-4 h-4" />
           </button>
           <button
+            onClick={() => navigate("/account")}
             className="w-8 h-8 rounded-full flex items-center justify-center"
             style={{
               background: "rgba(34,197,94,0.15)",
@@ -79,6 +90,20 @@ export function Home() {
           </button>
         </div>
       </div>
+
+      {/* Search bar */}
+      {searchOpen && (
+        <div className="px-4 pb-3">
+          <input
+            autoFocus
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search projects…"
+            className="w-full bg-secondary/50 border border-border rounded-xl px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary transition-colors"
+          />
+        </div>
+      )}
 
       {/* Projects list */}
       <div className="flex-1 px-4 pb-4">
@@ -101,13 +126,18 @@ export function Home() {
               <ArrowDown className="w-5 h-5 animate-bounce" />
             </div>
           </div>
+        ) : filteredProjects.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-[30vh] text-center px-6 gap-3">
+            <Search className="w-8 h-8 text-muted-foreground/40" />
+            <p className="text-sm text-muted-foreground">No projects match "{searchQuery}"</p>
+          </div>
         ) : (
           <>
             <p className="text-[11px] text-muted-foreground/50 px-1 mb-2 mt-1">
               Swipe right to open · Swipe left to delete
             </p>
             <div className="space-y-2.5">
-              {projects.map((project) => (
+              {filteredProjects.map((project) => (
                 <SwipeableProjectCard
                   key={project.id}
                   project={project}

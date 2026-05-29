@@ -350,24 +350,33 @@ export function AiChat({ projectId }: AiChatProps) {
         )}
 
         <div className="relative">
-          {/* Use <label> wrapping the input — required for iOS Safari where
-              programmatic .click() on hidden file inputs is silently blocked */}
+          {/* iOS Safari requires the file input to physically cover the tap area.
+              Using sr-only (clip) breaks it — instead overlay the input over
+              the full label so the native file picker fires on direct tap. */}
           <label
-            className={`absolute bottom-2.5 left-2.5 h-7 w-7 rounded flex items-center justify-center transition-colors cursor-pointer ${
+            className={`absolute bottom-2.5 left-2.5 h-7 w-7 rounded flex items-center justify-center transition-colors cursor-pointer overflow-hidden ${
               isPending
                 ? "opacity-40 pointer-events-none"
                 : "text-muted-foreground hover:text-primary hover:bg-primary/10"
             }`}
             title="Attach image or video"
           >
-            <Paperclip className="w-3.5 h-3.5" />
+            <Paperclip className="w-3.5 h-3.5 relative z-10 pointer-events-none" />
             <input
               type="file"
               accept="image/*,video/*"
               multiple
-              className="sr-only"
               onChange={handleAttach}
               disabled={isPending}
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                opacity: 0,
+                cursor: "pointer",
+                fontSize: 0,
+              }}
             />
           </label>
 
