@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useParams, Link } from "wouter";
-import { ArrowLeft, Loader2, FolderOpen, Code2, MessageSquare } from "lucide-react";
+import { ArrowLeft, Loader2, FolderOpen, Code2, MessageSquare, MonitorPlay } from "lucide-react";
 import { useGetProject, useListFiles } from "@workspace/api-client-react";
 import { FileTree } from "@/components/editor/file-tree";
 import { CodeEditor } from "@/components/editor/code-editor";
 import { AiChat } from "@/components/chat/ai-chat";
+import { PreviewPane } from "@/components/editor/preview-pane";
 import { getGetProjectQueryKey } from "@workspace/api-client-react";
 
-type MobileTab = "files" | "editor" | "ai";
+type MobileTab = "files" | "editor" | "ai" | "preview";
 
 export function ProjectWorkspace() {
   const params = useParams();
@@ -126,6 +127,11 @@ export function ProjectWorkspace() {
               <AiChat projectId={projectId} />
             </div>
           )}
+          {mobileTab === "preview" && (
+            <div className="flex-1 flex flex-col overflow-hidden">
+              <PreviewPane projectId={projectId} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -136,9 +142,10 @@ export function ProjectWorkspace() {
       >
         {(
           [
-            { id: "files",  Icon: FolderOpen,    label: "Files"  },
-            { id: "editor", Icon: Code2,          label: "Editor" },
-            { id: "ai",     Icon: MessageSquare,  label: "AI"     },
+            { id: "files",   Icon: FolderOpen,   label: "Files"   },
+            { id: "editor",  Icon: Code2,         label: "Editor"  },
+            { id: "preview", Icon: MonitorPlay,   label: "Preview" },
+            { id: "ai",      Icon: MessageSquare, label: "AI"      },
           ] as const
         ).map(({ id, Icon, label }) => (
           <button
