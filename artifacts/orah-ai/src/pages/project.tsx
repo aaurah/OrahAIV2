@@ -89,7 +89,7 @@ export function ProjectWorkspace() {
     );
   }
 
-  const bottomNavHeight = "calc(52px + env(safe-area-inset-bottom, 0px))";
+  const bottomNavHeight = "calc(56px + env(safe-area-inset-bottom, 0px))";
 
   return (
     <div className="flex flex-col bg-background overflow-hidden" style={{ height: "100dvh" }}>
@@ -169,8 +169,11 @@ export function ProjectWorkspace() {
 
       {/* ── Mobile bottom tab bar ── */}
       <nav
-        className="fixed bottom-0 left-0 right-0 flex md:hidden border-t border-border bg-card/95 backdrop-blur-lg z-50"
-        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+        className="fixed bottom-0 left-0 right-0 flex md:hidden border-t border-border bg-card/95 backdrop-blur-lg z-[100]"
+        style={{
+          height: "calc(56px + env(safe-area-inset-bottom, 0px))",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+        }}
       >
         {(
           [
@@ -179,17 +182,24 @@ export function ProjectWorkspace() {
             { id: "preview", Icon: MonitorPlay,   label: "Preview" },
             { id: "ai",      Icon: MessageSquare, label: "AI"      },
           ] as const
-        ).map(({ id, Icon, label }) => (
-          <button
-            key={id}
-            onClick={() => setMobileTab(id)}
-            className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 transition-all"
-            style={{ color: mobileTab === id ? "#4ade80" : "rgba(255,255,255,0.4)" }}
-          >
-            <Icon className="w-5 h-5" />
-            <span className="text-[10px] font-medium">{label}</span>
-          </button>
-        ))}
+        ).map(({ id, Icon, label }) => {
+          const active = mobileTab === id;
+          return (
+            <button
+              key={id}
+              onPointerDown={(e) => { e.preventDefault(); setMobileTab(id); }}
+              className="flex-1 flex flex-col items-center justify-center gap-0.5 select-none"
+              style={{
+                color: active ? "#4ade80" : "rgba(255,255,255,0.4)",
+                WebkitTapHighlightColor: "transparent",
+                touchAction: "manipulation",
+              }}
+            >
+              <Icon className="w-5 h-5" strokeWidth={active ? 2.5 : 2} />
+              <span className="text-[10px] font-medium">{label}</span>
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

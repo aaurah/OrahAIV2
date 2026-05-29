@@ -3,3 +3,4 @@
 - [iOS file input](ios-file-input.md) — sr-only clips file inputs on iOS; use position:absolute inset:0 opacity:0 overlay inside label.
 - [Runner static apps](runner-static.md) — apps with no package.json skip npm install and use inline _orahserve.js static server.
 - [Blocked sandbox files](sandbox-blocked.md) — writeFiles() blocks artifact.toml/.replit/replit.nix/.workflow from sandbox writes.
+- [Shared auth context](replit-auth.md) — useAuth() must come from AuthProvider context; independent instances per component break logout redirect.

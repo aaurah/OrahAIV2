@@ -15,16 +15,16 @@ export function AppLayout({ children }: { children: ReactNode }) {
     <div className="flex flex-col bg-background text-foreground" style={{ minHeight: "100dvh" }}>
       <main
         className="flex-1 flex flex-col overflow-hidden"
-        style={{ paddingBottom: "calc(68px + env(safe-area-inset-bottom, 0px))" }}
+        style={{ paddingBottom: "calc(64px + env(safe-area-inset-bottom, 0px))" }}
       >
         {children}
       </main>
 
       {/* Bottom nav — sits above home bar on iOS */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-sm flex items-stretch"
+        className="fixed bottom-0 left-0 right-0 z-[100] border-t border-border bg-card/95 backdrop-blur-sm flex items-stretch"
         style={{
-          height: "calc(68px + env(safe-area-inset-bottom, 0px))",
+          height: "calc(64px + env(safe-area-inset-bottom, 0px))",
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
         }}
       >
@@ -33,10 +33,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
           if (tab.isCenter) {
             return (
-              <Link key={tab.href} href={tab.href} className="flex-1 flex items-center justify-center">
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className="flex-1 flex items-center justify-center"
+                style={{ WebkitTapHighlightColor: "transparent", touchAction: "manipulation" }}
+              >
                 <div className="flex flex-col items-center gap-1">
                   <div
-                    className="w-11 h-11 rounded-2xl flex items-center justify-center transition-all active:scale-95"
+                    className="w-11 h-11 rounded-2xl flex items-center justify-center active:scale-95 transition-transform"
                     style={{
                       background: active ? "#22c55e" : "#16a34a",
                       boxShadow: active
@@ -55,16 +60,21 @@ export function AppLayout({ children }: { children: ReactNode }) {
           }
 
           return (
-            <Link key={tab.href} href={tab.href} className="flex-1 flex items-center justify-center active:opacity-70">
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className="flex-1 flex items-center justify-center"
+              style={{ WebkitTapHighlightColor: "transparent", touchAction: "manipulation" }}
+            >
               <div className="flex flex-col items-center gap-1">
                 <tab.icon
-                  className="w-5 h-5 transition-colors"
-                  style={{ color: active ? "#4ade80" : undefined }}
+                  className="w-5 h-5"
+                  style={{ color: active ? "#4ade80" : "rgba(255,255,255,0.45)" }}
                   strokeWidth={active ? 2.5 : 2}
                 />
                 <span
                   className="text-[10px] font-medium"
-                  style={{ color: active ? "#4ade80" : undefined }}
+                  style={{ color: active ? "#4ade80" : "rgba(255,255,255,0.45)" }}
                 >
                   {tab.label}
                 </span>

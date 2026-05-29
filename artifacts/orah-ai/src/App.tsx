@@ -12,7 +12,7 @@ import { ChatScreen } from "@/pages/chat";
 import { AdminPanel } from "@/pages/admin";
 import { AccountPage } from "@/pages/account";
 import { BinPage } from "@/pages/bin";
-import { useAuth } from "@workspace/replit-auth-web";
+import { useAuth, AuthProvider } from "@workspace/replit-auth-web";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useState, type FormEvent } from "react";
@@ -304,7 +304,7 @@ function AuthForm({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
-function AuthGate({ children }: { children: React.ReactNode }) {
+function AuthGateInner({ children }: { children: React.ReactNode }) {
   const { isLoading, isAuthenticated, refetch } = useAuth();
 
   if (isLoading) {
@@ -325,6 +325,14 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   }
 
   return <>{children}</>;
+}
+
+function AuthGate({ children }: { children: React.ReactNode }) {
+  return (
+    <AuthProvider>
+      <AuthGateInner>{children}</AuthGateInner>
+    </AuthProvider>
+  );
 }
 
 function Router() {
