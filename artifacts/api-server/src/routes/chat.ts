@@ -1,7 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { messagesTable } from "@workspace/db";
-import { projectsTable } from "@workspace/db";
+import { messagesTable, projectsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { SendMessageBody } from "@workspace/api-zod";
 import OpenAI from "openai";
@@ -11,6 +10,7 @@ const router = Router();
 function getOpenAIClient() {
   const baseURL = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
   const apiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY ?? "placeholder";
+  if (!baseURL) throw new Error("AI_INTEGRATIONS_OPENAI_BASE_URL not set");
   return new OpenAI({ baseURL, apiKey });
 }
 
@@ -19,38 +19,49 @@ router.get("/projects/:id/chat", async (req, res) => {
   const messages = await db.select().from(messagesTable)
     .where(eq(messagesTable.projectId, projectId))
     .orderBy(messagesTable.createdAt);
-  res.json(messages.map(m => ({
-    ...m,
-    createdAt: m.createdAt.toISOString(),
-  })));
+  res.json(messages.map(m => ({ ...m, createdAt: m.createdAt.toISOString() })));
 });
 
+// Streaming chat endpoint (SSE)
 router.post("/projects/:id/chat", async (req, res) => {
   const projectId = parseInt(req.params.id);
-  const body = SendMessageBody.parse(req.body);
+
+  let body: { content: string };
+  try {
+    body = SendMessageBody.parse(req.body);
+  } catch {
+    return res.status(400).json({ error: "content is required" });
+  }
 
   const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId));
 
-  const [userMsg] = await db.insert(messagesTable).values({
-    projectId,
-    role: "user",
-    content: body.content,
-  }).returning();
+  // Save user message
+  await db.insert(messagesTable).values({ projectId, role: "user", content: body.content });
 
+  // Load history
   const history = await db.select().from(messagesTable)
     .where(eq(messagesTable.projectId, projectId))
     .orderBy(messagesTable.createdAt);
 
-  let aiContent = "";
+  // SSE headers — keeps connection alive so mobile never times out
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
+
+  let fullContent = "";
 
   try {
     const client = getOpenAIClient();
-    const completion = await client.chat.completions.create({
+    const stream = await client.chat.completions.create({
       model: "gpt-5",
+      max_completion_tokens: 8192,
+      stream: true,
       messages: [
         {
           role: "system",
-          content: `You are OrahAI, an expert coding assistant. You are helping the user with their project: "${project?.name ?? "Unknown"}" (language: ${project?.language ?? "unknown"}). Be concise, helpful, and provide code examples when relevant.`,
+          content: `You are OrahAI, an expert coding assistant embedded in a code editor. The user is working on project: "${project?.name ?? "Unknown"}" (language: ${project?.language ?? "unknown"}). Be concise and helpful. Provide code examples when relevant. Format code in markdown code blocks.`,
         },
         ...history.slice(0, -1).map(m => ({
           role: m.role as "user" | "assistant",
@@ -59,21 +70,30 @@ router.post("/projects/:id/chat", async (req, res) => {
         { role: "user", content: body.content },
       ],
     });
-    aiContent = completion.choices[0]?.message?.content ?? "I couldn't generate a response. Please try again.";
-  } catch (err) {
-    aiContent = "I'm OrahAI, your coding assistant. The AI backend is initializing — please try again shortly. In the meantime, feel free to explore the editor and manage your project files.";
+
+    for await (const chunk of stream) {
+      const content = chunk.choices[0]?.delta?.content;
+      if (content) {
+        fullContent += content;
+        res.write(`data: ${JSON.stringify({ content })}\n\n`);
+      }
+    }
+  } catch (err: any) {
+    const errMsg = "Sorry, I encountered an error. Please try again.";
+    res.write(`data: ${JSON.stringify({ content: errMsg })}\n\n`);
+    fullContent = errMsg;
+    console.error("[chat] OpenAI error:", err?.message ?? err);
   }
 
+  // Save assistant reply
   const [assistantMsg] = await db.insert(messagesTable).values({
     projectId,
     role: "assistant",
-    content: aiContent,
+    content: fullContent || "No response.",
   }).returning();
 
-  res.status(201).json({
-    ...assistantMsg,
-    createdAt: assistantMsg.createdAt.toISOString(),
-  });
+  res.write(`data: ${JSON.stringify({ done: true, id: assistantMsg.id })}\n\n`);
+  res.end();
 });
 
 router.delete("/projects/:id/chat/clear", async (req, res) => {
