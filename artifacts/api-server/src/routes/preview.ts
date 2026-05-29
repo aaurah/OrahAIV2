@@ -53,16 +53,18 @@ function compiledProjectHtml(name: string, framework: string, fileCount: number,
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#0a0a0c;color:#e5e7eb;font-family:'SF Mono',monospace;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
+body{background:#0a0a0c;color:#e5e7eb;font-family:'SF Mono',monospace;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;text-align:center}
 .badge{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.35);padding:.25rem .75rem;border-radius:2rem;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.25rem;display:inline-block}
-h1{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:.4rem}
-.sub{font-size:.75rem;color:rgba(255,255,255,.4);margin-bottom:1.5rem}
-.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:.75rem;padding:1rem 1.25rem;width:100%;max-width:340px;text-align:left;margin-bottom:1.25rem}
+h1{font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:.35rem}
+.sub{font-size:.75rem;color:rgba(255,255,255,.4);margin-bottom:1.25rem}
+.card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:.75rem;padding:1rem 1.25rem;width:100%;max-width:320px;text-align:left;margin-bottom:1.25rem}
 .card-title{font-size:.65rem;color:rgba(74,222,128,.7);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.6rem}
 .file{font-size:.72rem;color:rgba(255,255,255,.55);padding:.2rem 0;display:flex;align-items:center;gap:.4rem}
 .dot{color:#4ade80;opacity:.6}
-.info{font-size:.72rem;color:rgba(255,255,255,.3);line-height:1.6}
-.tip{background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:.5rem;padding:.6rem .8rem;font-size:.7rem;color:rgba(74,222,128,.8);margin-top:1rem;line-height:1.5}
+.run-btn{display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%;max-width:320px;padding:.85rem 1.5rem;background:rgba(74,222,128,.12);border:1.5px solid rgba(74,222,128,.45);border-radius:.75rem;color:#4ade80;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;letter-spacing:.02em;transition:background .15s,transform .1s;margin-bottom:.75rem}
+.run-btn:active{background:rgba(74,222,128,.22);transform:scale(.98)}
+.run-btn .arrow{font-size:1.1rem}
+.hint{font-size:.68rem;color:rgba(255,255,255,.25);line-height:1.6}
 </style></head><body>
 <span class="badge">${framework}</span>
 <h1>${name}</h1>
@@ -72,8 +74,17 @@ h1{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:.4rem}
   ${fileList}
   ${fileCount > 8 ? `<div class="file" style="color:rgba(255,255,255,.3)">… and ${fileCount - 8} more</div>` : ""}
 </div>
-<p class="info">This project uses a compiled framework<br>and cannot run directly in the browser.</p>
-<div class="tip">💡 Use the Editor + AI tabs to browse and modify files. Ask OrahAI to explain or refactor any file.</div>
+<button class="run-btn" onclick="requestRun()">
+  <span class="arrow">▶</span> Run Project
+</button>
+<p class="hint">Installs dependencies &amp; starts the dev server<br>inside OrahAI — logs stream live</p>
+<script>
+function requestRun(){
+  window.parent.postMessage({type:'orahRunProject'},'*');
+  document.querySelector('.run-btn').textContent='⏳ Starting…';
+  document.querySelector('.run-btn').disabled=true;
+}
+</script>
 </body></html>`;
 }
 

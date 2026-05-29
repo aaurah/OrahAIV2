@@ -40,6 +40,15 @@ export function PreviewPane({ projectId }: PreviewPaneProps) {
     return () => sseRef.current?.close();
   }, [projectId]);
 
+  // Listen for postMessage from the compiled-project info screen's ▶ Run button
+  useEffect(() => {
+    function onMessage(e: MessageEvent) {
+      if (e.data?.type === "orahRunProject") handleRun();
+    }
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [projectId]);
+
   // Auto-scroll logs
   useEffect(() => {
     if (showLogs) logsEndRef.current?.scrollIntoView({ behavior: "smooth" });
