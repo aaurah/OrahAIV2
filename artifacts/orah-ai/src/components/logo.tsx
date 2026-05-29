@@ -6,18 +6,26 @@ interface LogoProps {
 }
 
 export function Logo({ size = "md", showText = true }: LogoProps) {
-  const [bright, setBright] = useState(true);
+  const [beat, setBeat] = useState(0);
 
   useEffect(() => {
-    const id = setInterval(() => setBright((b) => !b), 800);
+    // heartbeat: beat1 → rest → beat2 → long pause → repeat
+    const pattern = [0, 1, 0, 1, 0, 0, 0];
+    let step = 0;
+    const id = setInterval(() => {
+      step = (step + 1) % pattern.length;
+      setBeat(pattern[step]);
+    }, 160);
     return () => clearInterval(id);
   }, []);
 
   const dims = {
-    sm: { ring: 28, fontSize: 15, text: "text-base" },
-    md: { ring: 36, fontSize: 20, text: "text-lg" },
-    lg: { ring: 50, fontSize: 28, text: "text-2xl" },
+    sm: { ring: 28, fontSize: 15, dot: 5, text: "text-base" },
+    md: { ring: 36, fontSize: 20, dot: 6, text: "text-lg" },
+    lg: { ring: 50, fontSize: 28, dot: 9, text: "text-2xl" },
   }[size];
+
+  const active = beat === 1;
 
   return (
     <div className="flex items-center gap-1.5 select-none">
@@ -27,30 +35,24 @@ export function Logo({ size = "md", showText = true }: LogoProps) {
         style={{
           width: dims.ring,
           height: dims.ring,
-          borderColor: bright ? "#22c55e" : "#15803d",
-          background: bright
-            ? "rgba(34,197,94,0.18)"
-            : "rgba(34,197,94,0.05)",
-          boxShadow: bright
-            ? "inset 0 0 10px 3px rgba(34,197,94,0.5), 0 0 8px 2px rgba(34,197,94,0.3)"
-            : "inset 0 0 4px 1px rgba(34,197,94,0.1)",
-          transition: "background 0.8s ease, border-color 0.8s ease, box-shadow 0.8s ease",
+          borderColor: "#22c55e",
+          background: "rgba(34,197,94,0.07)",
         }}
       >
+        {/* Heartbeat dot */}
         <span
-          className="font-black leading-none"
           style={{
-            fontSize: dims.fontSize,
-            color: bright ? "#4ade80" : "#166534",
-            textShadow: bright
-              ? "0 0 8px #22c55e, 0 0 18px #22c55e"
+            display: "block",
+            width: active ? dims.dot + 3 : dims.dot,
+            height: active ? dims.dot + 3 : dims.dot,
+            borderRadius: "50%",
+            background: active ? "#4ade80" : "#166534",
+            boxShadow: active
+              ? "0 0 0 3px rgba(34,197,94,0.25), 0 0 10px 3px rgba(34,197,94,0.6)"
               : "none",
-            transition: "color 0.8s ease, text-shadow 0.8s ease",
-            fontFamily: "var(--font-sans, sans-serif)",
+            transition: "width 0.06s ease, height 0.06s ease, background 0.06s ease, box-shadow 0.06s ease",
           }}
-        >
-          O
-        </span>
+        />
       </div>
 
       {/* rahAI */}
