@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { useTheme, THEMES } from "@/hooks/use-theme";
 import { Logo } from "@/components/logo";
@@ -6,109 +6,701 @@ import { useAuth } from "@workspace/replit-auth-web";
 import {
   User, CreditCard, BarChart2, Pencil, Gift,
   Bell, HelpCircle, BookOpen, Info, Settings,
-  LogOut, ExternalLink, ChevronRight, ChevronDown, Palette
+  LogOut, ExternalLink, ChevronRight, ChevronDown,
+  Palette, X, Check, Eye, EyeOff, Copy, Loader2,
+  AlertTriangle, FolderCode, MessageSquare, Zap,
+  Shield, Mail, Phone, Globe,
 } from "lucide-react";
 
-const MENU_SECTIONS = [
-  {
-    label: null,
-    items: [
-      { icon: CreditCard, label: "Billing", chevron: true, redBadge: "!" },
-      { icon: BarChart2, label: "Usage", chevron: true },
-    ],
-  },
-  {
-    label: "PROFILE",
-    items: [
-      { icon: Pencil, label: "Edit Profile", chevron: true },
-      { icon: Gift, label: "Refer and earn credits", chevron: true },
-    ],
-  },
-  {
-    label: "NOTIFICATIONS",
-    items: [
-      { icon: Bell, label: "Notifications", chevron: true, redBadge: "3" },
-    ],
-  },
-  {
-    label: "SUPPORT",
-    items: [
-      { icon: HelpCircle, label: "Help", chevron: false },
-      { icon: BookOpen, label: "Docs", chevron: false, external: true },
-    ],
-  },
-  {
-    label: "OTHER",
-    items: [
-      { icon: Info, label: "About", chevron: true },
-      { icon: Settings, label: "Manage Account", chevron: true },
-    ],
-  },
-];
+const BASE = (import.meta.env.BASE_URL ?? "").replace(/\/+$/, "");
+
+/* ─── Bottom Sheet ────────────────────────────────────────────── */
+function Sheet({
+  open, onClose, title, children,
+}: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "";
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-[200] flex flex-col justify-end"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
+    >
+      <div
+        ref={ref}
+        className="bg-card rounded-t-3xl border-t border-border overflow-hidden"
+        style={{ maxHeight: "85dvh" }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Handle + title */}
+        <div className="flex flex-col items-center px-5 pt-3 pb-4 border-b border-border">
+          <div className="w-10 h-1 rounded-full bg-border mb-3" />
+          <div className="flex items-center justify-between w-full">
+            <h2 className="text-base font-bold text-foreground">{title}</h2>
+            <button
+              onClick={onClose}
+              className="w-7 h-7 rounded-full flex items-center justify-center"
+              style={{ background: "rgba(255,255,255,0.07)" }}
+            >
+              <X className="w-4 h-4 text-muted-foreground" />
+            </button>
+          </div>
+        </div>
+        <div className="overflow-y-auto" style={{ maxHeight: "calc(85dvh - 72px)" }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Input ──────────────────────────────────────────────────── */
+function Field({
+  label, value, onChange, type = "text", placeholder, autoComplete, rightEl,
+}: {
+  label: string; value: string; onChange: (v: string) => void;
+  type?: string; placeholder?: string; autoComplete?: string;
+  rightEl?: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          className="w-full px-3 py-3 rounded-xl text-sm text-foreground bg-transparent outline-none"
+          style={{ border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.04)" }}
+          onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(34,197,94,0.6)")}
+          onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
+        />
+        {rightEl && <div className="absolute right-3 top-1/2 -translate-y-1/2">{rightEl}</div>}
+      </div>
+    </div>
+  );
+}
+
+function ErrBox({ msg }: { msg: string }) {
+  return (
+    <div className="px-3 py-2 rounded-xl text-xs text-red-400 font-mono"
+      style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.2)" }}>
+      {msg}
+    </div>
+  );
+}
+
+function OkBox({ msg }: { msg: string }) {
+  return (
+    <div className="px-3 py-2 rounded-xl text-xs text-green-400 font-mono flex items-center gap-1.5"
+      style={{ background: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.2)" }}>
+      <Check className="w-3.5 h-3.5" /> {msg}
+    </div>
+  );
+}
+
+function SubmitBtn({ loading, label, disabled }: { loading: boolean; label: string; disabled?: boolean }) {
+  return (
+    <button
+      type="submit"
+      disabled={loading || disabled}
+      className="w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95"
+      style={{
+        background: (loading || disabled) ? "rgba(34,197,94,0.4)" : "#22c55e",
+        color: "#000",
+        boxShadow: (loading || disabled) ? "none" : "0 0 16px 4px rgba(34,197,94,0.3)",
+      }}
+    >
+      {loading ? <><Loader2 className="w-4 h-4 animate-spin" />{label}…</> : label}
+    </button>
+  );
+}
+
+/* ─── Edit Profile Sheet ──────────────────────────────────────── */
+function EditProfileSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { user, refetch } = useAuth();
+  const [firstName, setFirstName] = useState(user?.firstName ?? "");
+  const [lastName, setLastName] = useState(user?.lastName ?? "");
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [ok, setOk] = useState(false);
+
+  useEffect(() => {
+    if (open) { setFirstName(user?.firstName ?? ""); setLastName(user?.lastName ?? ""); setErr(null); setOk(false); }
+  }, [open, user]);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setErr(null); setOk(false); setLoading(true);
+    try {
+      const res = await fetch(`${BASE}/api/auth/profile`, {
+        method: "PATCH", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName, lastName }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setErr(data.error ?? "Failed to update."); return; }
+      await refetch();
+      setOk(true);
+      setTimeout(() => { setOk(false); onClose(); }, 1000);
+    } catch { setErr("Network error."); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Edit Profile">
+      <form onSubmit={submit} className="p-5 space-y-4">
+        <div className="flex gap-3">
+          <div className="flex-1">
+            <Field label="First Name" value={firstName} onChange={setFirstName} placeholder="Ada" autoComplete="given-name" />
+          </div>
+          <div className="flex-1">
+            <Field label="Last Name" value={lastName} onChange={setLastName} placeholder="Lovelace" autoComplete="family-name" />
+          </div>
+        </div>
+        <Field label="Email" value={user?.email ?? ""} onChange={() => {}} placeholder="" type="email" />
+        <p className="text-[11px] text-muted-foreground/50">Email cannot be changed after sign-up.</p>
+        {err && <ErrBox msg={err} />}
+        {ok && <OkBox msg="Profile updated!" />}
+        <SubmitBtn loading={loading} label="Save Changes" />
+      </form>
+    </Sheet>
+  );
+}
+
+/* ─── Change Password Sheet ───────────────────────────────────── */
+function ChangePasswordSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNext, setShowNext] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [ok, setOk] = useState(false);
+
+  useEffect(() => { if (open) { setCurrent(""); setNext(""); setConfirm(""); setErr(null); setOk(false); } }, [open]);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault(); setErr(null); setOk(false);
+    if (next !== confirm) { setErr("New passwords don't match."); return; }
+    if (next.length < 6) { setErr("Password must be at least 6 characters."); return; }
+    setLoading(true);
+    try {
+      const res = await fetch(`${BASE}/api/auth/password`, {
+        method: "PATCH", credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword: current, newPassword: next }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setErr(data.error ?? "Failed."); return; }
+      setOk(true);
+      setTimeout(() => { setOk(false); onClose(); }, 1200);
+    } catch { setErr("Network error."); }
+    finally { setLoading(false); }
+  };
+
+  const toggle = (show: boolean, set: (v: boolean) => void) => (
+    <button type="button" onClick={() => set(!show)} className="text-muted-foreground/50 hover:text-muted-foreground">
+      {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+    </button>
+  );
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Change Password">
+      <form onSubmit={submit} className="p-5 space-y-4">
+        <Field label="Current Password" value={current} onChange={setCurrent} type={showCurrent ? "text" : "password"}
+          autoComplete="current-password" placeholder="Your current password"
+          rightEl={toggle(showCurrent, setShowCurrent)} />
+        <Field label="New Password" value={next} onChange={setNext} type={showNext ? "text" : "password"}
+          autoComplete="new-password" placeholder="Min. 6 characters"
+          rightEl={toggle(showNext, setShowNext)} />
+        <Field label="Confirm New Password" value={confirm} onChange={setConfirm} type={showNext ? "text" : "password"}
+          autoComplete="new-password" placeholder="Repeat new password" />
+        {err && <ErrBox msg={err} />}
+        {ok && <OkBox msg="Password changed!" />}
+        <SubmitBtn loading={loading} label="Change Password" disabled={!current || !next || !confirm} />
+      </form>
+    </Sheet>
+  );
+}
+
+/* ─── Billing Sheet ────────────────────────────────────────────── */
+function BillingSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Billing">
+      <div className="p-5 space-y-4">
+        {/* Plan card */}
+        <div className="rounded-2xl p-4 space-y-3"
+          style={{ background: "rgba(34,197,94,0.07)", border: "1px solid rgba(34,197,94,0.25)" }}>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-bold text-foreground text-sm">Free Plan</p>
+              <p className="text-xs text-muted-foreground mt-0.5">5 projects · 100 AI messages/month</p>
+            </div>
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={{ background: "#16a34a", color: "#fff" }}>ACTIVE</span>
+          </div>
+          <div className="w-full rounded-full overflow-hidden" style={{ height: 4, background: "rgba(255,255,255,0.08)" }}>
+            <div style={{ width: "28%", height: "100%", background: "#22c55e", borderRadius: 999 }} />
+          </div>
+          <p className="text-[11px] text-muted-foreground">28 / 100 AI messages used this month</p>
+        </div>
+
+        {/* Upgrade */}
+        <div className="rounded-2xl p-4 space-y-3"
+          style={{ background: "rgba(220,38,38,0.07)", border: "1px solid rgba(220,38,38,0.25)" }}>
+          <div className="flex items-center gap-2">
+            <Zap className="w-4 h-4" style={{ color: "#ef4444" }} />
+            <p className="font-bold text-sm text-foreground">Core Plan — $12/mo</p>
+          </div>
+          <ul className="space-y-1.5">
+            {["Unlimited projects", "1,000 AI messages/month", "GPT-4o model access", "Priority support"].map(f => (
+              <li key={f} className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Check className="w-3 h-3 text-green-400 shrink-0" />{f}
+              </li>
+            ))}
+          </ul>
+          <button className="w-full py-2.5 rounded-xl text-sm font-bold text-white active:scale-95 transition-transform"
+            style={{ background: "#dc2626", boxShadow: "0 0 16px 4px rgba(220,38,38,0.3)" }}>
+            Upgrade to Core
+          </button>
+        </div>
+
+        {/* Payment info placeholder */}
+        <div className="rounded-2xl p-4 flex items-center gap-3"
+          style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+          <CreditCard className="w-4 h-4 text-muted-foreground" />
+          <div>
+            <p className="text-sm text-foreground font-medium">No payment method</p>
+            <p className="text-xs text-muted-foreground">Add a card to upgrade</p>
+          </div>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ─── Usage Sheet ──────────────────────────────────────────────── */
+function UsageSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [data, setData] = useState<{ projects: number; messages: number; plan: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    setLoading(true);
+    fetch(`${BASE}/api/auth/usage`, { credentials: "include" })
+      .then(r => r.json()).then(setData).catch(() => {}).finally(() => setLoading(false));
+  }, [open]);
+
+  const stats = [
+    { icon: FolderCode, label: "Projects", value: data?.projects ?? "—", color: "#4ade80" },
+    { icon: MessageSquare, label: "AI Messages", value: data?.messages ?? "—", color: "#60a5fa" },
+    { icon: Zap, label: "Plan", value: data?.plan ?? "Free", color: "#f59e0b" },
+  ];
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Usage">
+      <div className="p-5 space-y-4">
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-6 h-6 animate-spin" style={{ color: "#4ade80" }} />
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-3 gap-3">
+              {stats.map(({ icon: Icon, label, value, color }) => (
+                <div key={label} className="rounded-2xl p-3 flex flex-col items-center gap-1.5 text-center"
+                  style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.07)" }}>
+                  <Icon className="w-5 h-5" style={{ color }} />
+                  <p className="text-xl font-bold text-foreground">{String(value)}</p>
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-wide">{label}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Monthly limit bar */}
+            <div className="rounded-2xl p-4 space-y-2"
+              style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">Monthly AI messages</span>
+                <span className="text-foreground font-mono">{data?.messages ?? 0} / 100</span>
+              </div>
+              <div className="w-full rounded-full overflow-hidden" style={{ height: 5, background: "rgba(255,255,255,0.08)" }}>
+                <div style={{
+                  width: `${Math.min(100, ((data?.messages ?? 0) / 100) * 100)}%`,
+                  height: "100%", background: "#4ade80", borderRadius: 999,
+                  transition: "width 0.5s ease",
+                }} />
+              </div>
+            </div>
+
+            <p className="text-[11px] text-muted-foreground/60 text-center">
+              Usage resets on the 1st of each month.
+            </p>
+          </>
+        )}
+      </div>
+    </Sheet>
+  );
+}
+
+/* ─── Notifications Sheet ─────────────────────────────────────── */
+function NotificationsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Sheet open={open} onClose={onClose} title="Notifications">
+      <div className="p-5 flex flex-col items-center justify-center gap-4 py-16">
+        <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
+          style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <Bell className="w-7 h-7 text-muted-foreground" />
+        </div>
+        <div className="text-center">
+          <p className="text-sm font-semibold text-foreground">No notifications</p>
+          <p className="text-xs text-muted-foreground mt-1">You're all caught up!</p>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ─── Refer Sheet ─────────────────────────────────────────────── */
+function ReferSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { user } = useAuth();
+  const code = `ORAH-${(user?.id ?? "").slice(0, 8).toUpperCase()}`;
+  const [copied, setCopied] = useState(false);
+
+  const copy = () => {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopied(true); setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Refer & Earn">
+      <div className="p-5 space-y-5">
+        <div className="rounded-2xl p-4 text-center space-y-1"
+          style={{ background: "rgba(34,197,94,0.07)", border: "1px solid rgba(34,197,94,0.2)" }}>
+          <p className="text-2xl font-bold" style={{ color: "#4ade80" }}>+1 Month Free</p>
+          <p className="text-xs text-muted-foreground">for every friend who upgrades</p>
+        </div>
+
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2">Your referral code</p>
+          <button onClick={copy}
+            className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl active:scale-95 transition-transform"
+            style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)" }}>
+            <span className="font-mono font-bold text-foreground tracking-widest">{code}</span>
+            {copied
+              ? <Check className="w-4 h-4" style={{ color: "#4ade80" }} />
+              : <Copy className="w-4 h-4 text-muted-foreground" />}
+          </button>
+          {copied && <p className="text-[11px] text-green-400 mt-1.5 text-center">Copied to clipboard!</p>}
+        </div>
+
+        <ul className="space-y-2">
+          {[
+            "Share your code with friends",
+            "They sign up and upgrade to Core",
+            "You both get 1 month free",
+          ].map((step, i) => (
+            <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5"
+                style={{ background: "rgba(34,197,94,0.15)", color: "#4ade80" }}>{i + 1}</span>
+              {step}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ─── Help Sheet ──────────────────────────────────────────────── */
+function HelpSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const faqs = [
+    { q: "How do I create a project?", a: "Tap the + Create tab in the bottom nav, fill in a name and language, and hit Create." },
+    { q: "How does the AI work?", a: "OrahAI uses GPT-4o-mini to answer coding questions, review code, and help you build faster." },
+    { q: "Can I import from GitHub?", a: "Yes — use the Import button on the home screen to paste a GitHub repo URL." },
+    { q: "How do I run my project?", a: "Open a project workspace and tap the Preview tab to start the live runner." },
+    { q: "Is my code private?", a: "Yes. Projects are private by default. Only you can see them." },
+  ];
+  const [open_, setOpen_] = useState<number | null>(null);
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Help & FAQ">
+      <div className="p-5 space-y-3">
+        {faqs.map((faq, i) => (
+          <div key={i} className="rounded-xl overflow-hidden"
+            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+            <button onClick={() => setOpen_(open_ === i ? null : i)}
+              className="w-full flex items-center justify-between px-4 py-3.5 text-left">
+              <span className="text-sm font-medium text-foreground pr-4">{faq.q}</span>
+              <ChevronDown className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform ${open_ === i ? "rotate-180" : ""}`} />
+            </button>
+            {open_ === i && (
+              <div className="px-4 pb-3.5 text-sm text-muted-foreground border-t border-border pt-3">{faq.a}</div>
+            )}
+          </div>
+        ))}
+
+        {/* Contact */}
+        <div className="rounded-xl p-4 space-y-3 mt-2"
+          style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Contact Support</p>
+          <a href="mailto:support@orahai.app"
+            className="flex items-center gap-3 text-sm text-foreground hover:text-green-400 transition-colors">
+            <Mail className="w-4 h-4 text-muted-foreground" />
+            support@orahai.app
+          </a>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ─── About Sheet ─────────────────────────────────────────────── */
+function AboutSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <Sheet open={open} onClose={onClose} title="About OrahAI">
+      <div className="p-5 space-y-5">
+        {/* Logo */}
+        <div className="flex flex-col items-center gap-3 py-4">
+          <div className="w-16 h-16 rounded-2xl flex items-center justify-center"
+            style={{ background: "rgba(34,197,94,0.1)", border: "1.5px solid rgba(34,197,94,0.4)", boxShadow: "0 0 24px 6px rgba(34,197,94,0.2)" }}>
+            <Logo size="md" />
+          </div>
+          <div className="text-center">
+            <p className="font-bold text-lg text-foreground">OrahAI</p>
+            <p className="text-xs text-muted-foreground">Version 1.0.0</p>
+          </div>
+        </div>
+
+        {/* Info rows */}
+        {[
+          { icon: Globe, label: "Website", value: "orahai.app" },
+          { icon: Shield, label: "Privacy Policy", value: "orahai.app/privacy" },
+          { icon: BookOpen, label: "Terms of Service", value: "orahai.app/terms" },
+        ].map(({ icon: Icon, label, value }) => (
+          <div key={label} className="flex items-center gap-3 px-4 py-3 rounded-xl"
+            style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+            <Icon className="w-4 h-4 text-muted-foreground" />
+            <span className="flex-1 text-sm text-foreground">{label}</span>
+            <span className="text-xs text-muted-foreground font-mono">{value}</span>
+          </div>
+        ))}
+
+        <p className="text-[11px] text-muted-foreground/50 text-center">
+          Built with ❤️ using React, Express, and GPT-4o
+        </p>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ─── Manage Account Sheet ────────────────────────────────────── */
+function ManageAccountSheet({
+  open, onClose, onChangePassword,
+}: { open: boolean; onClose: () => void; onChangePassword: () => void }) {
+  const { user, logout } = useAuth();
+  const [deleteStep, setDeleteStep] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+
+  const doDelete = async () => {
+    setDeleting(true);
+    try {
+      await fetch(`${BASE}/api/auth/account`, { method: "DELETE", credentials: "include" });
+      await logout();
+    } catch { setDeleting(false); }
+  };
+
+  return (
+    <Sheet open={open} onClose={onClose} title="Manage Account">
+      <div className="p-5 space-y-4">
+        {/* Account info */}
+        <div className="rounded-xl p-4 space-y-2"
+          style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Account</p>
+          <div className="flex items-center gap-2 text-sm">
+            <Mail className="w-3.5 h-3.5 text-muted-foreground" />
+            <span className="text-foreground">{user?.email}</span>
+          </div>
+        </div>
+
+        {/* Change password */}
+        <button onClick={() => { onClose(); setTimeout(onChangePassword, 200); }}
+          className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl hover:bg-secondary/40 transition-colors text-left"
+          style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+          <Shield className="w-4 h-4 text-muted-foreground" />
+          <span className="flex-1 text-sm font-medium text-foreground">Change Password</span>
+          <ChevronRight className="w-4 h-4 text-muted-foreground" />
+        </button>
+
+        {/* Delete account */}
+        <div className="rounded-xl overflow-hidden"
+          style={{ border: "1px solid rgba(239,68,68,0.3)", background: "rgba(239,68,68,0.05)" }}>
+          {deleteStep === 0 ? (
+            <button onClick={() => setDeleteStep(1)}
+              className="w-full flex items-center gap-3 px-4 py-3.5 text-left">
+              <AlertTriangle className="w-4 h-4" style={{ color: "#ef4444" }} />
+              <span className="text-sm font-medium" style={{ color: "#ef4444" }}>Delete Account</span>
+            </button>
+          ) : (
+            <div className="p-4 space-y-3">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" style={{ color: "#ef4444" }} />
+                <p className="text-sm text-foreground">
+                  This will <strong>permanently delete</strong> your account and all projects. This cannot be undone.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => setDeleteStep(0)}
+                  className="flex-1 py-2.5 rounded-xl text-sm font-bold text-foreground"
+                  style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.1)" }}>
+                  Cancel
+                </button>
+                <button onClick={doDelete} disabled={deleting}
+                  className="flex-1 py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-1.5"
+                  style={{ background: "#dc2626" }}>
+                  {deleting ? <><Loader2 className="w-3.5 h-3.5 animate-spin" />Deleting…</> : "Yes, Delete"}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ─── Main Account Page ────────────────────────────────────────── */
+type ActiveSheet =
+  | "editProfile" | "billing" | "usage" | "refer"
+  | "notifications" | "help" | "about" | "manageAccount" | "changePassword"
+  | null;
 
 export function AccountPage() {
   const { theme } = useTheme();
   const currentThemeLabel = THEMES.find((t) => t.value === theme)?.label ?? "Dark";
   const [themeOpen, setThemeOpen] = useState(false);
+  const [sheet, setSheet] = useState<ActiveSheet>(null);
   const { user, logout } = useAuth();
 
-  const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.email?.split("@")[0] || "User";
-  const initials = (displayName.slice(0, 2) || "OR").toUpperCase();
+  const displayName = [user?.firstName, user?.lastName].filter(Boolean).join(" ")
+    || user?.email?.split("@")[0] || "User";
+  const initials = displayName.slice(0, 2).toUpperCase() || "OR";
+
+  const open = (s: ActiveSheet) => setSheet(s);
+  const close = () => setSheet(null);
+
+  const SECTIONS = [
+    {
+      label: null,
+      items: [
+        { icon: CreditCard, label: "Billing", chevron: true, redBadge: "!", action: () => open("billing") },
+        { icon: BarChart2, label: "Usage", chevron: true, action: () => open("usage") },
+      ],
+    },
+    {
+      label: "PROFILE",
+      items: [
+        { icon: Pencil, label: "Edit Profile", chevron: true, action: () => open("editProfile") },
+        { icon: Gift, label: "Refer and earn credits", chevron: true, action: () => open("refer") },
+      ],
+    },
+    {
+      label: "NOTIFICATIONS",
+      items: [
+        { icon: Bell, label: "Notifications", chevron: true, redBadge: null, action: () => open("notifications") },
+      ],
+    },
+    {
+      label: "SUPPORT",
+      items: [
+        { icon: HelpCircle, label: "Help & FAQ", chevron: true, action: () => open("help") },
+        {
+          icon: BookOpen, label: "Docs", chevron: false, external: true,
+          action: () => window.open("https://orahai.app/docs", "_blank"),
+        },
+      ],
+    },
+    {
+      label: "OTHER",
+      items: [
+        { icon: Info, label: "About OrahAI", chevron: true, action: () => open("about") },
+        { icon: Settings, label: "Manage Account", chevron: true, action: () => open("manageAccount") },
+      ],
+    },
+  ];
 
   return (
     <div className="flex-1 overflow-auto bg-background">
-      <div className="max-w-2xl mx-auto px-4 pb-8 space-y-5 pt-safe">
+      <div className="max-w-2xl mx-auto px-4 pb-8 space-y-5 pt-4">
 
-        {/* Top logo bar */}
+        {/* Top bar */}
         <div className="flex items-center justify-between pb-2">
           <Logo size="sm" />
           <span className="text-sm font-semibold text-muted-foreground">Account</span>
         </div>
 
         {/* Profile header */}
-        <div className="flex flex-col items-start gap-3 pb-2">
-          <div className="relative">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => open("editProfile")}
+            className="relative group shrink-0"
+          >
             <div
-              className="w-20 h-20 rounded-full flex items-center justify-center"
+              className="w-20 h-20 rounded-full flex items-center justify-center overflow-hidden"
               style={{
                 background: "rgba(34,197,94,0.12)",
                 border: "2px solid rgba(34,197,94,0.5)",
-                boxShadow: "0 0 18px 4px rgba(34,197,94,0.25), inset 0 0 12px 2px rgba(34,197,94,0.1)",
+                boxShadow: "0 0 18px 4px rgba(34,197,94,0.25)",
               }}
             >
               {user?.profileImageUrl ? (
-                <img src={user.profileImageUrl} alt={displayName} className="w-full h-full rounded-full object-cover" />
+                <img src={user.profileImageUrl} alt={displayName} className="w-full h-full object-cover" />
               ) : (
                 <span className="text-2xl font-bold" style={{ color: "#4ade80" }}>{initials}</span>
               )}
             </div>
-            <span
-              className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border-2 border-background"
-              style={{ background: "#ef4444", boxShadow: "0 0 6px 2px rgba(239,68,68,0.6)" }}
-            />
-          </div>
+            {/* Edit overlay */}
+            <div className="absolute inset-0 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 group-active:opacity-100 transition-opacity"
+              style={{ background: "rgba(0,0,0,0.5)" }}>
+              <Pencil className="w-5 h-5 text-white" />
+            </div>
+            <span className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full border-2 border-background"
+              style={{ background: "#22c55e", boxShadow: "0 0 6px 2px rgba(34,197,94,0.5)" }} />
+          </button>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xl font-bold text-foreground">{displayName}</span>
-              <span
-                className="px-2 py-0.5 rounded text-xs font-bold text-white"
-                style={{ background: "#dc2626", boxShadow: "0 0 8px 2px rgba(220,38,38,0.4)" }}
-              >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xl font-bold text-foreground truncate">{displayName}</span>
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold text-white shrink-0"
+                style={{ background: "#dc2626", boxShadow: "0 0 8px 2px rgba(220,38,38,0.4)" }}>
                 + Core
               </span>
             </div>
             {user?.email && (
-              <div className="flex items-center gap-1.5 mt-1 text-sm text-muted-foreground">
-                <span className="w-3.5 h-3.5 flex items-center justify-center text-xs">@</span>
-                <span>{user.email}</span>
-              </div>
+              <p className="text-sm text-muted-foreground mt-0.5 truncate">{user.email}</p>
             )}
+            <button
+              onClick={() => open("editProfile")}
+              className="text-[11px] text-green-400 mt-1 hover:text-green-300 transition-colors"
+            >
+              Edit profile →
+            </button>
           </div>
         </div>
 
-        {/* Menu sections */}
-        {MENU_SECTIONS.map((section, si) => (
+        {/* Sections */}
+        {SECTIONS.map((section, si) => (
           <div key={si} className="space-y-1">
             {section.label && (
               <p className="text-[11px] font-semibold tracking-widest text-muted-foreground px-1 mb-2 uppercase">
@@ -119,72 +711,80 @@ export function AccountPage() {
               {section.items.map((item, ii) => (
                 <button
                   key={ii}
-                  className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/60 transition-colors text-left"
+                  onClick={item.action}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/60 active:bg-secondary/80 transition-colors text-left"
+                  style={{ WebkitTapHighlightColor: "transparent" }}
                 >
-                  <item.icon className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                  <item.icon className="w-4 h-4 text-muted-foreground shrink-0" />
                   <span className="flex-1 text-sm text-foreground font-medium">{item.label}</span>
                   {item.redBadge && (
-                    <span
-                      className="min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
-                      style={{ background: "#ef4444", boxShadow: "0 0 6px 2px rgba(239,68,68,0.4)" }}
-                    >
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+                      style={{ background: "#ef4444", boxShadow: "0 0 6px 2px rgba(239,68,68,0.4)" }}>
                       {item.redBadge}
                     </span>
                   )}
-                  {item.external && <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />}
-                  {item.chevron && !item.external && <ChevronRight className="w-4 h-4 text-muted-foreground" />}
+                  {(item as { external?: boolean }).external && <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />}
+                  {item.chevron && !(item as { external?: boolean }).external && (
+                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                  )}
                 </button>
               ))}
             </div>
           </div>
         ))}
 
-        {/* THEME section */}
+        {/* Theme */}
         <div className="space-y-1">
-          <p className="text-[11px] font-semibold tracking-widest text-muted-foreground px-1 mb-2 uppercase">
-            THEME
-          </p>
+          <p className="text-[11px] font-semibold tracking-widest text-muted-foreground px-1 mb-2 uppercase">THEME</p>
           <div className="rounded-2xl overflow-hidden border border-border bg-card">
             <button
               className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-secondary/60 transition-colors text-left"
               onClick={() => setThemeOpen(!themeOpen)}
+              style={{ WebkitTapHighlightColor: "transparent" }}
             >
-              <Palette className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+              <Palette className="w-4 h-4 text-muted-foreground shrink-0" />
               <span className="flex-1 text-sm text-foreground font-medium">Theme</span>
               <span className="text-sm text-muted-foreground mr-1">{currentThemeLabel}</span>
-              {themeOpen ? (
-                <ChevronDown className="w-4 h-4 text-muted-foreground" />
-              ) : (
-                <ChevronRight className="w-4 h-4 text-muted-foreground" />
-              )}
+              {themeOpen
+                ? <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
             </button>
             {themeOpen && (
-              <div className="border-t border-border px-4 py-4">
-                <ThemeSwitcher />
-              </div>
+              <div className="border-t border-border px-4 py-4"><ThemeSwitcher /></div>
             )}
           </div>
         </div>
 
         {/* Log out */}
-        <div
-          className="rounded-2xl overflow-hidden bg-card"
-          style={{
-            border: "1px solid rgba(239,68,68,0.35)",
-            boxShadow: "0 0 12px 2px rgba(239,68,68,0.12)",
-          }}
-        >
+        <div className="rounded-2xl overflow-hidden bg-card"
+          style={{ border: "1px solid rgba(239,68,68,0.35)", boxShadow: "0 0 12px 2px rgba(239,68,68,0.1)" }}>
           <button
             onClick={logout}
-            className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-red-500/10 transition-colors text-left"
+            className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-red-500/10 active:bg-red-500/20 transition-colors text-left"
+            style={{ WebkitTapHighlightColor: "transparent" }}
           >
-            <LogOut className="w-4 h-4 flex-shrink-0" style={{ color: "#ef4444" }} />
+            <LogOut className="w-4 h-4 shrink-0" style={{ color: "#ef4444" }} />
             <span className="flex-1 text-sm font-bold" style={{ color: "#ef4444" }}>Log Out</span>
           </button>
         </div>
 
         <div className="pb-4" />
       </div>
+
+      {/* All sheets */}
+      <EditProfileSheet open={sheet === "editProfile"} onClose={close} />
+      <BillingSheet open={sheet === "billing"} onClose={close} />
+      <UsageSheet open={sheet === "usage"} onClose={close} />
+      <ReferSheet open={sheet === "refer"} onClose={close} />
+      <NotificationsSheet open={sheet === "notifications"} onClose={close} />
+      <HelpSheet open={sheet === "help"} onClose={close} />
+      <AboutSheet open={sheet === "about"} onClose={close} />
+      <ManageAccountSheet
+        open={sheet === "manageAccount"}
+        onClose={close}
+        onChangePassword={() => open("changePassword")}
+      />
+      <ChangePasswordSheet open={sheet === "changePassword"} onClose={close} />
     </div>
   );
 }

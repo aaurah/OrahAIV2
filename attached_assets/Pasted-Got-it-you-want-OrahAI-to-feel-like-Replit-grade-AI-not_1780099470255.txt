@@ -1,0 +1,108 @@
+Got it—you want OrahAI to feel like Replit‑grade AI, not a toy.
+
+Here’s a tight, founder-level blueprint you can actually build toward.
+
+---
+
+1. Core architecture for OrahAI
+
+Goal: Multi‑model, repo‑aware, agentic dev assistant that runs cleanly on GitHub (your happy place).
+
+• LLM layer:• Reasoning: Claude 3.5 Sonnet or GPT‑4o
+• Fast code completion: smaller code model (e.g. gpt‑4o‑mini / DeepSeek‑coder‑style)
+• Routing rule:• Short inline completions → small model
+• Multi-file edits / refactors / debugging → big model
+
+
+• Orchestration layer (agents):• Planner agent: turns user request into a stepwise plan + target files
+• Coder agent: generates concrete patches (file path + operation + code)
+• Reviewer agent: checks patches, can run tests/linters via tools, can reject
+
+
+
+---
+
+2. Codebase understanding (the “Orah map”)
+
+To make OrahAI feel smart on any repo:
+
+• Indexer service (runs in CI or on demand):• Walk repo → build:• file manifest
+• symbol table (functions, classes, routes, components)
+• lightweight oraha-map.json or PROJECT_MAP.md
+
+
+• Retrieval:• Embed code/doc chunks into a vector store (PGVector/Qdrant/Weaviate)
+• Before each agent call:• Given the task, fetch top‑N relevant chunks
+• Inject as “Context” into prompts
+
+
+
+
+---
+
+3. GitHub‑first integration (your main differentiator)
+
+Design OrahAI as GitHub-native:
+
+• GitHub App / Actions:• Slash commands in PRs: /orah plan, /orah fix tests, /orah refactor
+• OrahAI posts:• plan comment
+• patch suggestions as PR comments or new commits
+
+
+• Local dev (optional later):• VS Code extension that talks to the same backend
+• Same agents, same index, different front-end surface
+
+
+
+---
+
+4. Backend services & boundaries
+
+Keep it clean and composable:
+
+• Services:• orchestrator – agent graph, LLM calls, routing
+• indexer – repo scan, embeddings, project map
+• git-bridge – clone, diff, apply patch, push branch/PR
+• runner – run tests/linters in ephemeral env (Docker/Firecracker/etc.)
+
+• APIs (example):• POST /tasks – natural language request + repo ref → returns task id
+• GET /tasks/{id} – stream plan, steps, diffs, status
+• POST /tasks/{id}/apply – apply accepted patches to branch/PR
+
+
+
+---
+
+5. Safety, UX, and “founder polish”
+
+• Safety rails:• Cap number of files per task
+• Never write outside repo root
+• Require explicit confirmation for deletes/migrations
+
+• UX touches:• Always show plan → diffs → apply (no silent writes)
+• Summarize what changed in human language: “OrahAI changed X, Y, Z because…”
+
+
+
+---
+
+6. A realistic v0 for OrahAI
+
+If you want a shippable v0 in stages:
+
+1. Phase 1 – Single-agent OrahAI for PRs• One “Coder” agent + indexer
+• GitHub App that:• reads PR diff
+• /orah review → comments with suggestions & patches
+
+
+2. Phase 2 – Planner + Coder• Add Planner agent to break down feature/fix requests
+• Allow /orah implement "<feature>" on an issue/PR branch
+
+3. Phase 3 – Reviewer + tests• Add Reviewer agent + test runner
+• OrahAI can say “I ran tests, here’s what failed, here’s the fix.”
+
+
+
+---
+
+If you tell me your preferred backend stack (TypeScript vs Python) and LLM provider you’re leaning toward, I can sketch a concrete repo layout for orahai-orchestrator and orahai-indexer—down to folders and key modules.

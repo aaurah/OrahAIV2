@@ -155,6 +155,98 @@ router.post("/auth/signout", async (req: Request, res: Response) => {
   res.json({ success: true });
 });
 
+// PATCH /api/auth/profile — update display name
+router.patch("/auth/profile", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) { res.status(401).json({ error: "Not authenticated" }); return; }
+  const { firstName, lastName } = req.body as { firstName?: string; lastName?: string };
+
+  const [updated] = await db
+    .update(usersTable)
+    .set({
+      firstName: firstName?.trim() ?? null,
+      lastName: lastName?.trim() ?? null,
+      updatedAt: new Date(),
+    } as Partial<typeof usersTable.$inferInsert>)
+    .where(eq(usersTable.id, req.user.id))
+    .returning();
+
+  // Update session with new name
+  const sid = getSessionId(req);
+  if (sid) {
+    const { getSession, updateSession } = await import("../lib/auth");
+    const session = await getSession(sid);
+    if (session) {
+      session.user.firstName = updated.firstName;
+      session.user.lastName = updated.lastName;
+      await updateSession(sid, session);
+    }
+  }
+
+  res.json({
+    user: {
+      id: updated.id,
+      email: updated.email,
+      firstName: updated.firstName,
+      lastName: updated.lastName,
+      profileImageUrl: updated.profileImageUrl,
+    },
+  });
+});
+
+// PATCH /api/auth/password — change password
+router.patch("/auth/password", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) { res.status(401).json({ error: "Not authenticated" }); return; }
+  const { currentPassword, newPassword } = req.body as { currentPassword?: string; newPassword?: string };
+
+  if (!currentPassword || !newPassword) {
+    res.status(400).json({ error: "Current and new password are required." }); return;
+  }
+  if (newPassword.length < 6) {
+    res.status(400).json({ error: "New password must be at least 6 characters." }); return;
+  }
+
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.user.id));
+  const passwordHash = (user as Record<string, unknown>).passwordHash as string | null;
+  if (!passwordHash) { res.status(400).json({ error: "Account has no password set." }); return; }
+
+  const valid = await bcrypt.compare(currentPassword, passwordHash);
+  if (!valid) { res.status(401).json({ error: "Current password is incorrect." }); return; }
+
+  const newHash = await bcrypt.hash(newPassword, 12);
+  await db
+    .update(usersTable)
+    .set({ passwordHash: newHash, updatedAt: new Date() } as Partial<typeof usersTable.$inferInsert>)
+    .where(eq(usersTable.id, req.user.id));
+
+  res.json({ success: true });
+});
+
+// GET /api/auth/usage — stats
+router.get("/auth/usage", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) { res.status(401).json({ error: "Not authenticated" }); return; }
+
+  const { projectsTable, messagesTable } = await import("@workspace/db");
+  const { count } = await import("drizzle-orm");
+
+  const [projRow] = await db.select({ total: count() }).from(projectsTable);
+  const [msgRow] = await db.select({ total: count() }).from(messagesTable);
+
+  res.json({
+    projects: projRow?.total ?? 0,
+    messages: msgRow?.total ?? 0,
+    plan: "Free",
+  });
+});
+
+// DELETE /api/auth/account — delete account + all data
+router.delete("/auth/account", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) { res.status(401).json({ error: "Not authenticated" }); return; }
+  const sid = getSessionId(req);
+  await clearSession(res, sid);
+  await db.delete(usersTable).where(eq(usersTable.id, req.user.id));
+  res.json({ success: true });
+});
+
 // Legacy GET /logout — used by old clients
 router.get("/logout", async (req: Request, res: Response) => {
   const sid = getSessionId(req);

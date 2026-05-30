@@ -35,6 +35,16 @@ export async function getSession(sid: string): Promise<SessionData | null> {
   return row.sess as unknown as SessionData;
 }
 
+export async function updateSession(sid: string, data: SessionData): Promise<void> {
+  await db
+    .update(sessionsTable)
+    .set({
+      sess: data as unknown as Record<string, unknown>,
+      expire: new Date(Date.now() + SESSION_TTL),
+    })
+    .where(eq(sessionsTable.sid, sid));
+}
+
 export async function deleteSession(sid: string): Promise<void> {
   await db.delete(sessionsTable).where(eq(sessionsTable.sid, sid));
 }
