@@ -5,6 +5,15 @@ import { eq } from "drizzle-orm";
 
 const router = Router();
 
+function escHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // Framework/compiled-project indicators
 const FRAMEWORK_FILES = new Set(["vite.config.ts","vite.config.js","next.config.js","next.config.ts","nuxt.config.ts","svelte.config.js","remix.config.js","angular.json","webpack.config.js","rollup.config.js","hardhat.config.js","hardhat.config.ts","foundry.toml","truffle-config.js"]);
 const FRAMEWORK_DEPS = ["react","vue","svelte","angular","next","nuxt","remix","vite","webpack","ethers","hardhat","wagmi","@tanstack"];
@@ -66,8 +75,8 @@ h1{font-size:1.15rem;font-weight:700;color:#fff;margin-bottom:.35rem}
 .run-btn .arrow{font-size:1.1rem}
 .hint{font-size:.68rem;color:rgba(255,255,255,.25);line-height:1.6}
 </style></head><body>
-<span class="badge">${framework}</span>
-<h1>${name}</h1>
+<span class="badge">${escHtml(framework)}</span>
+<h1>${escHtml(name)}</h1>
 <p class="sub">${fileCount} source files extracted</p>
 <div class="card">
   <div class="card-title">Source files</div>
@@ -91,6 +100,7 @@ function requestRun(){
 /** Main preview route */
 router.get("/projects/:id/preview", async (req, res) => {
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).send("Invalid project id");
 
   const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId));
   if (!project) return res.status(404).send("Project not found");
@@ -131,7 +141,7 @@ router.get("/projects/:id/preview", async (req, res) => {
 .badge{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.3);padding:.15rem .5rem;border-radius:.35rem;font-size:.65rem;text-transform:uppercase}
 .fname{color:rgba(255,255,255,.4);font-size:.8rem}
 pre{margin:0;padding:1rem;font-size:.78rem;line-height:1.65;white-space:pre-wrap;word-break:break-all;height:calc(100vh - 42px);overflow:auto}</style></head>
-<body><div class="header"><span class="badge">${lang}</span><span class="fname">${mainFile?.name ?? ""}</span></div>
+<body><div class="header"><span class="badge">${escHtml(lang)}</span><span class="fname">${escHtml(mainFile?.name ?? "")}</span></div>
 <pre>${escaped}</pre></body></html>`);
   }
 
@@ -154,7 +164,7 @@ pre{margin:0;padding:1rem;font-size:.78rem;line-height:1.65;white-space:pre-wrap
     html = html.replace(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi, "");
     html = html.replace(/<script[^>]+src=["'][^"']*["'][^>]*><\/script>/gi, "");
   } else {
-    html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${project.name}</title></head><body></body></html>`;
+    html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(project.name)}</title></head><body></body></html>`;
   }
 
   // Inject Tailwind CDN if used
@@ -179,6 +189,7 @@ router.get("/projects/:id/:filename", async (req, res, next) => {
   if (!ext || !MIME[ext]) return next(); // not an asset we handle — pass through
 
   const projectId = parseInt(id);
+  if (isNaN(projectId)) return next();
   const files = await db.select().from(filesTable).where(eq(filesTable.projectId, projectId));
   const file = files.find(f => f.name === filename || f.path.endsWith(`/${filename}`));
 

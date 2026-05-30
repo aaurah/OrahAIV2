@@ -265,7 +265,9 @@ function injectBase(html: string, base: string): string {
 
 // ── POST /api/projects/:id/run ────────────────────────────────────────────────
 router.post("/projects/:id/run", async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
 
   // Kill existing runner
   const old = runners.get(projectId);
@@ -354,7 +356,7 @@ http.createServer((req, res) => {
 
         const proc = spawn("node", ["_orahserve.js"], {
           cwd: dir,
-          env: { ...process.env, NODE_ENV: "development" },
+          env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", NODE_ENV: "development" },
           shell: false,
         });
         state.proc = proc;
@@ -374,6 +376,8 @@ http.createServer((req, res) => {
           state.sseClients.forEach(c => { try { c.end(); } catch {} });
           state.sseClients = [];
           runners.delete(projectId);
+          // Clean up sandbox dir on normal stop
+          if (!isError) fs.rm(state.dir, { recursive: true, force: true }).catch(() => {});
         });
         return; // Skip the rest of the runner (install, vite, etc.)
       }
@@ -409,7 +413,14 @@ http.createServer((req, res) => {
       await new Promise<void>((resolve, reject) => {
         const proc = spawn(pm, installArgs[pm], {
           cwd: dir,
-          env: { ...process.env, NODE_ENV: "development", npm_config_user_agent: `${pm}/0.0.0` },
+          env: {
+            PATH: process.env.PATH ?? "",
+            HOME: process.env.HOME ?? "",
+            npm_config_cache: process.env.npm_config_cache ?? "",
+            PNPM_HOME: process.env.PNPM_HOME ?? "",
+            NODE_ENV: "development",
+            npm_config_user_agent: `${pm}/0.0.0`,
+          },
           shell: false,
         });
         proc.stdout.on("data", (d: Buffer) => pushAndCapture(d.toString().trimEnd()));
@@ -431,7 +442,13 @@ http.createServer((req, res) => {
         await new Promise<void>((resolve) => {
           const p = spawn(pm, installArgs[pm], {
             cwd: appDir,
-            env: { ...process.env, NODE_ENV: "development" },
+            env: {
+              PATH: process.env.PATH ?? "",
+              HOME: process.env.HOME ?? "",
+              npm_config_cache: process.env.npm_config_cache ?? "",
+              PNPM_HOME: process.env.PNPM_HOME ?? "",
+              NODE_ENV: "development",
+            },
             shell: false,
           });
           p.stdout.on("data", (d: Buffer) => pushLog(state, d.toString().trimEnd()));
@@ -468,7 +485,10 @@ http.createServer((req, res) => {
       const proc = spawn(devCmd, {
         cwd: appDir,
         env: {
-          ...process.env,
+          PATH: process.env.PATH ?? "",
+          HOME: process.env.HOME ?? "",
+          npm_config_cache: process.env.npm_config_cache ?? "",
+          PNPM_HOME: process.env.PNPM_HOME ?? "",
           NODE_ENV: "development",
           PORT: String(port),
           HOST: "0.0.0.0",
@@ -533,7 +553,9 @@ http.createServer((req, res) => {
 
 // ── GET /api/projects/:id/run/status ─────────────────────────────────────────
 router.get("/projects/:id/run/status", (req, res) => {
-  const state = runners.get(parseInt(req.params.id));
+  const id = parseInt(req.params.id);
+  if (isNaN(id)) return res.status(400).json({ error: "Invalid project id" });
+  const state = runners.get(id);
   if (!state) return res.json({ status: "idle" });
   res.json({ status: state.status, port: state.port, error: state.error });
 });
@@ -541,6 +563,7 @@ router.get("/projects/:id/run/status", (req, res) => {
 // ── GET /api/projects/:id/run/logs (SSE) ─────────────────────────────────────
 router.get("/projects/:id/run/logs", (req, res) => {
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) { res.status(400).json({ error: "Invalid project id" }); return; }
   const state = runners.get(projectId);
 
   res.setHeader("Content-Type", "text/event-stream");
@@ -566,7 +589,9 @@ router.get("/projects/:id/run/logs", (req, res) => {
 
 // ── DELETE /api/projects/:id/run ─────────────────────────────────────────────
 router.delete("/projects/:id/run", async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
   const state = runners.get(projectId);
   if (!state) return res.json({ status: "idle" });
 
@@ -579,6 +604,7 @@ router.delete("/projects/:id/run", async (req, res) => {
 // ── ALL /api/projects/:id/run/proxy/* — HTTP proxy ───────────────────────────
 function doProxy(req: Request, res: Response, urlPath: string) {
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).send("Invalid project id");
   const state = runners.get(projectId);
 
   if (!state || state.status !== "running") {

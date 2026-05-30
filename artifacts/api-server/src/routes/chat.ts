@@ -39,6 +39,7 @@ function parseStoredContent(raw: string): string | ChatCompletionContentPart[] {
 
 router.get("/projects/:id/chat", async (req, res) => {
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
   const messages = await db.select().from(messagesTable)
     .where(eq(messagesTable.projectId, projectId))
     .orderBy(messagesTable.createdAt);
@@ -47,7 +48,9 @@ router.get("/projects/:id/chat", async (req, res) => {
 
 // Streaming chat endpoint (SSE) — supports text + image attachments (vision)
 router.post("/projects/:id/chat", async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
 
   const { content, images, videos, aiEndpoint, aiModel, liteMode } = req.body as {
     content: string;
@@ -114,7 +117,15 @@ router.post("/projects/:id/chat", async (req, res) => {
     let client: OpenAI;
     let modelName: string;
     if (aiEndpoint) {
-      // Normalize: Ollama's OpenAI-compat path is /v1, strip trailing slash
+      // Only allow requests to localhost/127.0.0.1 to prevent SSRF attacks.
+      let parsedEndpoint: URL;
+      try { parsedEndpoint = new URL(aiEndpoint); } catch {
+        return res.status(400).json({ error: "Invalid AI endpoint URL" });
+      }
+      const host = parsedEndpoint.hostname.toLowerCase();
+      if (host !== "localhost" && host !== "127.0.0.1" && host !== "::1") {
+        return res.status(400).json({ error: "Custom AI endpoint must point to localhost" });
+      }
       const baseURL = aiEndpoint.replace(/\/+$/, "");
       client = new OpenAI({ baseURL, apiKey: "ollama" });
       modelName = aiModel || "llama3";
@@ -205,15 +216,22 @@ When given images or videos, describe and analyse them, then suggest relevant co
 
 // POST /projects/:id/chat/save — persist a single message (used by client-side Ollama mode)
 router.post("/projects/:id/chat/save", async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
   const { role, content } = req.body as { role?: string; content?: string };
   if (!role || !content) { res.status(400).json({ error: "role and content required" }); return; }
+  if (role !== "user" && role !== "assistant") {
+    return res.status(400).json({ error: "role must be 'user' or 'assistant'" });
+  }
   const [msg] = await db.insert(messagesTable).values({ projectId, role, content }).returning();
   res.json({ id: msg.id });
 });
 
 router.delete("/projects/:id/chat/clear", async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
   await db.delete(messagesTable).where(eq(messagesTable.projectId, projectId));
   res.status(204).end();
 });

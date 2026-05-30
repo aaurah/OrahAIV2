@@ -28,7 +28,12 @@ app.use(
     },
   }),
 );
-app.use(cors({ credentials: true, origin: true }));
+// In production set CORS_ORIGINS to your frontend URL (comma-separated).
+// Omitting it (or setting to *) reflects the request origin — fine for dev, not for prod.
+const corsOrigins = process.env.CORS_ORIGINS
+  ? process.env.CORS_ORIGINS.split(",").map((o) => o.trim())
+  : true;
+app.use(cors({ credentials: true, origin: corsOrigins }));
 app.use(cookieParser());
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));

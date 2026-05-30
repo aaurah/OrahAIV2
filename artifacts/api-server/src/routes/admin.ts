@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response, type NextFunction } from "express";
 import { db } from "@workspace/db";
 import { projectsTable, filesTable, messagesTable, usersTable } from "@workspace/db";
 import { count, desc, eq, isNull, sql } from "drizzle-orm";
@@ -8,8 +8,27 @@ const router = Router();
 
 let maintenanceMode = false;
 
+// All admin routes require authentication + admin-email authorization.
+// Set ADMIN_EMAILS env var to a comma-separated list of allowed email addresses.
+function requireAdmin(req: Request, res: Response, next: NextFunction): void {
+  if (!req.isAuthenticated()) {
+    res.status(401).json({ error: "Not authenticated" });
+    return;
+  }
+  const adminEmails = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  const userEmail = (req.user as { email?: string }).email?.toLowerCase() ?? "";
+  if (adminEmails.length === 0 || !adminEmails.includes(userEmail)) {
+    res.status(403).json({ error: "Forbidden" });
+    return;
+  }
+  next();
+}
+
 // ─── Overview ─────────────────────────────────────────────────────────────────
-router.get("/admin/overview", async (_req, res) => {
+router.get("/admin/overview", requireAdmin, async (_req, res) => {
   const [[{ totalProjects }], [{ totalFiles }], [{ totalMessages }], [{ totalUsers }]] = await Promise.all([
     db.select({ totalProjects: count() }).from(projectsTable).where(isNull(projectsTable.deletedAt)),
     db.select({ totalFiles: count() }).from(filesTable),
@@ -59,7 +78,7 @@ router.get("/admin/overview", async (_req, res) => {
 });
 
 // ─── Stats (legacy compatibility) ────────────────────────────────────────────
-router.get("/stats", async (_req, res) => {
+router.get("/stats", requireAdmin, async (_req, res) => {
   const [[{ totalProjects }], [{ totalFiles }], [{ totalMessages }], [{ totalUsers }]] = await Promise.all([
     db.select({ totalProjects: count() }).from(projectsTable),
     db.select({ totalFiles: count() }).from(filesTable),
@@ -70,7 +89,7 @@ router.get("/stats", async (_req, res) => {
 });
 
 // ─── Users ────────────────────────────────────────────────────────────────────
-router.get("/admin/users", async (_req, res) => {
+router.get("/admin/users", requireAdmin, async (_req, res) => {
   const users = await db
     .select({
       id: usersTable.id,
@@ -86,14 +105,14 @@ router.get("/admin/users", async (_req, res) => {
   res.json(users.map(u => ({ ...u, createdAt: u.createdAt.toISOString() })));
 });
 
-router.delete("/admin/users/:id", async (req, res) => {
+router.delete("/admin/users/:id", requireAdmin, async (req, res) => {
   const { id } = req.params;
   await db.delete(usersTable).where(eq(usersTable.id, id));
   res.json({ success: true });
 });
 
 // ─── Projects ─────────────────────────────────────────────────────────────────
-router.get("/admin/projects", async (_req, res) => {
+router.get("/admin/projects", requireAdmin, async (_req, res) => {
   const projects = await db
     .select({
       id: projectsTable.id,
@@ -134,7 +153,7 @@ router.delete("/admin/projects/:id", async (req, res) => {
 });
 
 // ─── Logs ─────────────────────────────────────────────────────────────────────
-router.get("/admin/logs", async (_req, res) => {
+router.get("/admin/logs", requireAdmin, async (_req, res) => {
   const messages = await db
     .select({
       id: messagesTable.id,
@@ -153,7 +172,7 @@ router.get("/admin/logs", async (_req, res) => {
 });
 
 // ─── System / Maintenance ─────────────────────────────────────────────────────
-router.get("/admin/system", (_req, res) => {
+router.get("/admin/system", requireAdmin, (_req, res) => {
   res.json({
     platform: os.platform(),
     arch: os.arch(),
@@ -166,23 +185,23 @@ router.get("/admin/system", (_req, res) => {
   });
 });
 
-router.post("/admin/maintenance", (req, res) => {
+router.post("/admin/maintenance", requireAdmin, (req, res) => {
   const { enabled } = req.body as { enabled?: boolean };
   maintenanceMode = typeof enabled === "boolean" ? enabled : !maintenanceMode;
   res.json({ maintenanceMode });
 });
 
-router.post("/admin/cache/flush", (_req, res) => {
+router.post("/admin/cache/flush", requireAdmin, (_req, res) => {
   res.json({ success: true, flushedAt: new Date().toISOString() });
 });
 
 // ─── Danger Zone ──────────────────────────────────────────────────────────────
-router.delete("/admin/danger/projects", async (_req, res) => {
+router.delete("/admin/danger/projects", requireAdmin, async (_req, res) => {
   await db.delete(projectsTable);
   res.json({ success: true });
 });
 
-router.delete("/admin/danger/messages", async (_req, res) => {
+router.delete("/admin/danger/messages", requireAdmin, async (_req, res) => {
   await db.delete(messagesTable);
   res.json({ success: true });
 });

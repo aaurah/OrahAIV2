@@ -67,8 +67,15 @@ async function extractFilesFromDisk(
       const stripped = rawPath.replace(/^[^/]+\//, "");
       if (!stripped || stripped.endsWith("/")) { entry.resume(); return; }
 
-      const cleanPath = "/" + stripped;
-      const name = stripped.split("/").pop() ?? stripped;
+      // Reject path traversal attempts (e.g. ../../etc/passwd)
+      const normalized = path.posix.normalize(stripped);
+      if (normalized.startsWith("..") || path.posix.isAbsolute(normalized)) {
+        entry.resume();
+        return;
+      }
+
+      const cleanPath = "/" + normalized;
+      const name = normalized.split("/").pop() ?? normalized;
 
       if (entry.type !== "File" || !isTextFile(stripped)) {
         entry.resume();
@@ -113,9 +120,11 @@ function parseBody(body: unknown) {
 function parseGitHubUrl(raw: string) {
   try {
     const url = new URL(raw.trim().replace(/\.git$/, ""));
-    if (!url.hostname.includes("github.com")) return null;
+    if (url.hostname !== "github.com") return null;
     const parts = url.pathname.split("/").filter(Boolean);
     if (parts.length < 2) return null;
+    // Only allow safe owner/repo chars to prevent header injection
+    if (!/^[\w.-]+$/.test(parts[0]) || !/^[\w.-]+$/.test(parts[1])) return null;
     return { owner: parts[0], repo: parts[1] };
   } catch { return null; }
 }
@@ -123,7 +132,7 @@ function parseGitHubUrl(raw: string) {
 function parseReplitUrl(raw: string) {
   try {
     const url = new URL(raw.trim());
-    if (!url.hostname.includes("replit.com")) return null;
+    if (url.hostname !== "replit.com" && !url.hostname.endsWith(".replit.app")) return null;
     const atPath = url.pathname.match(/^\/@([\w-]+)\/([\w-]+)/);
     if (atPath) return { user: atPath[1], slug: atPath[2] };
     const sub = url.hostname.match(/^([\w-]+)\.replit\.app$/);
