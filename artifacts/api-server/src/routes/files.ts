@@ -8,6 +8,7 @@ const router = Router({ mergeParams: true });
 
 router.get("/projects/:id/files", async (req, res) => {
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
   const files = await db.select().from(filesTable).where(eq(filesTable.projectId, projectId));
   res.json(files.map(f => ({
     ...f,
@@ -17,7 +18,9 @@ router.get("/projects/:id/files", async (req, res) => {
 });
 
 router.post("/projects/:id/files", async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
   const body = CreateFileBody.parse(req.body);
   const [file] = await db.insert(filesTable).values({
     projectId,
@@ -35,6 +38,7 @@ router.post("/projects/:id/files", async (req, res) => {
 router.get("/projects/:id/files/:fileId", async (req, res) => {
   const projectId = parseInt(req.params.id);
   const fileId = parseInt(req.params.fileId);
+  if (isNaN(projectId) || isNaN(fileId)) return res.status(400).json({ error: "Invalid id" });
   const [file] = await db.select().from(filesTable).where(
     and(eq(filesTable.id, fileId), eq(filesTable.projectId, projectId))
   );
@@ -47,8 +51,10 @@ router.get("/projects/:id/files/:fileId", async (req, res) => {
 });
 
 router.patch("/projects/:id/files/:fileId", async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
   const projectId = parseInt(req.params.id);
   const fileId = parseInt(req.params.fileId);
+  if (isNaN(projectId) || isNaN(fileId)) return res.status(400).json({ error: "Invalid id" });
   const body = UpdateFileBody.parse(req.body);
   const [file] = await db.update(filesTable)
     .set({ ...body, updatedAt: new Date() })
@@ -63,8 +69,10 @@ router.patch("/projects/:id/files/:fileId", async (req, res) => {
 });
 
 router.delete("/projects/:id/files/:fileId", async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
   const projectId = parseInt(req.params.id);
   const fileId = parseInt(req.params.fileId);
+  if (isNaN(projectId) || isNaN(fileId)) return res.status(400).json({ error: "Invalid id" });
   await db.delete(filesTable).where(
     and(eq(filesTable.id, fileId), eq(filesTable.projectId, projectId))
   );

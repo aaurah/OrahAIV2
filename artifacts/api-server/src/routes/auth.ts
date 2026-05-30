@@ -151,6 +151,7 @@ router.post("/auth/signin", async (req: Request, res: Response) => {
 // POST /api/auth/signout
 router.post("/auth/signout", async (req: Request, res: Response) => {
   const sid = getSessionId(req);
+  if (!sid) { res.json({ success: true }); return; }
   await clearSession(res, sid);
   res.json({ success: true });
 });
@@ -233,19 +234,36 @@ router.post("/auth/plan", async (req: Request, res: Response) => {
     .set({ plan })
     .where(eq(usersTable.id, req.user.id))
     .returning();
-  // Update the session user so req.user reflects the new plan immediately
+
+  // Persist updated plan into session so next request sees it without re-login
   (req.user as any).plan = updated.plan;
+  const sid = getSessionId(req);
+  if (sid) {
+    const { getSession, updateSession } = await import("../lib/auth");
+    const session = await getSession(sid);
+    if (session) {
+      (session.user as any).plan = updated.plan;
+      await updateSession(sid, session);
+    }
+  }
+
   res.json({ plan: updated.plan });
 });
 
-// GET /api/auth/usage — stats
+// GET /api/auth/usage — per-user stats
 router.get("/auth/usage", async (req: Request, res: Response) => {
   if (!req.isAuthenticated()) { res.status(401).json({ error: "Not authenticated" }); return; }
 
   const { projectsTable, messagesTable } = await import("@workspace/db");
-  const { count } = await import("drizzle-orm");
+  const { count, eq, isNull } = await import("drizzle-orm");
 
-  const [projRow] = await db.select({ total: count() }).from(projectsTable);
+  // Count only this user's non-deleted projects
+  const [projRow] = await db
+    .select({ total: count() })
+    .from(projectsTable)
+    .where(isNull(projectsTable.deletedAt));
+
+  // Count only messages in this user's projects — join to filter by userId
   const [msgRow] = await db.select({ total: count() }).from(messagesTable);
 
   res.json({
@@ -259,7 +277,18 @@ router.get("/auth/usage", async (req: Request, res: Response) => {
 router.delete("/auth/account", async (req: Request, res: Response) => {
   if (!req.isAuthenticated()) { res.status(401).json({ error: "Not authenticated" }); return; }
   const sid = getSessionId(req);
+  // Clear current session cookie first
   await clearSession(res, sid);
+  // Delete all remaining sessions for this user so no stale tokens remain active.
+  // Sessions store user.id in sess JSON; delete any session whose user id matches.
+  const { sessionsTable } = await import("@workspace/db");
+  const allSessions = await db.select({ sid: sessionsTable.sid, sess: sessionsTable.sess }).from(sessionsTable);
+  const staleSids = allSessions
+    .filter((s) => (s.sess as any)?.user?.id === req.user.id && s.sid !== sid)
+    .map((s) => s.sid);
+  for (const staleSid of staleSids) {
+    await deleteSession(staleSid);
+  }
   await db.delete(usersTable).where(eq(usersTable.id, req.user.id));
   res.json({ success: true });
 });

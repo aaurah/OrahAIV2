@@ -191,7 +191,9 @@ Build the complete, production-quality app now. Remember:
 
 // Start generation (fire and forget, returns 202 immediately)
 router.post("/projects/:id/generate", async (req, res) => {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
   const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId));
   if (!project) return res.status(404).json({ error: "Project not found" });
 
@@ -213,12 +215,17 @@ router.post("/projects/:id/generate", async (req, res) => {
     .catch(err => {
       genState.set(projectId, { status: "error", fileCount: 0, error: String(err?.message ?? err) });
       console.error(`[generate] Project ${projectId} failed:`, err);
+    })
+    .finally(() => {
+      // Auto-evict from in-memory map after 1 hour so map doesn't grow unbounded
+      setTimeout(() => genState.delete(projectId), 60 * 60 * 1000);
     });
 });
 
 // Poll generation status
 router.get("/projects/:id/generate/status", async (req, res) => {
   const projectId = parseInt(req.params.id);
+  if (isNaN(projectId)) return res.status(400).json({ error: "Invalid project id" });
   const state = genState.get(projectId);
   if (!state) {
     // Check if project has files (generation may have been done in a previous server run)
