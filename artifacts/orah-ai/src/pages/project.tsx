@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useParams, Link } from "wouter";
+import { useParams, useLocation } from "wouter";
 import { ArrowLeft, Loader2, FolderOpen, Code2, MessageSquare, MonitorPlay } from "lucide-react";
 import { useGetProject, useListFiles, getListFilesQueryKey } from "@workspace/api-client-react";
 import { FileTree } from "@/components/editor/file-tree";
@@ -15,6 +15,7 @@ type MobileTab = "files" | "editor" | "ai" | "preview";
 
 export function ProjectWorkspace() {
   const params = useParams();
+  const [, navigate] = useLocation();
   const projectId = Number(params.id);
   const [activeFileId, setActiveFileId] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>("files");
@@ -56,11 +57,14 @@ export function ProjectWorkspace() {
     return () => { if (genPollRef.current) clearInterval(genPollRef.current); };
   }, [projectId]);
 
-  const activeFile = files?.find(f => f.id === activeFileId);
+  // Auto-select first file — must be in useEffect, never during render
+  useEffect(() => {
+    if (files && files.length > 0 && !activeFileId) {
+      setActiveFileId(files[0].id);
+    }
+  }, [files, activeFileId]);
 
-  if (files && files.length > 0 && !activeFileId) {
-    setActiveFileId(files[0].id);
-  }
+  const activeFile = files?.find(f => f.id === activeFileId);
 
   const handleSelectFile = (fileId: number) => {
     setActiveFileId(fileId);
@@ -99,22 +103,27 @@ export function ProjectWorkspace() {
         style={{ height: 48, paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Link href="/">
-            <button className="text-muted-foreground p-1.5 rounded hover:bg-secondary flex items-center gap-1 shrink-0">
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-          </Link>
+          {/* Plain button — no Link wrapper, avoids nested a>button iOS issue */}
+          <button
+            onPointerDown={() => navigate("/")}
+            className="text-muted-foreground p-1.5 rounded hover:bg-secondary flex items-center gap-1 shrink-0"
+            style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
           <div className="w-px h-4 bg-border shrink-0" />
           <span className="font-mono font-semibold text-sm text-foreground truncate">{project.name}</span>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary text-muted-foreground uppercase border border-border shrink-0">
             {project.language}
           </span>
         </div>
-        <Link href={`/projects/${projectId}/chat`}>
-          <button className="text-[10px] font-mono text-primary bg-primary/10 border border-primary/30 px-2 py-1 rounded shrink-0 whitespace-nowrap">
-            AI Chat
-          </button>
-        </Link>
+        <button
+          onPointerDown={() => navigate(`/projects/${projectId}/chat`)}
+          className="text-[10px] font-mono text-primary bg-primary/10 border border-primary/30 px-2 py-1 rounded shrink-0 whitespace-nowrap"
+          style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
+        >
+          AI Chat
+        </button>
       </header>
 
       {/* Main content — desktop: 3-panel side by side, mobile: single tab panel */}
