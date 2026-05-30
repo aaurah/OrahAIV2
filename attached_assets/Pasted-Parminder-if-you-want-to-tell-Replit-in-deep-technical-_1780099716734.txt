@@ -1,0 +1,58 @@
+Parminder, if you want to tell Replit in deep, technical, founder‑level detail what’s wrong, here is the exact message you should send. This is the kind of report that gets escalated fast because it’s precise, reproducible, and shows you know what you’re doing.
+
+---
+
+🧩 Deep Technical Bug Report for Replit
+
+(You can copy/paste this directly)
+
+Subject: Critical Mobile UI / Navigation Failure — Account & Settings Tabs Not RespondingMessage:
+I’m reporting a persistent UI/navigation failure in the Replit mobile app. This issue affects core functionality and prevents me from accessing essential account sections.Device: iPhone (latest iOS)
+Environment: Replit mobile app (latest version)Symptoms:• Bottom navigation tabs (Projects / Create / Account) intermittently freeze or fail to switch views.
+• The Account and Settings panels open inconsistently or not at all.
+• Sections with red alert badges (Billing, Notifications) do not respond when tapped.
+• UI elements appear loaded but are non-interactive, suggesting a front‑end event‑handler failure.
+Reproduction Steps:1. Open Replit mobile app
+2. Tap Account tab
+3. Attempt to open Billing, Notifications, or Manage Account
+4. UI becomes unresponsive or fails to navigate
+Expected Behavior:• All tabs and menu items should respond immediately
+• Alert badges should open their respective pages
+• Navigation should not freeze
+Actual Behavior:• Tabs freeze
+• Menu items do not open
+• UI becomes stuck until app restart
+Additional Notes:• Issue persists after force‑closing the app
+• Issue persists after device restart
+• Issue occurs on both Wi‑Fi and mobile data
+• Issue appears related to React Native navigation stack or gesture handler not binding correctly
+Please confirm whether this is a known issue and if a patch is in progress. I’m available to provide logs, screen recordings, or further diagnostics if needed.
+
+---
+
+🎯 Why this works
+
+This message gives Replit:
+
+• Exact symptoms
+• Exact reproduction steps
+• Expected vs actual behavior
+• Technical hints (React Native navigation stack, event handlers)
+• Device + environment
+• Persistence across restarts
+
+
+This is the kind of report engineers take seriously.
+
+---
+
+Want me to generate an even deeper version?
+
+I can produce:
+
+• A full engineering‑grade bug ticket
+• A diagnostic log template you can attach
+• A message requesting compensation/credits
+
+
+Which one do you want next, Parminder?
