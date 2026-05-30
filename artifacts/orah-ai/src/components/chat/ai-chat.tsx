@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, KeyboardEvent } from "react";
-import { Send, Bot, User as UserIcon, Trash2, Loader2, Paperclip, X, Play } from "lucide-react";
+import { Send, Bot, User as UserIcon, Trash2, Loader2, Paperclip, X, Play, Zap } from "lucide-react";
 import { useListMessages, getListMessagesQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,6 +13,7 @@ const MAX_VIDEO_MB = 20;
 
 interface AiChatProps {
   projectId: number;
+  onGoToAccount?: () => void;
 }
 
 interface Attachment {
@@ -90,7 +91,7 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-export function AiChat({ projectId }: AiChatProps) {
+export function AiChat({ projectId, onGoToAccount }: AiChatProps) {
   const [input, setInput] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [streaming, setStreaming] = useState<StreamingMessage[]>([]);
@@ -150,15 +151,12 @@ export function AiChat({ projectId }: AiChatProps) {
     const text = input.trim();
     const imgs = attachments.filter(a => a.type === "image").map(a => a.url);
     const vids = attachments.filter(a => a.type === "video").map(a => a.url);
-
-    // Build display content for optimistic user bubble
     const userContent = JSON.stringify({ text, images: imgs.length ? imgs : undefined, videos: vids.length ? vids : undefined });
 
     setInput("");
     setAttachments([]);
     setAttachError(null);
     setIsPending(true);
-
     setStreaming([
       { role: "user", content: userContent },
       { role: "assistant", content: "", streaming: true },
@@ -166,76 +164,156 @@ export function AiChat({ projectId }: AiChatProps) {
 
     abortRef.current = new AbortController();
 
-    // Core plan → always use OrahAI cloud. Free + Ollama → use custom endpoint.
-    let aiEndpoint: string | undefined;
-    let aiModel: string | undefined;
+    // Determine AI routing: Core → server (OpenAI), Free+Ollama → client-side (browser → Ollama directly)
+    let useOllamaClientSide = false;
+    let ollamaCfg = { url: "", model: "llama3" };
     try {
       const plan = localStorage.getItem("orahai-user-plan") ?? "free";
       if (plan !== "core") {
         const cfg = JSON.parse(localStorage.getItem("orahai-ai-config") ?? "{}");
         if (cfg.mode === "ollama" && cfg.ollamaUrl) {
-          aiEndpoint = cfg.ollamaUrl;
-          aiModel = cfg.ollamaModel || "llama3";
+          useOllamaClientSide = true;
+          ollamaCfg = { url: cfg.ollamaUrl.replace(/\/+$/, ""), model: cfg.ollamaModel || "llama3" };
         }
       }
     } catch { /* ignore */ }
 
+    const showError = (msg: string) => {
+      setStreaming([
+        { role: "user", content: userContent },
+        { role: "assistant", content: msg, streaming: false },
+      ]);
+      setTimeout(() => {
+        setStreaming([]);
+        queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey(projectId) });
+      }, 4000);
+    };
+
     try {
-      const res = await fetch(`${BASE}/api/projects/${projectId}/chat`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          content: text || "(media attached)",
-          images: imgs,
-          videos: vids,
-          ...(aiEndpoint ? { aiEndpoint, aiModel } : {}),
-        }),
-        signal: abortRef.current.signal,
-      });
+      if (useOllamaClientSide) {
+        // ── Client-side Ollama streaming (browser → user's Ollama directly) ──
+        // Save user message to DB first
+        await fetch(`${BASE}/api/projects/${projectId}/chat/save`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ role: "user", content: text || "(media attached)" }),
+        });
 
-      if (!res.ok || !res.body) throw new Error("Request failed");
+        const ollamaRes = await fetch(`${ollamaCfg.url}/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: abortRef.current.signal,
+          body: JSON.stringify({
+            model: ollamaCfg.model,
+            stream: true,
+            messages: [
+              { role: "system", content: "You are OrahAI, a coding assistant. Be brief and direct. Use markdown code blocks." },
+              { role: "user", content: text || "(media attached)" },
+            ],
+          }),
+        });
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let aiContent = "";
+        if (!ollamaRes.ok || !ollamaRes.body) {
+          const errText = await ollamaRes.text().catch(() => "");
+          throw new Error(`Ollama returned ${ollamaRes.status}: ${errText.slice(0, 120)}`);
+        }
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
+        const reader = ollamaRes.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let aiContent = "";
 
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            const raw = line.slice(6).trim();
+            if (raw === "[DONE]") continue;
+            try {
+              const payload = JSON.parse(raw);
+              const delta = payload.choices?.[0]?.delta?.content;
+              if (delta) {
+                aiContent += delta;
+                setStreaming([
+                  { role: "user", content: userContent },
+                  { role: "assistant", content: aiContent, streaming: true },
+                ]);
+              }
+            } catch { /* ignore */ }
+          }
+        }
 
-        for (const line of lines) {
-          if (!line.startsWith("data: ")) continue;
-          try {
-            const payload = JSON.parse(line.slice(6));
-            if (payload.content) {
-              aiContent += payload.content;
-              setStreaming([
-                { role: "user", content: userContent },
-                { role: "assistant", content: aiContent, streaming: true },
-              ]);
-            }
-            if (payload.done) {
-              setStreaming([]);
-              queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey(projectId) });
-            }
-          } catch { /* ignore malformed lines */ }
+        // Save assistant reply to DB
+        await fetch(`${BASE}/api/projects/${projectId}/chat/save`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ role: "assistant", content: aiContent || "No response." }),
+        });
+        setStreaming([]);
+        queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey(projectId) });
+
+      } else {
+        // ── Server-side streaming (OpenAI cloud via OrahAI proxy) ──
+        const res = await fetch(`${BASE}/api/projects/${projectId}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({
+            content: text || "(media attached)",
+            images: imgs,
+            videos: vids,
+          }),
+          signal: abortRef.current.signal,
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`Server error ${res.status}: ${errText.slice(0, 120)}`);
+        }
+        if (!res.body) throw new Error("Streaming not supported by this browser — please update");
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let aiContent = "";
+
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() ?? "";
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            try {
+              const payload = JSON.parse(line.slice(6));
+              if (payload.content) {
+                aiContent += payload.content;
+                setStreaming([
+                  { role: "user", content: userContent },
+                  { role: "assistant", content: aiContent, streaming: true },
+                ]);
+              }
+              if (payload.done) {
+                setStreaming([]);
+                queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey(projectId) });
+              }
+            } catch { /* ignore malformed lines */ }
+          }
         }
       }
     } catch (err: any) {
       if (err?.name !== "AbortError") {
-        setStreaming([
-          { role: "user", content: userContent },
-          { role: "assistant", content: "Connection error — please try again.", streaming: false },
-        ]);
-        setTimeout(() => {
-          setStreaming([]);
-          queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey(projectId) });
-        }, 3000);
+        const msg = err?.message?.includes("fetch") || err?.message?.includes("Failed")
+          ? "Could not connect. Check your internet or AI settings."
+          : (err?.message ?? "Something went wrong — please try again.");
+        showError(msg);
       }
     } finally {
       setIsPending(false);
@@ -271,6 +349,26 @@ export function AiChat({ projectId }: AiChatProps) {
         </div>
         <div className="flex items-center gap-2">
           <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+          {/* Plan badge */}
+          {(() => {
+            const plan = localStorage.getItem("orahai-user-plan") ?? "free";
+            const isCore = plan === "core";
+            return (
+              <button
+                onClick={onGoToAccount}
+                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold transition-opacity active:opacity-70"
+                style={{
+                  background: isCore ? "rgba(220,38,38,0.15)" : "rgba(34,197,94,0.1)",
+                  border: `1px solid ${isCore ? "rgba(220,38,38,0.4)" : "rgba(34,197,94,0.3)"}`,
+                  color: isCore ? "#ef4444" : "#22c55e",
+                }}
+                title={isCore ? "Core plan active" : "Free plan — tap to upgrade"}
+              >
+                {isCore && <Zap className="w-2.5 h-2.5 shrink-0" />}
+                {isCore ? "CORE" : "FREE"}
+              </button>
+            );
+          })()}
           {(messages?.length ?? 0) > 0 && (
             <button
               onClick={handleClear}

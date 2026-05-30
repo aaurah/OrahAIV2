@@ -120,7 +120,7 @@ router.post("/projects/:id/chat", async (req, res) => {
 
     const stream = await client.chat.completions.create({
       model: modelName,
-      max_completion_tokens: 1024,
+      max_tokens: 1024,
       stream: true,
       messages: [
         {
@@ -158,6 +158,15 @@ router.post("/projects/:id/chat", async (req, res) => {
 
   res.write(`data: ${JSON.stringify({ done: true, id: assistantMsg.id })}\n\n`);
   res.end();
+});
+
+// POST /projects/:id/chat/save — persist a single message (used by client-side Ollama mode)
+router.post("/projects/:id/chat/save", async (req, res) => {
+  const projectId = parseInt(req.params.id);
+  const { role, content } = req.body as { role?: string; content?: string };
+  if (!role || !content) { res.status(400).json({ error: "role and content required" }); return; }
+  const [msg] = await db.insert(messagesTable).values({ projectId, role, content }).returning();
+  res.json({ id: msg.id });
 });
 
 router.delete("/projects/:id/chat/clear", async (req, res) => {

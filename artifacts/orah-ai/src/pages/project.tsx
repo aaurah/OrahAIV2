@@ -213,7 +213,7 @@ export function ProjectWorkspace() {
           )}
         </main>
         <aside className="hidden md:flex w-72 shrink-0 border-l border-border flex-col overflow-hidden bg-card/20">
-          <AiChat projectId={projectId} />
+          <AiChat projectId={projectId} onGoToAccount={() => navigate("/account")} />
         </aside>
 
         {/* ── Mobile layout: show only active tab ── */}
@@ -237,7 +237,7 @@ export function ProjectWorkspace() {
           )}
           {mobileTab === "ai" && (
             <div className="flex-1 flex flex-col overflow-hidden bg-card/20">
-              <AiChat projectId={projectId} />
+              <AiChat projectId={projectId} onGoToAccount={() => navigate("/account")} />
             </div>
           )}
           {mobileTab === "preview" && (
