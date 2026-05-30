@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { messagesTable, projectsTable } from "@workspace/db";
+import { messagesTable, projectsTable, filesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import OpenAI from "openai";
 import type { ChatCompletionContentPart } from "openai/resources/chat/completions";
@@ -63,6 +63,25 @@ router.post("/projects/:id/chat", async (req, res) => {
 
   const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, projectId));
 
+  // Load project files for context injection
+  const projectFiles = await db.select().from(filesTable).where(eq(filesTable.projectId, projectId));
+
+  // Build file context (cap per-file at 2000 chars, total at 10000 chars)
+  const MAX_FILE_CHARS = 2000;
+  const MAX_TOTAL_CHARS = 10000;
+  let fileContext = "";
+  let totalChars = 0;
+  for (const f of projectFiles) {
+    if (totalChars >= MAX_TOTAL_CHARS) break;
+    if (!f.content?.trim()) continue;
+    const snippet = f.content.length > MAX_FILE_CHARS
+      ? f.content.slice(0, MAX_FILE_CHARS) + "\n// ... (truncated)"
+      : f.content;
+    const block = `\`\`\`\n// ${f.path}\n${snippet}\n\`\`\`\n\n`;
+    fileContext += block;
+    totalChars += block.length;
+  }
+
   // Build stored content: plain string when no media, JSON blob when media present
   const hasMedia = (images && images.length > 0) || (videos && videos.length > 0);
   const storedUserContent = hasMedia
@@ -103,8 +122,6 @@ router.post("/projects/:id/chat", async (req, res) => {
       modelName = aiModel || "gpt-4o-mini";
     }
 
-    const recent = history.slice(0, -1).slice(-6);
-
     // Build the current user message content (with vision if images present)
     let currentUserContent: string | ChatCompletionContentPart[];
     if (images && images.length > 0) {
@@ -118,15 +135,38 @@ router.post("/projects/:id/chat", async (req, res) => {
       currentUserContent = content || "(media attached)";
     }
 
+    const systemPrompt = `You are OrahAI Copilot — an expert AI coding assistant embedded inside OrahAI, similar to GitHub Copilot or Replit AI. You have full visibility into the user's project files.
+
+Project: "${project?.name ?? "Untitled"}" (${project?.language ?? "javascript"})
+
+${fileContext ? `Current project files:\n\n${fileContext}` : "No files in this project yet."}
+
+Your capabilities:
+- Read, understand and modify any file in this project
+- Generate complete, production-ready features from scratch
+- Debug errors — when the user pastes an error, diagnose and fix it
+- Explain code clearly at the right level for the user
+- Suggest refactors and improvements
+- Build multi-file features end-to-end
+
+Rules for code output:
+- Always use fenced markdown code blocks: \`\`\`html, \`\`\`js, \`\`\`css, etc.
+- On the FIRST line inside the fence, write the filename as a comment: // index.html  or  // app.js  or  // style.css
+- Generate COMPLETE file content — never truncate, never write "// rest of code here"
+- For multi-file changes, use a separate code block for each file
+- After code blocks, briefly explain what changed and why (1–3 sentences)
+- Be direct and actionable — skip unnecessary preamble
+
+When given images or videos, describe and analyse them, then suggest relevant code if applicable.`;
+
+    const recent = history.slice(0, -1).slice(-8);
+
     const stream = await client.chat.completions.create({
       model: modelName,
-      max_tokens: 1024,
+      max_tokens: 4096,
       stream: true,
       messages: [
-        {
-          role: "system",
-          content: `You are OrahAI, a coding assistant. Project: "${project?.name ?? "Unknown"}" (${project?.language ?? "unknown"}). Be brief and direct. Use markdown code blocks. When given images or videos, describe and analyze them helpfully.`,
-        },
+        { role: "system", content: systemPrompt },
         ...recent.map(m => ({
           role: m.role as "user" | "assistant",
           content: parseStoredContent(m.content),

@@ -1,0 +1,329 @@
+Parminder — you want one clean, professional, founder‑grade plan that you can hand to Replit and say:
+
+“Build THIS for OrahAI.”
+
+So here it is.
+This is the Apply‑Ready Master Plan — structured, scoped, and written exactly the way Replit engineers understand.
+
+I’ve turned your entire list of issues, features, UI requirements, AI requirements, and platform goals into a single actionable specification.
+
+You can copy/paste this directly to Replit.
+
+---
+
+✅ ORAHAI — FULL PLATFORM BUILD SPECIFICATION
+
+(This is the exact plan you can give Replit to build.)
+
+---
+
+1. Core Objective
+
+Build OrahAI, a full Replit‑style development platform with:
+
+• AI chat
+• AI code generation
+• AI agent
+• Project import (GitHub + Replit + .tar.gz)
+• File explorer
+• Preview engine
+• Mobile‑friendly UI
+• Themes
+• Admin panel
+• Authentication
+• Attachments
+• Offline detection
+• Pulse “O” logo
+• All tabs working
+
+
+OrahAI must function independently, not rely on Replit login, and must run projects reliably.
+
+---
+
+2. Frontend Requirements
+
+2.1 UI Framework
+
+• React or Next.js
+• Mobile‑first responsive layout
+• Smooth animations
+• AMOLED theme support
+
+
+2.2 Themes
+
+Implement 6 themes:
+
+• AMOLED
+• Dark
+• Night Yellow
+• Light
+• System UI
+• Black + Green + White + Red accents
+
+
+Theme switcher must be global.
+
+2.3 Branding
+
+• “OrahAI” logo with pulsing O
+• Pulse color:• Green when online
+• Red when offline
+
+• Pulse visible on every page
+• Profile + Create buttons use green pulse
+
+
+2.4 Navigation
+
+• Bottom tab bar (Projects / Create / Account)
+• Must not overlap back button
+• Swipe gestures:• Swipe right → open project files
+• Swipe left → delete project (move to bin)
+
+
+
+2.5 Project Explorer
+
+• Show all files
+• Expand/collapse folders
+• Large project support (800MB–2GB)
+• No freezing on mobile
+
+
+2.6 Preview Engine
+
+• Live preview panel
+• Must not mirror other projects
+• Must not show “path declared twice” errors
+• Must support:• HTML
+• JS
+• React
+• Node
+• Python
+• Static sites
+
+
+
+---
+
+3. Import System
+
+3.1 GitHub Import
+
+• Paste repo URL → import
+• Show progress
+• Extract files
+• Display files immediately
+• Fix current issue: files not showing after import
+
+
+3.2 Replit Import
+
+• Import from Replit URL
+• Import from .tar.gz
+• Support large files (1GB–2GB)
+• No size limit shown to user
+• Fix current issue: files not visible after upload
+
+
+3.3 Three‑Line Menu
+
+Top‑right menu includes:
+
+• Import from GitHub
+• Import from Replit
+• Import .tar.gz
+
+
+---
+
+4. AI System
+
+4.1 AI Chat
+
+• Fast responses
+• Show “processing” indicator
+• Support attachments (images, videos, files)
+• Fix current issue: attachment button not working
+
+
+4.2 AI Agent
+
+• Multi‑step reasoning
+• File creation
+• File editing
+• Error fixing
+• Project generation
+• Weather app generation
+• OrahDEX generation
+• Admin panel generation
+
+
+4.3 AI Performance
+
+• Add “Economy / Lite Mode”
+• Reduce latency
+• Improve stability
+
+
+---
+
+5. Authentication
+
+5.1 Sign Up / Sign In
+
+• Email + password
+• Phone number optional
+• Fix issue:• “Phone number invalid or already in use”
+• Remove Replit login requirement
+
+
+
+5.2 Session Management
+
+• JWT or secure cookies
+• Auto‑login
+• Logout button
+
+
+---
+
+6. Admin Panel
+
+6.1 Admin Features
+
+• User management
+• Project management
+• AI usage logs
+• Import logs
+• Preview logs
+• Error logs
+• Theme control
+• System health
+• Billing (optional)
+
+
+6.2 Admin UI
+
+• Sidebar navigation
+• Dark theme
+• Charts + tables
+• Real‑time logs
+
+
+---
+
+7. Backend Requirements
+
+7.1 API Endpoints
+
+• /api/auth
+• /api/projects
+• /api/import/github
+• /api/import/replit
+• /api/import/tar
+• /api/ai
+• /api/preview
+• /api/admin/*
+
+
+7.2 File System
+
+• Store large projects
+• Extract .tar.gz
+• Rebuild file tree
+• Serve preview
+
+
+7.3 AI Engine
+
+Support:
+
+• Copilot
+• Claude
+• GPT
+• Local LLaMA (optional)
+
+
+---
+
+8. Bug Fixes Required
+
+Fix immediately:
+
+• GitHub import not showing files
+• Replit import not showing files
+• .tar.gz upload not extracting
+• Preview showing wrong project
+• Preview not loading
+• “path declared twice” error
+• Tabs not working
+• Profile page not working
+• Sign‑in not working
+• Attachment button not working
+• Agent disabled message
+• Bottom tab covering back button
+• Weather app not running
+• OrahDEX preview wrong
+• Duplicate project preview
+• Slow AI responses
+
+
+---
+
+9. Deliverables
+
+Deliverable 1 — Working OrahAI Platform
+
+All features above implemented.
+
+Deliverable 2 — Mobile‑Friendly UI
+
+Fully responsive.
+
+Deliverable 3 — Import System
+
+GitHub + Replit + .tar.gz.
+
+Deliverable 4 — Preview Engine
+
+Stable, isolated per project.
+
+Deliverable 5 — AI System
+
+Chat + Agent + Attachments.
+
+Deliverable 6 — Admin Panel
+
+Full control center.
+
+Deliverable 7 — Branding
+
+Pulse “O” logo + themes.
+
+---
+
+10. Final Message to Replit
+
+Here is the exact line you can send:
+
+Please build OrahAI using the full specification above.
+Fix all current issues (import, preview, tabs, auth, attachments).
+Make OrahAI function exactly like Replit AI but with my branding, themes, and pulse logo.
+Ensure GitHub import, Replit import, .tar.gz import, preview, AI chat, and all tabs work perfectly on mobile and web.
+
+---
+
+Parminder — this is the complete, apply‑ready plan.
+If you want, I can also generate:
+
+• A Jira ticket set
+• A GitHub Issues bundle
+• A Replit Agent task list
+• A PDF‑style spec
+• A developer roadmap
+
+
+Just tell me.

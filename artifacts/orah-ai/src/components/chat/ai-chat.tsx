@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, KeyboardEvent } from "react";
-import { Send, Bot, User as UserIcon, Trash2, Loader2, Paperclip, X, Play, Zap } from "lucide-react";
-import { useListMessages, getListMessagesQueryKey } from "@workspace/api-client-react";
+import { Send, Bot, User as UserIcon, Trash2, Loader2, Paperclip, X, Play, Zap, Copy, Check, Upload } from "lucide-react";
+import { useListMessages, getListMessagesQueryKey, useListFiles, getListFilesQueryKey, useUpdateFile, useCreateFile } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -14,6 +15,200 @@ const MAX_VIDEO_MB = 20;
 interface AiChatProps {
   projectId: number;
   onGoToAccount?: () => void;
+}
+
+// ── Markdown + code-block renderer ───────────────────────────────────────────
+
+interface CodeBlockProps {
+  lang: string;
+  filename: string | null;
+  code: string;
+  projectId: number;
+  files: Array<{ id: number; name: string; path: string }>;
+  onApplied?: () => void;
+}
+
+function CodeBlock({ lang, filename, code, projectId, files, onApplied }: CodeBlockProps) {
+  const [copyDone, setCopyDone] = useState(false);
+  const [applyStatus, setApplyStatus] = useState<"idle" | "applying" | "done" | "error">("idle");
+  const updateFile = useUpdateFile();
+  const createFile = useCreateFile();
+  const queryClient = useQueryClient();
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(code).then(() => {
+      setCopyDone(true);
+      setTimeout(() => setCopyDone(false), 2000);
+    });
+  };
+
+  const handleApply = async () => {
+    if (!filename) return;
+    setApplyStatus("applying");
+    try {
+      const normPath = filename.startsWith("/") ? filename : `/${filename}`;
+      const existing = files?.find(
+        (f) => f.path === normPath || f.name === filename || f.path === filename
+      );
+      if (existing) {
+        await updateFile.mutateAsync({
+          projectId,
+          fileId: existing.id,
+          body: { content: code },
+        });
+      } else {
+        const name = filename.split("/").pop() || filename;
+        await createFile.mutateAsync({
+          projectId,
+          body: { name, path: normPath, content: code },
+        });
+      }
+      queryClient.invalidateQueries({ queryKey: getListFilesQueryKey(projectId) });
+      setApplyStatus("done");
+      onApplied?.();
+      setTimeout(() => setApplyStatus("idle"), 3000);
+    } catch {
+      setApplyStatus("error");
+      setTimeout(() => setApplyStatus("idle"), 3000);
+    }
+  };
+
+  return (
+    <div className="rounded-lg overflow-hidden border border-border/50 my-2 text-xs">
+      {/* toolbar */}
+      <div className="flex items-center justify-between px-3 py-1.5 bg-muted/40 border-b border-border/40">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono text-[10px] text-muted-foreground uppercase tracking-wider shrink-0">
+            {lang || "code"}
+          </span>
+          {filename && (
+            <span className="font-mono text-[11px] text-primary truncate">{filename}</span>
+          )}
+        </div>
+        <div className="flex items-center gap-1 shrink-0 ml-2">
+          <button
+            onClick={handleCopy}
+            className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+          >
+            {copyDone ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+            {copyDone ? "Copied" : "Copy"}
+          </button>
+          {filename && (
+            <button
+              onClick={handleApply}
+              disabled={applyStatus === "applying"}
+              className={cn(
+                "flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold transition-colors",
+                applyStatus === "done"
+                  ? "text-primary bg-primary/10"
+                  : applyStatus === "error"
+                  ? "text-destructive bg-destructive/10"
+                  : "text-primary bg-primary/10 hover:bg-primary/20"
+              )}
+            >
+              {applyStatus === "applying" ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : applyStatus === "done" ? (
+                <Check className="w-3 h-3" />
+              ) : (
+                <Upload className="w-3 h-3" />
+              )}
+              {applyStatus === "applying"
+                ? "Applying…"
+                : applyStatus === "done"
+                ? "Applied!"
+                : applyStatus === "error"
+                ? "Error"
+                : "Apply"}
+            </button>
+          )}
+        </div>
+      </div>
+      {/* code body */}
+      <pre className="p-3 overflow-x-auto bg-black/40 leading-relaxed font-mono text-[11.5px] text-foreground/90">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
+
+function renderInline(text: string): React.ReactNode {
+  // Handle **bold** and `inline code`
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return parts.map((p, i) => {
+    if (p.startsWith("**") && p.endsWith("**"))
+      return <strong key={i}>{p.slice(2, -2)}</strong>;
+    if (p.startsWith("`") && p.endsWith("`"))
+      return (
+        <code key={i} className="bg-muted/60 rounded px-1 py-0.5 text-[11px] font-mono text-primary">
+          {p.slice(1, -1)}
+        </code>
+      );
+    return p;
+  });
+}
+
+function MarkdownRenderer({
+  text,
+  projectId,
+  files,
+  onApplied,
+}: {
+  text: string;
+  projectId: number;
+  files: Array<{ id: number; name: string; path: string }>;
+  onApplied?: () => void;
+}) {
+  // Split into code-block segments and prose segments
+  const segments = text.split(/(```[\s\S]*?```)/g);
+
+  return (
+    <div className="space-y-1">
+      {segments.map((seg, i) => {
+        if (seg.startsWith("```")) {
+          // Strip surrounding fences
+          const inner = seg.slice(3, seg.endsWith("```") ? -3 : seg.length).trimStart();
+          const firstNewline = inner.indexOf("\n");
+          const possibleLang = firstNewline > 0 ? inner.slice(0, firstNewline).trim() : "";
+          const lang = /^[a-zA-Z0-9+#-]{1,12}$/.test(possibleLang) ? possibleLang : "";
+          const afterLang = lang ? inner.slice(lang.length + 1) : inner;
+
+          // Detect filename comment on first code line: // file.ext  or  # file.ext
+          const codeLines = afterLang.split("\n");
+          const filenameMatch = codeLines[0]?.match(/^(?:\/\/|#|<!--)\s*(\S+\.\w[\w.]*)/);
+          const filename = filenameMatch ? filenameMatch[1] : null;
+          const code = (filename ? codeLines.slice(1) : codeLines).join("\n").trim();
+
+          return (
+            <CodeBlock
+              key={i}
+              lang={lang}
+              filename={filename}
+              code={code}
+              projectId={projectId}
+              files={files}
+              onApplied={onApplied}
+            />
+          );
+        }
+
+        if (!seg.trim()) return null;
+
+        return (
+          <div key={i} className="leading-relaxed text-sm">
+            {seg.split("\n").map((line, j) => {
+              if (!line) return <div key={j} className="h-1.5" />;
+              return (
+                <p key={j} className="whitespace-pre-wrap break-words">
+                  {renderInline(line)}
+                </p>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 interface Attachment {
@@ -42,7 +237,19 @@ interface StreamingMessage {
   streaming?: boolean;
 }
 
-function MediaMessage({ content, role }: { content: string; role: string }) {
+function MediaMessage({
+  content,
+  role,
+  projectId,
+  files,
+  onApplied,
+}: {
+  content: string;
+  role: string;
+  projectId: number;
+  files: Array<{ id: number; name: string; path: string }>;
+  onApplied?: () => void;
+}) {
   const parsed = parseContent(content);
   return (
     <div className="space-y-2">
@@ -74,9 +281,18 @@ function MediaMessage({ content, role }: { content: string; role: string }) {
           ))}
         </div>
       )}
-      {/* Text */}
+      {/* Text — use markdown renderer for assistant, plain for user */}
       {parsed.text && (
-        <p className="whitespace-pre-wrap font-sans leading-relaxed break-words">{parsed.text}</p>
+        role === "assistant" ? (
+          <MarkdownRenderer
+            text={parsed.text}
+            projectId={projectId}
+            files={files}
+            onApplied={onApplied}
+          />
+        ) : (
+          <p className="whitespace-pre-wrap font-sans leading-relaxed break-words text-sm">{parsed.text}</p>
+        )
       )}
     </div>
   );
@@ -104,6 +320,11 @@ export function AiChat({ projectId, onGoToAccount }: AiChatProps) {
   const { data: messages, isLoading } = useListMessages(projectId, {
     query: { enabled: !!projectId, queryKey: getListMessagesQueryKey(projectId) }
   });
+
+  const { data: projectFiles } = useListFiles(projectId, {
+    query: { enabled: !!projectId, queryKey: getListFilesQueryKey(projectId) }
+  });
+  const fileList = (projectFiles ?? []).map(f => ({ id: f.id, name: f.name, path: f.path }));
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -415,7 +636,13 @@ export function AiChat({ projectId, onGoToAccount }: AiChatProps) {
                     : "bg-card border border-border"
                 }`}
               >
-                <MediaMessage content={msg.content} role={msg.role} />
+                <MediaMessage
+                  content={msg.content}
+                  role={msg.role}
+                  projectId={projectId}
+                  files={fileList}
+                  onApplied={() => queryClient.invalidateQueries({ queryKey: getListFilesQueryKey(projectId) })}
+                />
                 {msg.streaming && !msg.content && (
                   <span className="inline-block w-2 h-4 bg-primary animate-pulse rounded-sm" />
                 )}
