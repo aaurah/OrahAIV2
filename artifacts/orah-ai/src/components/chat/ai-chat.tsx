@@ -166,11 +166,27 @@ export function AiChat({ projectId }: AiChatProps) {
 
     abortRef.current = new AbortController();
 
+    // Read custom AI config from localStorage
+    let aiEndpoint: string | undefined;
+    let aiModel: string | undefined;
+    try {
+      const cfg = JSON.parse(localStorage.getItem("orahai-ai-config") ?? "{}");
+      if (cfg.mode === "ollama" && cfg.ollamaUrl) {
+        aiEndpoint = cfg.ollamaUrl;
+        aiModel = cfg.ollamaModel || "llama3";
+      }
+    } catch { /* ignore */ }
+
     try {
       const res = await fetch(`${BASE}/api/projects/${projectId}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text || "(media attached)", images: imgs, videos: vids }),
+        body: JSON.stringify({
+          content: text || "(media attached)",
+          images: imgs,
+          videos: vids,
+          ...(aiEndpoint ? { aiEndpoint, aiModel } : {}),
+        }),
         signal: abortRef.current.signal,
       });
 

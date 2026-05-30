@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useLocation } from "wouter";
-import { ArrowLeft, Loader2, FolderOpen, Code2, MessageSquare, MonitorPlay, PackageOpen, X } from "lucide-react";
+import { ArrowLeft, Loader2, FolderOpen, Code2, MessageSquare, MonitorPlay, PackageOpen, X, Wifi, WifiOff } from "lucide-react";
 import { useGetProject, useListFiles, getListFilesQueryKey } from "@workspace/api-client-react";
 import { FileTree } from "@/components/editor/file-tree";
 import { CodeEditor } from "@/components/editor/code-editor";
@@ -13,10 +13,23 @@ const BASE = (import.meta.env.BASE_URL ?? "").replace(/\/$/, "");
 
 type MobileTab = "files" | "editor" | "ai" | "preview";
 
+function useOnline() {
+  const [online, setOnline] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener("online", on);
+    window.addEventListener("offline", off);
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off); };
+  }, []);
+  return online;
+}
+
 export function ProjectWorkspace() {
   const params = useParams();
   const [, navigate] = useLocation();
   const projectId = Number(params.id);
+  const online = useOnline();
   const [activeFileId, setActiveFileId] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>("files");
   const [generating, setGenerating] = useState(false);
@@ -140,13 +153,32 @@ export function ProjectWorkspace() {
             {project.language}
           </span>
         </div>
-        <button
-          onPointerDown={() => navigate(`/projects/${projectId}/chat`)}
-          className="text-[10px] font-mono text-primary bg-primary/10 border border-primary/30 px-2 py-1 rounded shrink-0 whitespace-nowrap"
-          style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
-        >
-          AI Chat
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Online / offline indicator */}
+          <div
+            title={online ? "Online" : "Offline"}
+            className="flex items-center gap-1 px-1.5 py-0.5 rounded-full"
+            style={{
+              background: online ? "rgba(34,197,94,0.1)" : "rgba(239,68,68,0.1)",
+              border: `1px solid ${online ? "rgba(34,197,94,0.3)" : "rgba(239,68,68,0.3)"}`,
+            }}
+          >
+            <span
+              className="w-1.5 h-1.5 rounded-full animate-pulse"
+              style={{ background: online ? "#4ade80" : "#f87171" }}
+            />
+            <span className="text-[9px] font-mono font-bold" style={{ color: online ? "#4ade80" : "#f87171" }}>
+              {online ? "ON" : "OFF"}
+            </span>
+          </div>
+          <button
+            onPointerDown={() => navigate(`/projects/${projectId}/chat`)}
+            className="text-[10px] font-mono text-primary bg-primary/10 border border-primary/30 px-2 py-1 rounded shrink-0 whitespace-nowrap"
+            style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
+          >
+            AI Chat
+          </button>
+        </div>
       </header>
 
       {/* File extraction banner — shown while background extraction is running */}

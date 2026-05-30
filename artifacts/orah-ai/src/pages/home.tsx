@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Search, User, FolderCode, ArrowDown, Trash2, X } from "lucide-react";
+import { Search, User, FolderCode, ArrowDown, Trash2, X, Menu, Github, Upload, ExternalLink } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { ImportModal } from "@/components/import-modal";
 import { useListProjects, useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SwipeableProjectCard } from "@/components/swipeable-project-card";
+import { createPortal } from "react-dom";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -23,6 +25,8 @@ export function Home() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -79,7 +83,14 @@ export function Home() {
           >
             <Trash2 className="w-4 h-4" />
           </button>
-
+          <button
+            onClick={() => setMenuOpen(true)}
+            className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+            aria-label="Menu"
+            style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
+          >
+            <Menu className="w-4 h-4" />
+          </button>
           <button
             onClick={() => navigate("/account")}
             className="w-8 h-8 rounded-full flex items-center justify-center"
@@ -153,6 +164,69 @@ export function Home() {
           </>
         )}
       </div>
+
+      {/* ── Hamburger menu sheet ── */}
+      {menuOpen && createPortal(
+        <div className="fixed inset-0 z-[9990] flex flex-col justify-end">
+          <button
+            aria-label="Close menu"
+            onPointerDown={() => setMenuOpen(false)}
+            className="absolute inset-0 w-full h-full"
+            style={{
+              background: "rgba(0,0,0,0.65)",
+              backdropFilter: "blur(3px)",
+              WebkitBackdropFilter: "blur(3px)",
+              border: "none",
+              cursor: "default",
+              touchAction: "manipulation",
+            }}
+          />
+          <div
+            className="relative bg-card rounded-t-3xl border-t border-border"
+            style={{ maxHeight: "70dvh", touchAction: "none" }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {/* Drag handle */}
+            <div className="flex flex-col items-center pt-3 pb-2 border-b border-border">
+              <div className="w-10 h-1 rounded-full bg-border mb-3" />
+              <span className="text-sm font-bold text-foreground">Import Project</span>
+            </div>
+            <div className="p-4 space-y-2">
+              {[
+                { icon: Github, label: "Import from GitHub", sub: "Paste a GitHub repo URL", action: () => { setMenuOpen(false); setTimeout(() => setImportOpen(true), 180); } },
+                { icon: ExternalLink, label: "Import from Replit", sub: "Import a Replit project", action: () => { setMenuOpen(false); setTimeout(() => setImportOpen(true), 180); } },
+                { icon: Upload, label: "Upload .tar.gz / .zip", sub: "Upload a local archive", action: () => { setMenuOpen(false); setTimeout(() => setImportOpen(true), 180); } },
+              ].map(({ icon: Icon, label, sub, action }) => (
+                <button
+                  key={label}
+                  onPointerDown={action}
+                  className="w-full flex items-center gap-3 px-4 py-3.5 rounded-2xl text-left active:opacity-70 transition-opacity"
+                  style={{
+                    background: "rgba(34,197,94,0.06)",
+                    border: "1px solid rgba(34,197,94,0.2)",
+                    touchAction: "manipulation",
+                    WebkitTapHighlightColor: "transparent",
+                  }}
+                >
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                    style={{ background: "rgba(34,197,94,0.12)" }}>
+                    <Icon className="w-4 h-4" style={{ color: "#4ade80" }} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">{label}</p>
+                    <p className="text-[11px] text-muted-foreground">{sub}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+            <div style={{ height: "env(safe-area-inset-bottom, 16px)" }} />
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Import modal */}
+      <ImportModal open={importOpen} onClose={() => setImportOpen(false)} />
 
       {/* Create project dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

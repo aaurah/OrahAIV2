@@ -49,10 +49,12 @@ router.get("/projects/:id/chat", async (req, res) => {
 router.post("/projects/:id/chat", async (req, res) => {
   const projectId = parseInt(req.params.id);
 
-  const { content, images, videos } = req.body as {
+  const { content, images, videos, aiEndpoint, aiModel } = req.body as {
     content: string;
-    images?: string[]; // base64 data URLs
-    videos?: string[]; // base64 data URLs (not sent to OpenAI, only stored for display)
+    images?: string[];
+    videos?: string[];
+    aiEndpoint?: string; // custom Ollama base URL e.g. http://localhost:11434/v1
+    aiModel?: string;    // e.g. "llama3", "mistral", "deepseek-coder"
   };
 
   if (!content && !images?.length && !videos?.length) {
@@ -88,7 +90,19 @@ router.post("/projects/:id/chat", async (req, res) => {
   let fullContent = "";
 
   try {
-    const client = getOpenAIClient();
+    // Use custom endpoint (Ollama etc.) if provided, otherwise default OrahAI proxy
+    let client: OpenAI;
+    let modelName: string;
+    if (aiEndpoint) {
+      // Normalize: Ollama's OpenAI-compat path is /v1, strip trailing slash
+      const baseURL = aiEndpoint.replace(/\/+$/, "");
+      client = new OpenAI({ baseURL, apiKey: "ollama" });
+      modelName = aiModel || "llama3";
+    } else {
+      client = getOpenAIClient();
+      modelName = aiModel || "gpt-4o-mini";
+    }
+
     const recent = history.slice(0, -1).slice(-6);
 
     // Build the current user message content (with vision if images present)
@@ -105,7 +119,7 @@ router.post("/projects/:id/chat", async (req, res) => {
     }
 
     const stream = await client.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: modelName,
       max_completion_tokens: 1024,
       stream: true,
       messages: [

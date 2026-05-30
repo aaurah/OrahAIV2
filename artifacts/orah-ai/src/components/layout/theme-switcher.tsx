@@ -11,11 +11,11 @@ const THEME_ICONS: Record<Theme, typeof Moon> = {
 };
 
 const THEME_PREVIEW: Record<Theme, { bg: string; accent: string }> = {
-  amoled: { bg: "bg-black", accent: "bg-cyan-400" },
-  dark: { bg: "bg-slate-900", accent: "bg-cyan-400" },
+  amoled: { bg: "bg-black", accent: "bg-green-400" },
+  dark: { bg: "bg-slate-900", accent: "bg-green-400" },
   "night-yellow": { bg: "bg-[#1a1208]", accent: "bg-amber-400" },
-  light: { bg: "bg-white border border-border", accent: "bg-teal-500" },
-  system: { bg: "bg-gradient-to-r from-slate-900 to-white", accent: "bg-cyan-400" },
+  light: { bg: "bg-white border border-border", accent: "bg-green-500" },
+  system: { bg: "bg-gradient-to-r from-slate-900 to-white", accent: "bg-green-400" },
 };
 
 export function ThemeSwitcher() {

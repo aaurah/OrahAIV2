@@ -10,7 +10,7 @@ import {
   LogOut, ExternalLink, ChevronRight, ChevronDown,
   Palette, X, Check, Eye, EyeOff, Copy, Loader2,
   AlertTriangle, FolderCode, MessageSquare, Zap,
-  Shield, Mail, Globe,
+  Shield, Mail, Globe, Bot, Cpu, ToggleLeft, ToggleRight,
 } from "lucide-react";
 
 const BASE = (import.meta.env.BASE_URL ?? "").replace(/\/+$/, "");
@@ -676,10 +676,147 @@ function ManageAccountSheet({
   );
 }
 
+/* ─── AI Model Config ─────────────────────────────────────────── */
+const AI_CONFIG_KEY = "orahai-ai-config";
+type AiMode = "default" | "ollama";
+interface AiConfig { mode: AiMode; ollamaUrl: string; ollamaModel: string; }
+const DEFAULT_AI_CONFIG: AiConfig = { mode: "default", ollamaUrl: "http://localhost:11434/v1", ollamaModel: "llama3" };
+
+function AiModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [cfg, setCfg] = useState<AiConfig>(() => {
+    try { return { ...DEFAULT_AI_CONFIG, ...JSON.parse(localStorage.getItem(AI_CONFIG_KEY) ?? "{}") }; }
+    catch { return DEFAULT_AI_CONFIG; }
+  });
+  const [saved, setSaved] = useState(false);
+
+  const save = () => {
+    localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(cfg));
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  };
+
+  const MODELS = ["llama3", "llama3.1", "mistral", "deepseek-coder", "phi3", "codellama", "gemma2"];
+
+  return (
+    <Sheet open={open} onClose={onClose} title="AI Model">
+      <div className="p-5 space-y-5">
+        {/* Mode toggle */}
+        <div className="space-y-2">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Mode</p>
+          {(["default", "ollama"] as AiMode[]).map((mode) => (
+            <button
+              key={mode}
+              onClick={() => setCfg(c => ({ ...c, mode }))}
+              className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all"
+              style={{
+                ...TAP,
+                background: cfg.mode === mode ? "rgba(34,197,94,0.1)" : "rgba(255,255,255,0.03)",
+                border: `1px solid ${cfg.mode === mode ? "rgba(34,197,94,0.4)" : "rgba(255,255,255,0.08)"}`,
+              }}
+            >
+              {cfg.mode === mode
+                ? <ToggleRight className="w-5 h-5 shrink-0" style={{ color: "#4ade80" }} />
+                : <ToggleLeft className="w-5 h-5 shrink-0 text-muted-foreground" />}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-semibold" style={{ color: cfg.mode === mode ? "#4ade80" : undefined }}>
+                  {mode === "default" ? "OrahAI (default)" : "Custom Ollama / LLaMA"}
+                </p>
+                <p className="text-[11px] text-muted-foreground truncate">
+                  {mode === "default" ? "Uses GPT-4o-mini via OrahAI cloud" : "Your own free local AI — zero cost"}
+                </p>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Ollama config — only shown when mode=ollama */}
+        {cfg.mode === "ollama" && (
+          <div className="space-y-4 rounded-2xl p-4"
+            style={{ background: "rgba(34,197,94,0.05)", border: "1px solid rgba(34,197,94,0.2)" }}>
+            <div className="flex items-center gap-2 mb-1">
+              <Cpu className="w-3.5 h-3.5 shrink-0" style={{ color: "#4ade80" }} />
+              <p className="text-[11px] font-bold uppercase tracking-widest" style={{ color: "#4ade80" }}>
+                Ollama Config
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Server URL</label>
+              <input
+                type="url"
+                value={cfg.ollamaUrl}
+                onChange={e => setCfg(c => ({ ...c, ollamaUrl: e.target.value }))}
+                placeholder="http://localhost:11434/v1"
+                className="w-full px-3 py-2.5 rounded-xl text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors font-mono"
+              />
+              <p className="text-[10px] text-muted-foreground">Must end in /v1 for OpenAI-compat mode</p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs text-muted-foreground font-medium">Model</label>
+              <input
+                type="text"
+                value={cfg.ollamaModel}
+                onChange={e => setCfg(c => ({ ...c, ollamaModel: e.target.value }))}
+                placeholder="llama3"
+                list="ollama-models"
+                className="w-full px-3 py-2.5 rounded-xl text-sm bg-background border border-border text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors font-mono"
+              />
+              <datalist id="ollama-models">
+                {MODELS.map(m => <option key={m} value={m} />)}
+              </datalist>
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
+                {MODELS.map(m => (
+                  <button
+                    key={m}
+                    onClick={() => setCfg(c => ({ ...c, ollamaModel: m }))}
+                    className="px-2 py-0.5 rounded-full text-[10px] font-mono transition-all"
+                    style={{
+                      ...TAP,
+                      background: cfg.ollamaModel === m ? "rgba(34,197,94,0.2)" : "rgba(255,255,255,0.05)",
+                      border: `1px solid ${cfg.ollamaModel === m ? "rgba(34,197,94,0.5)" : "rgba(255,255,255,0.1)"}`,
+                      color: cfg.ollamaModel === m ? "#4ade80" : undefined,
+                    }}
+                  >
+                    {m}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-xl p-3 space-y-1"
+              style={{ background: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.07)" }}>
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Setup in 3 commands</p>
+              {["curl -fsSL https://ollama.com/install.sh | sh", `ollama pull ${cfg.ollamaModel || "llama3"}`, "ollama serve"].map((cmd, i) => (
+                <p key={i} className="text-[11px] font-mono text-foreground/80 break-all">{cmd}</p>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <button
+          onClick={save}
+          className="w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all"
+          style={{
+            background: saved ? "rgba(34,197,94,0.2)" : "#22c55e",
+            color: saved ? "#4ade80" : "#000",
+            border: saved ? "1px solid rgba(34,197,94,0.5)" : "none",
+            ...TAP,
+          }}
+        >
+          {saved ? <><Check className="w-4 h-4" /> Saved!</> : "Save Settings"}
+        </button>
+        <div className="pb-safe" />
+      </div>
+    </Sheet>
+  );
+}
+
 /* ─── Main Account Page ────────────────────────────────────────── */
 type ActiveSheet =
   | "editProfile" | "billing" | "usage" | "refer"
   | "notifications" | "help" | "about" | "manageAccount" | "changePassword"
+  | "aiModel"
   | null;
 
 export function AccountPage() {
@@ -746,6 +883,12 @@ export function AccountPage() {
       label: "NOTIFICATIONS",
       items: [
         { icon: Bell, label: "Notifications", onTap: () => open("notifications") },
+      ],
+    },
+    {
+      label: "AI",
+      items: [
+        { icon: Bot, label: "AI Model", badge: null, onTap: () => open("aiModel") },
       ],
     },
     {
@@ -887,6 +1030,7 @@ export function AccountPage() {
         onChangePassword={() => open("changePassword")}
       />
       <ChangePasswordSheet open={sheet === "changePassword"} onClose={close} />
+      <AiModelSheet open={sheet === "aiModel"} onClose={close} />
     </div>
   );
 }
