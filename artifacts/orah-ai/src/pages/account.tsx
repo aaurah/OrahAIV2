@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { useTheme, THEMES } from "@/hooks/use-theme";
 import { Logo } from "@/components/logo";
@@ -47,9 +48,11 @@ function Sheet({
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-[300] flex flex-col justify-end">
-      {/* Backdrop — use button so iOS fires tap reliably */}
+  /* Portal renders into document.body — escapes any stacking context
+     created by <main overflow:hidden> so it always sits above the nav  */
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex flex-col justify-end">
+      {/* Backdrop — real button so iOS fires tap reliably */}
       <button
         aria-label="Close"
         onPointerDown={onClose}
@@ -89,7 +92,7 @@ function Sheet({
           </div>
         </div>
 
-        {/* Scrollable body — -webkit-overflow-scrolling for iOS momentum */}
+        {/* Scrollable body */}
         <div
           className="overflow-y-auto flex-1"
           style={{
@@ -101,7 +104,8 @@ function Sheet({
           {children}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
