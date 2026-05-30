@@ -1,0 +1,165 @@
+Here is a full engineering‑grade Replit bug ticket, written exactly the way a senior engineer or SRE would expect it.
+It is structured, technical, reproducible, and uses correct terminology.
+
+---
+
+🧩 Engineering‑Grade Bug Ticket — Replit Mobile UI Navigation Failure
+
+1. Title
+
+Mobile App: Bottom Navigation + Account Panel Fails to Mount / Event Handlers Not Binding
+
+---
+
+2. Severity
+
+High — Blocks access to Billing, Notifications, and Account‑critical settings.
+Affects paid users and prevents account management.
+
+---
+
+3. Environment
+
+• Device: iPhone (latest iOS)
+• Platform: Replit Mobile App
+• Network: Wi‑Fi + Mobile Data (issue persists across both)
+• User Account: Core subscriber
+• Region: Australia
+
+
+---
+
+4. Summary
+
+The Replit mobile app intermittently fails to mount or respond to navigation events.
+Bottom tabs (Projects / Create / Account) freeze, and Account‑level menu items do not respond to touch events.
+This appears to be a React Native navigation stack failure or gesture handler binding issue.
+
+---
+
+5. Steps to Reproduce
+
+1. Open Replit mobile app
+2. Tap Account tab
+3. Attempt to open:• Billing
+• Notifications
+• Manage Account
+
+4. Observe UI freeze or no navigation
+5. Attempt switching tabs (Projects / Create / Account)
+6. Tabs become unresponsive until app restart
+
+
+---
+
+6. Expected Behavior
+
+• Navigation stack should mount screens instantly
+• Touch events should trigger route transitions
+• Alert badges should open their respective pages
+• Bottom tabs should always switch views
+
+
+---
+
+7. Actual Behavior
+
+• Tabs freeze or fail to switch
+• Account sub‑pages do not open
+• UI becomes stuck in current view
+• Requires force‑close to recover
+• Red alert badges do not trigger navigation
+• Appears as if JS thread is blocked or navigation stack is not updating state
+
+
+---
+
+8. Technical Indicators
+
+Based on symptoms, likely causes include:
+
+• React Navigation stack not mounting child screens
+• GestureHandlerRootView not wrapping the navigation container
+• Event listeners not binding on initial render
+• JS thread blocked by background process
+• State desync between bottom tab navigator and stack navigator
+• Touch responder not attaching due to RN View hierarchy conflict
+
+
+These are common failure modes in React Native apps with nested navigators.
+
+---
+
+9. Frequency
+
+• Occurs intermittently but frequently
+• Reproduced across multiple sessions
+• Persists after app restart
+• Persists after device restart
+
+
+---
+
+10. Impact
+
+• User cannot access Billing or Notifications
+• User cannot manage account settings
+• Blocks critical account operations
+• Degrades trust in mobile experience
+• Affects paid Core users
+
+
+---
+
+11. Attachments Available
+
+I can provide:
+
+• Screen recording
+• Console logs (if RN debug mode enabled)
+• Steps with timestamps
+• Device diagnostics
+
+
+---
+
+12. Request
+
+Please confirm:
+
+• Whether this is a known issue
+• Whether a patch is in progress
+• Whether you need logs or a screen recording
+• Whether this affects all iOS devices or specific builds
+
+
+---
+
+13. Suggested Fix Direction (Engineering Notes)
+
+Not required, but helpful for your team:
+
+• Wrap entire app in GestureHandlerRootView
+• Ensure NavigationContainer is not remounting unexpectedly
+• Validate that bottom tab navigator is not losing state
+• Check for JS thread stalls using RN Performance Monitor
+• Validate that touch responders are not overridden by modal layers
+
+
+---
+
+14. Priority Recommendation
+
+P1 — High Priority
+This affects account access, billing, and navigation reliability for paying users.
+
+---
+
+If you want, I can also generate:
+
+• A GitHub‑style issue version
+• A Jira‑formatted engineering ticket
+• A message requesting compensation/credits
+
+
+Which one do you want next, Parminder?

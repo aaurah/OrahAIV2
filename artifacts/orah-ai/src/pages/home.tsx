@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation } from "wouter";
 import { Search, User, FolderCode, ArrowDown, Trash2, X, Github } from "lucide-react";
 import { Logo } from "@/components/logo";
@@ -176,30 +177,49 @@ export function Home() {
         )}
       </div>
 
-      {/* Import modal */}
-      {importOpen && (
-        <div className="fixed inset-0 z-[9999] flex flex-col justify-end"
+      {/* Import modal — portal so it sits above the bottom nav */}
+      {importOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[9999] flex flex-col justify-end"
           style={{ background: "rgba(0,0,0,0.72)", backdropFilter: "blur(3px)", WebkitBackdropFilter: "blur(3px)" }}
-          onClick={(e) => { if (e.target === e.currentTarget) { setImportOpen(false); setImportUrl(""); } }}>
-          <div className="bg-card rounded-t-3xl border-t border-border p-5 space-y-4"
-            onClick={(e) => e.stopPropagation()}>
+          onPointerDown={(e) => { if (e.target === e.currentTarget) { setImportOpen(false); setImportUrl(""); } }}
+        >
+          <div
+            className="bg-card rounded-t-3xl border-t border-border p-5 space-y-4"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Github className="w-4 h-4" style={{ color: "#ef4444" }} />
                 <h2 className="text-base font-bold text-foreground">Import Project</h2>
               </div>
               <button
-                onClick={() => { setImportOpen(false); setImportUrl(""); }}
-                className="w-8 h-8 rounded-full flex items-center justify-center"
+                onPointerDown={() => { setImportOpen(false); setImportUrl(""); }}
+                className="w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-transform"
                 style={{ background: "rgba(255,255,255,0.07)", touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
               >
                 <X className="w-4 h-4 text-muted-foreground" />
               </button>
             </div>
 
+            {/* Source pills */}
+            <div className="flex gap-2">
+              {[
+                { label: "GitHub", icon: Github, placeholder: "https://github.com/user/repo" },
+                { label: "Replit", icon: Github, placeholder: "https://replit.com/@user/project" },
+              ].map(({ label }) => (
+                <span key={label} className="px-3 py-1 rounded-full text-xs font-semibold"
+                  style={{ background: "rgba(239,68,68,0.12)", border: "1px solid rgba(239,68,68,0.35)", color: "#ef4444" }}>
+                  {label}
+                </span>
+              ))}
+            </div>
+
+            {/* URL input */}
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">
-                GitHub or Replit URL
+                Repository URL
               </label>
               <input
                 type="url"
@@ -213,10 +233,11 @@ export function Home() {
                 onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
               />
               <p className="text-[11px] text-muted-foreground/50 mt-1.5">
-                Paste a GitHub repo URL or a Replit project URL
+                Paste a GitHub repo or Replit project URL
               </p>
             </div>
 
+            {/* Import button */}
             <button
               disabled={!importUrl.trim() || importing}
               onClick={async () => {
@@ -249,7 +270,8 @@ export function Home() {
             </button>
             <div style={{ height: "env(safe-area-inset-bottom, 12px)" }} />
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Create project dialog */}
