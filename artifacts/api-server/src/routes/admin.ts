@@ -1,7 +1,7 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
 import { db } from "@workspace/db";
 import { projectsTable, filesTable, messagesTable, usersTable } from "@workspace/db";
-import { count, desc, eq, isNull, sql } from "drizzle-orm";
+import { count, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import os from "os";
 
 const router = Router();
@@ -49,13 +49,17 @@ router.get("/admin/overview", requireAdmin, async (_req, res) => {
     .orderBy(desc(projectsTable.createdAt))
     .limit(5);
 
-  // Activity by day (last 7 days)
-  const activityRaw = await db.execute(sql`
-    SELECT DATE_TRUNC('day', created_at) AS day, COUNT(*) AS cnt
-    FROM messages
-    WHERE created_at >= NOW() - INTERVAL '7 days'
-    GROUP BY day ORDER BY day
-  `);
+  // Activity by day (last 7 days) — using Drizzle query builder to avoid raw SQL
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  const activityRaw = await db
+    .select({
+      day: sql<string>`DATE_TRUNC('day', ${messagesTable.createdAt})`,
+      cnt: count(),
+    })
+    .from(messagesTable)
+    .where(gt(messagesTable.createdAt, sevenDaysAgo))
+    .groupBy(sql`DATE_TRUNC('day', ${messagesTable.createdAt})`)
+    .orderBy(sql`DATE_TRUNC('day', ${messagesTable.createdAt})`);
 
   const systemInfo = {
     platform: os.platform(),
@@ -72,7 +76,7 @@ router.get("/admin/overview", requireAdmin, async (_req, res) => {
     stats: { totalProjects, totalFiles, totalMessages, totalUsers },
     recentUsers: recentUsers.map(u => ({ ...u, createdAt: u.createdAt.toISOString() })),
     recentProjects: recentProjects.map(p => ({ ...p, createdAt: p.createdAt.toISOString() })),
-    activity: activityRaw.rows,
+    activity: activityRaw,
     systemInfo,
   });
 });
@@ -113,36 +117,38 @@ router.delete("/admin/users/:id", requireAdmin, async (req, res) => {
 
 // ─── Projects ─────────────────────────────────────────────────────────────────
 router.get("/admin/projects", requireAdmin, async (_req, res) => {
-  const projects = await db
-    .select({
-      id: projectsTable.id,
-      name: projectsTable.name,
-      description: projectsTable.description,
-      language: projectsTable.language,
-      isPublic: projectsTable.isPublic,
-      createdAt: projectsTable.createdAt,
-      deletedAt: projectsTable.deletedAt,
-    })
-    .from(projectsTable)
-    .orderBy(desc(projectsTable.createdAt));
+  // Load projects + file/message counts in 3 queries total (was N×2 queries)
+  const [projects, fileCounts, msgCounts] = await Promise.all([
+    db
+      .select({
+        id: projectsTable.id,
+        name: projectsTable.name,
+        description: projectsTable.description,
+        language: projectsTable.language,
+        isPublic: projectsTable.isPublic,
+        createdAt: projectsTable.createdAt,
+        deletedAt: projectsTable.deletedAt,
+      })
+      .from(projectsTable)
+      .orderBy(desc(projectsTable.createdAt)),
+    db.select({ projectId: filesTable.projectId, cnt: count() })
+      .from(filesTable)
+      .groupBy(filesTable.projectId),
+    db.select({ projectId: messagesTable.projectId, cnt: count() })
+      .from(messagesTable)
+      .groupBy(messagesTable.projectId),
+  ]);
 
-  const withCounts = await Promise.all(
-    projects.map(async (p) => {
-      const [[{ fc }], [{ mc }]] = await Promise.all([
-        db.select({ fc: count() }).from(filesTable).where(eq(filesTable.projectId, p.id)),
-        db.select({ mc: count() }).from(messagesTable).where(eq(messagesTable.projectId, p.id)),
-      ]);
-      return {
-        ...p,
-        createdAt: p.createdAt.toISOString(),
-        deletedAt: p.deletedAt?.toISOString() ?? null,
-        fileCount: fc,
-        messageCount: mc,
-      };
-    })
-  );
+  const fileMap = new Map(fileCounts.map(r => [r.projectId, r.cnt]));
+  const msgMap = new Map(msgCounts.map(r => [r.projectId, r.cnt]));
 
-  res.json(withCounts);
+  res.json(projects.map(p => ({
+    ...p,
+    createdAt: p.createdAt.toISOString(),
+    deletedAt: p.deletedAt?.toISOString() ?? null,
+    fileCount: fileMap.get(p.id) ?? 0,
+    messageCount: msgMap.get(p.id) ?? 0,
+  })));
 });
 
 router.delete("/admin/projects/:id", async (req, res) => {

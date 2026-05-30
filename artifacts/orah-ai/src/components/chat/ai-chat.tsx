@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, KeyboardEvent } from "react";
+import { useState, useRef, useEffect, KeyboardEvent, memo, useMemo } from "react";
 import { Send, Bot, User as UserIcon, Trash2, Loader2, Paperclip, X, Play, Zap, Copy, Check, Upload } from "lucide-react";
 import { useListMessages, getListMessagesQueryKey, useListFiles, getListFilesQueryKey, useUpdateFile, useCreateFile } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -148,7 +148,7 @@ function renderInline(text: string): React.ReactNode {
   });
 }
 
-function MarkdownRenderer({
+const MarkdownRenderer = memo(function MarkdownRenderer({
   text,
   projectId,
   files,
@@ -159,8 +159,8 @@ function MarkdownRenderer({
   files: Array<{ id: number; name: string; path: string }>;
   onApplied?: () => void;
 }) {
-  // Split into code-block segments and prose segments
-  const segments = text.split(/(```[\s\S]*?```)/g);
+  // Split into code-block segments and prose segments — memoized so re-renders skip re-parsing
+  const segments = useMemo(() => text.split(/(```[\s\S]*?```)/g), [text]);
 
   return (
     <div className="space-y-1">
@@ -209,7 +209,7 @@ function MarkdownRenderer({
       })}
     </div>
   );
-}
+});
 
 interface Attachment {
   type: "image" | "video";
@@ -297,6 +297,56 @@ function MediaMessage({
     </div>
   );
 }
+
+interface StreamingMessage { role: "user" | "assistant"; content: string; streaming?: boolean; }
+
+// Memoized to prevent re-rendering unrelated messages when a new one arrives
+const MessageRow = memo(function MessageRow({
+  msg,
+  projectId,
+  fileList,
+  onApplyFile,
+}: {
+  msg: { role: "user" | "assistant"; content: string; streaming?: boolean };
+  projectId: number;
+  fileList: Array<{ id: number; name: string; path: string }>;
+  onApplyFile: () => void;
+}) {
+  return (
+    <div className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
+      <div
+        className={`w-7 h-7 rounded flex items-center justify-center shrink-0 ${
+          msg.role === "user"
+            ? "bg-secondary text-secondary-foreground"
+            : "bg-primary/20 text-primary border border-primary/30"
+        }`}
+      >
+        {msg.role === "user" ? <UserIcon className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
+      </div>
+      <div
+        className={`px-3 py-2 rounded-lg max-w-[85%] text-sm shadow-sm ${
+          msg.role === "user"
+            ? "bg-secondary text-secondary-foreground"
+            : "bg-card border border-border"
+        }`}
+      >
+        <MediaMessage
+          content={msg.content}
+          role={msg.role}
+          projectId={projectId}
+          files={fileList}
+          onApplied={onApplyFile}
+        />
+        {msg.streaming && !msg.content && (
+          <span className="inline-block w-2 h-4 bg-primary animate-pulse rounded-sm" />
+        )}
+        {msg.streaming && msg.content && (
+          <span className="inline-block w-1.5 h-3.5 bg-primary animate-pulse rounded-sm ml-0.5 align-middle" />
+        )}
+      </div>
+    </div>
+  );
+});
 
 function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -643,38 +693,13 @@ export function AiChat({ projectId, onGoToAccount }: AiChatProps) {
           </div>
         ) : (
           displayMessages.map((msg, i) => (
-            <div key={i} className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
-              <div
-                className={`w-7 h-7 rounded flex items-center justify-center shrink-0 ${
-                  msg.role === "user"
-                    ? "bg-secondary text-secondary-foreground"
-                    : "bg-primary/20 text-primary border border-primary/30"
-                }`}
-              >
-                {msg.role === "user" ? <UserIcon className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
-              </div>
-              <div
-                className={`px-3 py-2 rounded-lg max-w-[85%] text-sm shadow-sm ${
-                  msg.role === "user"
-                    ? "bg-secondary text-secondary-foreground"
-                    : "bg-card border border-border"
-                }`}
-              >
-                <MediaMessage
-                  content={msg.content}
-                  role={msg.role}
-                  projectId={projectId}
-                  files={fileList}
-                  onApplied={() => queryClient.invalidateQueries({ queryKey: getListFilesQueryKey(projectId) })}
-                />
-                {msg.streaming && !msg.content && (
-                  <span className="inline-block w-2 h-4 bg-primary animate-pulse rounded-sm" />
-                )}
-                {msg.streaming && msg.content && (
-                  <span className="inline-block w-1.5 h-3.5 bg-primary animate-pulse rounded-sm ml-0.5 align-middle" />
-                )}
-              </div>
-            </div>
+            <MessageRow
+              key={(msg as any).id ?? i}
+              msg={msg}
+              projectId={projectId}
+              fileList={fileList}
+              onApplyFile={() => queryClient.invalidateQueries({ queryKey: getListFilesQueryKey(projectId) })}
+            />
           ))
         )}
         <div ref={bottomRef} />

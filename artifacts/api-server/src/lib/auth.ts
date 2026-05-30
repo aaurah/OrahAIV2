@@ -11,6 +11,19 @@ export interface SessionData {
   user: AuthUser;
 }
 
+// In-process session cache to avoid a DB round-trip on every request.
+// TTL is intentionally short (30 s) so plan/profile changes propagate quickly.
+const SESSION_CACHE_TTL = 30_000;
+const sessionCache = new Map<string, { data: SessionData; expiresAt: number }>();
+
+function cacheSet(sid: string, data: SessionData) {
+  sessionCache.set(sid, { data, expiresAt: Date.now() + SESSION_CACHE_TTL });
+}
+
+function cacheDel(sid: string) {
+  sessionCache.delete(sid);
+}
+
 export async function createSession(data: SessionData): Promise<string> {
   const sid = crypto.randomBytes(32).toString("hex");
   await db.insert(sessionsTable).values({
@@ -18,10 +31,16 @@ export async function createSession(data: SessionData): Promise<string> {
     sess: data as unknown as Record<string, unknown>,
     expire: new Date(Date.now() + SESSION_TTL),
   });
+  cacheSet(sid, data);
   return sid;
 }
 
 export async function getSession(sid: string): Promise<SessionData | null> {
+  const cached = sessionCache.get(sid);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+
   const [row] = await db
     .select()
     .from(sessionsTable)
@@ -32,10 +51,13 @@ export async function getSession(sid: string): Promise<SessionData | null> {
     return null;
   }
 
-  return row.sess as unknown as SessionData;
+  const data = row.sess as unknown as SessionData;
+  cacheSet(sid, data);
+  return data;
 }
 
 export async function updateSession(sid: string, data: SessionData): Promise<void> {
+  cacheDel(sid);
   await db
     .update(sessionsTable)
     .set({
@@ -43,9 +65,11 @@ export async function updateSession(sid: string, data: SessionData): Promise<voi
       expire: new Date(Date.now() + SESSION_TTL),
     })
     .where(eq(sessionsTable.sid, sid));
+  cacheSet(sid, data);
 }
 
 export async function deleteSession(sid: string): Promise<void> {
+  cacheDel(sid);
   await db.delete(sessionsTable).where(eq(sessionsTable.sid, sid));
 }
 

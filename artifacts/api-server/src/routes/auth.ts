@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { Router, type Request, type Response } from "express";
+import rateLimit from "express-rate-limit";
 import { db, usersTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import {
@@ -12,6 +13,16 @@ import {
 } from "../lib/auth";
 
 const router = Router();
+
+// Limit sign-in/sign-up to 10 attempts per 15 minutes per IP
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many attempts. Please try again in 15 minutes." },
+  skip: () => process.env.NODE_ENV === "test",
+});
 
 function setSessionCookie(res: Response, sid: string) {
   res.cookie(SESSION_COOKIE, sid, {
@@ -29,7 +40,7 @@ router.get("/auth/user", (req: Request, res: Response) => {
 });
 
 // POST /api/auth/signup
-router.post("/auth/signup", async (req: Request, res: Response) => {
+router.post("/auth/signup", authLimiter, async (req: Request, res: Response) => {
   const { email, password, firstName, lastName } = req.body as {
     email?: string;
     password?: string;
@@ -94,7 +105,7 @@ router.post("/auth/signup", async (req: Request, res: Response) => {
 });
 
 // POST /api/auth/signin
-router.post("/auth/signin", async (req: Request, res: Response) => {
+router.post("/auth/signin", authLimiter, async (req: Request, res: Response) => {
   const { email, password } = req.body as { email?: string; password?: string };
 
   if (!email || !password) {

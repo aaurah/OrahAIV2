@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { messagesTable, projectsTable, filesTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import OpenAI from "openai";
 import type { ChatCompletionContentPart } from "openai/resources/chat/completions";
 
@@ -98,10 +98,14 @@ router.post("/projects/:id/chat", async (req, res) => {
 
   await db.insert(messagesTable).values({ projectId, role: "user", content: storedUserContent });
 
-  // Load history
-  const history = await db.select().from(messagesTable)
+  // Load only recent history — avoid O(n²) growth as conversations get long.
+  // Lite mode keeps fewer turns; standard keeps up to 20.
+  const historyLimit = liteMode ? 6 : 20;
+  const historyDesc = await db.select().from(messagesTable)
     .where(eq(messagesTable.projectId, projectId))
-    .orderBy(messagesTable.createdAt);
+    .orderBy(desc(messagesTable.createdAt))
+    .limit(historyLimit);
+  const history = historyDesc.reverse();
 
   // SSE headers
   res.setHeader("Content-Type", "text/event-stream");
@@ -173,7 +177,8 @@ Rules for code output:
 
 When given images or videos, describe and analyse them, then suggest relevant code if applicable.`;
 
-    const recent = history.slice(0, -1).slice(liteMode ? -4 : -8);
+    // history already limited; drop the last entry (the message we just inserted)
+    const contextMessages = history.slice(0, -1);
 
     const stream = await client.chat.completions.create({
       model: modelName,
@@ -181,7 +186,7 @@ When given images or videos, describe and analyse them, then suggest relevant co
       stream: true,
       messages: [
         { role: "system", content: systemPrompt },
-        ...recent.map(m => ({
+        ...contextMessages.map(m => ({
           role: m.role as "user" | "assistant",
           content: parseStoredContent(m.content),
         })),
