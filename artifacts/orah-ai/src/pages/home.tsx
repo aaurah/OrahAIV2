@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SwipeableProjectCard } from "@/components/swipeable-project-card";
-import { ImportModal } from "@/components/import-modal";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -24,7 +23,6 @@ export function Home() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [importOpen, setImportOpen] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -80,25 +78,6 @@ export function Home() {
             style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
           >
             <Trash2 className="w-4 h-4" />
-          </button>
-
-          {/* Import — 3-line compact button */}
-          <button
-            onClick={() => setImportOpen(true)}
-            className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl active:scale-95 transition-transform"
-            style={{
-              border: "1.5px solid rgba(239,68,68,0.55)",
-              background: "rgba(239,68,68,0.08)",
-              touchAction: "manipulation",
-              WebkitTapHighlightColor: "transparent",
-            }}
-          >
-            <Github className="w-3.5 h-3.5 shrink-0" style={{ color: "#ef4444" }} />
-            <div className="flex flex-col items-start leading-none gap-[2px]">
-              <span className="text-[9px] font-semibold" style={{ color: "#ef4444" }}>Import from</span>
-              <span className="text-[9px] font-semibold" style={{ color: "#ef4444" }}>GitHub /</span>
-              <span className="text-[9px] font-semibold" style={{ color: "#ef4444" }}>Replit</span>
-            </div>
           </button>
 
           <button
