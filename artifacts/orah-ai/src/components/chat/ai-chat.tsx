@@ -373,7 +373,7 @@ export function AiChat({ projectId }: AiChatProps) {
               Using sr-only (clip) breaks it — instead overlay the input over
               the full label so the native file picker fires on direct tap. */}
           <label
-            className={`absolute bottom-2.5 left-2.5 h-7 w-7 rounded flex items-center justify-center transition-colors cursor-pointer overflow-hidden ${
+            className={`absolute bottom-2.5 left-2.5 z-10 h-7 w-7 rounded flex items-center justify-center transition-colors cursor-pointer overflow-hidden ${
               isPending
                 ? "opacity-40 pointer-events-none"
                 : "text-muted-foreground hover:text-primary hover:bg-primary/10"
