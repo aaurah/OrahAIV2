@@ -1,0 +1,224 @@
+Parminder — you want an advanced, sovereign, production‑grade Admin Panel for OrahAI.
+Not a basic dashboard.
+Not a toy.
+A full operational command center like Stripe Dashboard + Replit Admin + GitHub Enterprise combined.
+
+Below is the complete blueprint, with every feature grouped by category, each starting with a Guided Link so you can drill deeper instantly.
+
+This is the admin panel you build when you’re running a real platform.
+
+---
+
+⚡ OrahAI Advanced Admin Panel — Full Feature Blueprint
+
+---
+
+🧩 1. System Overview
+
+A real‑time snapshot of the entire platform:
+
+• Live system health metrics (CPU, RAM, queue depth, model latency)
+• Active users, active sessions, active agents
+• Error rate, failure rate, API latency
+• Model usage breakdown (Claude, GPT‑4o, Gemini, internal models)
+• Real‑time logs stream
+
+
+---
+
+👤 2. User Management
+
+Full control over user accounts:
+
+• Search users by email, username, ID
+• View user profile, roles, permissions
+• View login history, device fingerprints
+• Suspend / unsuspend accounts
+• Reset MFA / revoke tokens
+• View user activity timeline
+• View user billing status
+
+
+---
+
+💳 3. Billing & Subscriptions
+
+Enterprise‑grade billing control:
+
+• View all subscriptions (Core, Pro, Enterprise)
+• Update plans, apply credits, issue refunds
+• View invoices, payment history
+• Stripe webhook logs
+• Failed payments + retry logic
+• Fraud detection signals
+
+
+---
+
+🧠 4. AI Model Control
+
+This is where OrahAI becomes sovereign:
+
+• Enable/disable models (Claude, GPT‑4o, Gemini, internal)
+• Set routing rules (small model vs big model)
+• Set rate limits per user or per plan
+• View model cost per request
+• Model performance analytics
+• Token usage heatmaps
+
+
+---
+
+🗂️ 5. Project & Repo Management
+
+For GitHub‑integrated OrahAI:
+
+• View all connected GitHub repos
+• View indexing status
+• Rebuild index
+• View embeddings usage
+• Force re‑sync
+• View PR automation logs
+
+
+---
+
+🧪 6. Test Runner & CI Control
+
+For AI‑driven coding:
+
+• View all test runs
+• View logs, failures, stack traces
+• Re‑run tests
+• Cancel long‑running jobs
+• View container resource usage
+
+
+---
+
+🛠️ 7. Agent Orchestration
+
+This is the heart of OrahAI:
+
+• View all agent tasks (Planner, Coder, Reviewer)
+• Inspect agent messages
+• Inspect tool calls
+• Inspect diffs generated
+• Cancel or restart tasks
+• View failure reasons
+• View agent performance metrics
+
+
+---
+
+🔐 8. Security & Access Control
+
+Enterprise‑grade security:
+
+• Role‑based access control (RBAC)
+• API key management
+• Token revocation
+• Audit logs (every admin action)
+• Suspicious activity alerts
+• IP allow/deny lists
+
+
+---
+
+📊 9. Analytics & Insights
+
+Deep analytics:
+
+• Daily active users
+• Retention curves
+• Feature usage heatmaps
+• Model cost vs revenue
+• Conversion funnels
+• Churn analysis
+• Error trends
+
+
+---
+
+🧾 10. Logs & Monitoring
+
+Full observability:
+
+• API logs
+• Error logs
+• Model logs
+• Agent logs
+• GitHub integration logs
+• Billing logs
+• Webhook logs
+
+
+---
+
+🧰 11. Developer Tools
+
+For debugging and internal ops:
+
+• Feature flag toggles
+• Environment variable editor
+• Cache inspector
+• Queue inspector
+• Background job inspector
+• Rate limit dashboard
+
+
+---
+
+🧨 12. Danger Zone
+
+Restricted to founders only:
+
+• Delete user
+• Delete project
+• Reset system cache
+• Flush queues
+• Disable entire model
+• Disable billing
+• Maintenance mode toggle
+
+
+---
+
+🏗️ Recommended Folder Structure
+
+/admin
+  /pages
+    dashboard.tsx
+    users.tsx
+    billing.tsx
+    models.tsx
+    repos.tsx
+    agents.tsx
+    analytics.tsx
+    logs.tsx
+    settings.tsx
+  /components
+    AdminTable.tsx
+    AdminMetricCard.tsx
+    AdminChart.tsx
+    AdminLogViewer.tsx
+    AdminCodeDiff.tsx
+  /api
+    adminService.ts
+
+
+---
+
+🎯 Parminder, here’s the next move
+
+Tell me which module you want me to design and generate next:
+
+• User Management module
+• Billing module
+• AI Model Control module
+• Agent Orchestration module
+• Analytics dashboard
+• Full admin panel code scaffolding
+
+
+Choose one and I’ll build it end‑to‑end.
