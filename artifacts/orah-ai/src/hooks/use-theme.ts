@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 
-export type Theme = "amoled" | "dark" | "night-yellow" | "light" | "system";
+export type Theme = "orahai" | "amoled" | "dark" | "night-yellow" | "light" | "system";
 
 export const THEMES: { value: Theme; label: string; description: string }[] = [
+  { value: "orahai", label: "OrahAI", description: "Black · Green · White · Red — signature theme" },
   { value: "amoled", label: "AMOLED", description: "Pure black for OLED displays" },
   { value: "dark", label: "Dark", description: "Deep space dark mode" },
-  { value: "night-yellow", label: "Night Yellow", description: "Dark with warm amber accents" },
+  { value: "night-yellow", label: "Night Green", description: "Dark with deep green tint" },
   { value: "light", label: "Light", description: "Clean light mode" },
   { value: "system", label: "System", description: "Follows your OS preference" },
 ];
@@ -26,7 +27,7 @@ function applyTheme(theme: Theme) {
 
 export function useThemeState() {
   const [theme, setThemeState] = useState<Theme>(() => {
-    return (localStorage.getItem(STORAGE_KEY) as Theme) ?? "dark";
+    return (localStorage.getItem(STORAGE_KEY) as Theme) ?? "orahai";
   });
 
   useEffect(() => {

@@ -43,7 +43,7 @@ export function ProjectWorkspace() {
   });
 
   const { data: files } = useListFiles(projectId, {
-    query: { enabled: !!projectId }
+    query: { enabled: !!projectId, queryKey: getListFilesQueryKey(projectId) }
   });
 
   // Poll generation status on mount

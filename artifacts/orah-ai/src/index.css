@@ -3,7 +3,7 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:is([data-theme="dark"] *, [data-theme="amoled"] *, [data-theme="night-yellow"] *));
+@custom-variant dark (&:is([data-theme="orahai"] *, [data-theme="dark"] *, [data-theme="amoled"] *, [data-theme="night-yellow"] *));
 
 @theme inline {
   --color-background: hsl(var(--background));
@@ -112,6 +112,45 @@
   --destructive: 0 84% 58%;
   --destructive-foreground: 0 0% 98%;
   --input: 0 0% 11%;
+  --ring: 142 71% 45%;
+  --chart-1: 142 71% 45%;
+  --chart-2: 142 60% 60%;
+  --chart-3: 142 50% 35%;
+  --chart-4: 142 80% 70%;
+  --chart-5: 0 84% 58%;
+}
+
+/* ─── ORAHAI (Black + Green + White + Red — signature brand) ── */
+[data-theme="orahai"] {
+  color-scheme: dark;
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --border: 142 30% 12%;
+  --card: 0 0% 4%;
+  --card-foreground: 0 0% 100%;
+  --card-border: 142 30% 12%;
+  --sidebar: 0 0% 2%;
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-border: 142 30% 12%;
+  --sidebar-primary: 142 71% 45%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 142 20% 8%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-ring: 142 71% 45%;
+  --popover: 0 0% 4%;
+  --popover-foreground: 0 0% 100%;
+  --popover-border: 142 30% 12%;
+  --primary: 142 71% 45%;
+  --primary-foreground: 0 0% 0%;
+  --secondary: 142 15% 8%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 142 15% 8%;
+  --muted-foreground: 0 0% 50%;
+  --accent: 142 71% 45%;
+  --accent-foreground: 0 0% 0%;
+  --destructive: 0 84% 58%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 142 20% 10%;
   --ring: 142 71% 45%;
   --chart-1: 142 71% 45%;
   --chart-2: 142 60% 60%;

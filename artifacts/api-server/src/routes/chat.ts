@@ -49,12 +49,13 @@ router.get("/projects/:id/chat", async (req, res) => {
 router.post("/projects/:id/chat", async (req, res) => {
   const projectId = parseInt(req.params.id);
 
-  const { content, images, videos, aiEndpoint, aiModel } = req.body as {
+  const { content, images, videos, aiEndpoint, aiModel, liteMode } = req.body as {
     content: string;
     images?: string[];
     videos?: string[];
-    aiEndpoint?: string; // custom Ollama base URL e.g. http://localhost:11434/v1
-    aiModel?: string;    // e.g. "llama3", "mistral", "deepseek-coder"
+    aiEndpoint?: string;
+    aiModel?: string;
+    liteMode?: boolean; // Economy / Lite mode: shorter responses, lower token budget
   };
 
   if (!content && !images?.length && !videos?.length) {
@@ -135,7 +136,9 @@ router.post("/projects/:id/chat", async (req, res) => {
       currentUserContent = content || "(media attached)";
     }
 
-    const systemPrompt = `You are OrahAI Copilot — an expert AI coding assistant embedded inside OrahAI, similar to GitHub Copilot or Replit AI. You have full visibility into the user's project files.
+    const systemPrompt = liteMode
+      ? `You are OrahAI — a fast coding assistant. Project: "${project?.name ?? "Untitled"}" (${project?.language ?? "javascript"}). Be very concise. Use code blocks with filename comments (// filename.ext). Give short, direct answers.`
+      : `You are OrahAI Copilot — an expert AI coding assistant embedded inside OrahAI, similar to GitHub Copilot or Replit AI. You have full visibility into the user's project files.
 
 Project: "${project?.name ?? "Untitled"}" (${project?.language ?? "javascript"})
 
@@ -159,11 +162,11 @@ Rules for code output:
 
 When given images or videos, describe and analyse them, then suggest relevant code if applicable.`;
 
-    const recent = history.slice(0, -1).slice(-8);
+    const recent = history.slice(0, -1).slice(liteMode ? -4 : -8);
 
     const stream = await client.chat.completions.create({
       model: modelName,
-      max_tokens: 4096,
+      max_tokens: liteMode ? 512 : 4096,
       stream: true,
       messages: [
         { role: "system", content: systemPrompt },

@@ -313,6 +313,9 @@ export function AiChat({ projectId, onGoToAccount }: AiChatProps) {
   const [streaming, setStreaming] = useState<StreamingMessage[]>([]);
   const [isPending, setIsPending] = useState(false);
   const [attachError, setAttachError] = useState<string | null>(null);
+  const [liteMode, setLiteMode] = useState(() => {
+    try { return localStorage.getItem("orahai-lite-mode") === "true"; } catch { return false; }
+  });
   const queryClient = useQueryClient();
   const bottomRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -325,6 +328,12 @@ export function AiChat({ projectId, onGoToAccount }: AiChatProps) {
     query: { enabled: !!projectId, queryKey: getListFilesQueryKey(projectId) }
   });
   const fileList = (projectFiles ?? []).map(f => ({ id: f.id, name: f.name, path: f.path }));
+
+  const toggleLiteMode = () => {
+    const next = !liteMode;
+    setLiteMode(next);
+    try { localStorage.setItem("orahai-lite-mode", String(next)); } catch {}
+  };
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -489,6 +498,7 @@ export function AiChat({ projectId, onGoToAccount }: AiChatProps) {
             content: text || "(media attached)",
             images: imgs,
             videos: vids,
+            liteMode,
           }),
           signal: abortRef.current.signal,
         });
@@ -590,6 +600,20 @@ export function AiChat({ projectId, onGoToAccount }: AiChatProps) {
               </button>
             );
           })()}
+          {/* Economy / Lite mode toggle */}
+          <button
+            onClick={toggleLiteMode}
+            title={liteMode ? "Economy mode ON — fast short replies. Tap for full mode." : "Full mode — tap for faster Economy mode"}
+            className={cn(
+              "flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold transition-all",
+              liteMode
+                ? "bg-amber-500/15 border border-amber-500/40 text-amber-400"
+                : "bg-muted/50 border border-border text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Zap className="w-2.5 h-2.5 shrink-0" />
+            {liteMode ? "ECO" : "FULL"}
+          </button>
           {(messages?.length ?? 0) > 0 && (
             <button
               onClick={handleClear}

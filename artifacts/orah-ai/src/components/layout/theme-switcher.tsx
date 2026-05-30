@@ -1,8 +1,9 @@
 import { useTheme, THEMES, Theme } from "@/hooks/use-theme";
-import { Moon, Sun, Zap, SunMoon, Sunset } from "lucide-react";
+import { Moon, Sun, Zap, SunMoon, Sunset, Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const THEME_ICONS: Record<Theme, typeof Moon> = {
+  orahai: Flame,
   amoled: Zap,
   dark: Moon,
   "night-yellow": Sunset,
@@ -11,9 +12,10 @@ const THEME_ICONS: Record<Theme, typeof Moon> = {
 };
 
 const THEME_PREVIEW: Record<Theme, { bg: string; accent: string }> = {
-  amoled: { bg: "bg-black", accent: "bg-green-400" },
+  orahai: { bg: "bg-black", accent: "bg-green-400" },
+  amoled: { bg: "bg-black border border-zinc-800", accent: "bg-green-400" },
   dark: { bg: "bg-slate-900", accent: "bg-green-400" },
-  "night-yellow": { bg: "bg-[#1a1208]", accent: "bg-amber-400" },
+  "night-yellow": { bg: "bg-[#020d05]", accent: "bg-green-500" },
   light: { bg: "bg-white border border-border", accent: "bg-green-500" },
   system: { bg: "bg-gradient-to-r from-slate-900 to-white", accent: "bg-green-400" },
 };
