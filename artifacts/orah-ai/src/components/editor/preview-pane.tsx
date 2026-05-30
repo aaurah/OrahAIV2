@@ -33,6 +33,19 @@ export function PreviewPane({ projectId, projectName }: PreviewPaneProps) {
   const liveUrl = isRunning ? proxyUrl : null;
   const iframeUrl = liveUrl ?? staticPreviewUrl;
 
+  // Reset all state when projectId changes (prevents cross-project mirroring)
+  useEffect(() => {
+    sseRef.current?.close();
+    sseRef.current = null;
+    if (warmupRef.current) clearTimeout(warmupRef.current);
+    setStatus("idle");
+    setRunPort(null);
+    setLogs([]);
+    setError(null);
+    setWarmingUp(false);
+    setIframeKey(k => k + 1);
+  }, [projectId]);
+
   // Poll status on mount in case project is already running
   useEffect(() => {
     fetch(`${BASE}/api/projects/${projectId}/run/status`)

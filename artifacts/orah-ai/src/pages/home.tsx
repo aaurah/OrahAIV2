@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useLocation } from "wouter";
-import { Search, User, FolderCode, ArrowDown, Trash2, X, Github } from "lucide-react";
+import { Search, User, FolderCode, ArrowDown, Trash2 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useListProjects, useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { SwipeableProjectCard } from "@/components/swipeable-project-card";
+import { ImportModal } from "@/components/import-modal";
 
 const BASE = import.meta.env.BASE_URL?.replace(/\/$/, "") ?? "";
 
@@ -25,10 +25,6 @@ export function Home() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [importOpen, setImportOpen] = useState(false);
-  const [importUrl, setImportUrl] = useState("");
-  const [importing, setImporting] = useState(false);
-  const [importError, setImportError] = useState<string | null>(null);
-  const [importStatus, setImportStatus] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -179,170 +175,8 @@ export function Home() {
         )}
       </div>
 
-      {/* Import modal — portalled above nav */}
-      {importOpen && createPortal(
-        <div
-          className="fixed inset-0 z-[9999] flex flex-col justify-end"
-          style={{ background: "rgba(0,0,0,0.72)", backdropFilter: "blur(3px)", WebkitBackdropFilter: "blur(3px)" }}
-          onPointerDown={(e) => {
-            if (e.target === e.currentTarget && !importing) {
-              setImportOpen(false); setImportUrl(""); setImportError(null); setImportStatus(null);
-            }
-          }}
-        >
-          <div className="bg-card rounded-t-3xl border-t border-border p-5 space-y-4" onPointerDown={(e) => e.stopPropagation()}>
-            {/* Handle + header */}
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-10 h-1 rounded-full bg-border" />
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center gap-2">
-                  <Github className="w-4 h-4" style={{ color: "#ef4444" }} />
-                  <h2 className="text-base font-bold text-foreground">Import Project</h2>
-                </div>
-                <button
-                  onPointerDown={() => { if (!importing) { setImportOpen(false); setImportUrl(""); setImportError(null); setImportStatus(null); } }}
-                  className="w-8 h-8 rounded-full flex items-center justify-center active:scale-90 transition-transform"
-                  style={{ background: "rgba(255,255,255,0.07)" }}
-                >
-                  <X className="w-4 h-4 text-muted-foreground" />
-                </button>
-              </div>
-            </div>
-
-            {/* Auto-detected source badge */}
-            {(() => {
-              const url = importUrl.trim().toLowerCase();
-              const isGH = url.includes("github.com");
-              const isRL = url.includes("replit.com") || url.includes("replit.app");
-              if (!url) return (
-                <div className="flex gap-2">
-                  {["GitHub", "Replit"].map(l => (
-                    <span key={l} className="px-3 py-1 rounded-full text-xs font-semibold"
-                      style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.25)", color: "rgba(239,68,68,0.6)" }}>
-                      {l}
-                    </span>
-                  ))}
-                </div>
-              );
-              const label = isGH ? "GitHub" : isRL ? "Replit" : null;
-              if (!label) return null;
-              return (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl"
-                  style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.3)" }}>
-                  <Github className="w-3.5 h-3.5 shrink-0" style={{ color: "#ef4444" }} />
-                  <span className="text-xs font-bold" style={{ color: "#ef4444" }}>{label} detected</span>
-                </div>
-              );
-            })()}
-
-            {/* URL input */}
-            <div>
-              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">
-                Repository URL
-              </label>
-              <input
-                type="url"
-                value={importUrl}
-                onChange={(e) => { setImportUrl(e.target.value); setImportError(null); }}
-                placeholder="https://github.com/user/repo  or  replit.com/@user/project"
-                autoFocus
-                disabled={importing}
-                className="w-full px-3 py-3 rounded-xl text-sm text-foreground outline-none"
-                style={{ border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.04)" }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(239,68,68,0.6)")}
-                onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
-              />
-            </div>
-
-            {/* Status / error feedback */}
-            {importStatus && !importError && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-mono"
-                style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.2)", color: "#4ade80" }}>
-                <span className="w-3.5 h-3.5 rounded-full border-2 shrink-0 animate-spin"
-                  style={{ borderColor: "rgba(74,222,128,0.3)", borderTopColor: "#4ade80" }} />
-                {importStatus}
-              </div>
-            )}
-            {importError && (
-              <div className="px-3 py-2 rounded-xl text-xs font-mono"
-                style={{ background: "rgba(239,68,68,0.1)", border: "1px solid rgba(239,68,68,0.2)", color: "#f87171" }}>
-                {importError}
-              </div>
-            )}
-
-            {/* Import button */}
-            <button
-              disabled={!importUrl.trim() || importing}
-              onClick={async () => {
-                const url = importUrl.trim();
-                if (!url) return;
-                setImportError(null);
-                setImportStatus(null);
-                setImporting(true);
-
-                // Detect source and route to correct endpoint
-                const isGH = url.toLowerCase().includes("github.com");
-                const isRL = url.toLowerCase().includes("replit.com") || url.toLowerCase().includes("replit.app");
-                if (!isGH && !isRL) {
-                  setImportError("Please paste a GitHub or Replit URL.");
-                  setImporting(false);
-                  return;
-                }
-
-                const endpoint = isGH ? `${BASE}/api/import/github` : `${BASE}/api/import/replit`;
-                setImportStatus(isGH ? "Fetching repo from GitHub…" : "Fetching project from Replit…");
-
-                try {
-                  const res = await fetch(endpoint, {
-                    method: "POST", credentials: "include",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ url }),
-                  });
-                  const data = await res.json();
-                  if (!res.ok) {
-                    setImportError(data.error ?? "Import failed. Check the URL and try again.");
-                    setImportStatus(null);
-                    return;
-                  }
-                  // Success — project created (files extract in background)
-                  setImportStatus("Project created! Extracting files…");
-                  queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
-                  setTimeout(() => {
-                    setImportOpen(false);
-                    setImportUrl("");
-                    setImportError(null);
-                    setImportStatus(null);
-                    if (data.project?.id) navigate(`/projects/${data.project.id}`);
-                  }, 900);
-                } catch {
-                  setImportError("Network error — check your connection and try again.");
-                  setImportStatus(null);
-                } finally {
-                  setImporting(false);
-                }
-              }}
-              className="w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
-              style={{
-                background: (!importUrl.trim() || importing) ? "rgba(220,38,38,0.4)" : "#dc2626",
-                color: "#fff",
-                boxShadow: (!importUrl.trim() || importing) ? "none" : "0 0 14px 4px rgba(220,38,38,0.35)",
-              }}
-            >
-              {importing
-                ? <><span className="w-4 h-4 rounded-full border-2 shrink-0 animate-spin"
-                    style={{ borderColor: "rgba(255,255,255,0.3)", borderTopColor: "#fff" }} />Importing…</>
-                : <><Github className="w-4 h-4" />Import Project</>}
-            </button>
-
-            {/* Hint */}
-            <p className="text-[11px] text-muted-foreground/40 text-center">
-              Public repos only · Files extract in the background after import
-            </p>
-            <div style={{ height: "env(safe-area-inset-bottom, 8px)" }} />
-          </div>
-        </div>,
-        document.body
-      )}
+      {/* Import modal — full 3-tab sheet (GitHub / Replit / Upload) */}
+      <ImportModal open={importOpen} onClose={() => setImportOpen(false)} />
 
       {/* Create project dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

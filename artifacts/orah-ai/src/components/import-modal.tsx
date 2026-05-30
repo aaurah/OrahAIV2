@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { createPortal } from "react-dom";
 import { Github, X, ArrowUp, Download, AlertCircle, CheckCircle2, Star, Code2, Upload, FileArchive } from "lucide-react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -127,12 +128,12 @@ export function ImportModal({ open, onClose }: Props) {
   const goToProject = () => { if (result) { handleClose(); navigate(`/projects/${result.project.id}`); } };
   const canSubmit = tab === "upload" ? !!file : !!url.trim();
 
-  return (
+  return createPortal(
     <>
-      <div className="fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm" onClick={handleClose} />
+      <div className="fixed inset-0 z-[9990] bg-black/70 backdrop-blur-sm" onClick={handleClose} />
 
       <div
-        className="fixed bottom-0 left-0 right-0 z-[201] rounded-t-3xl border-t border-border bg-card shadow-2xl"
+        className="fixed bottom-0 left-0 right-0 z-[9991] rounded-t-3xl border-t border-border bg-card shadow-2xl"
         style={{ maxHeight: "85dvh", overflowY: "auto", paddingBottom: "calc(2rem + env(safe-area-inset-bottom, 0px))" }}
       >
         {/* Handle */}
@@ -356,6 +357,7 @@ export function ImportModal({ open, onClose }: Props) {
           )}
         </div>
       </div>
-    </>
+    </>,
+    document.body
   );
 }

@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useLocation } from "wouter";
-import { ArrowLeft, Loader2, FolderOpen, Code2, MessageSquare, MonitorPlay } from "lucide-react";
+import { ArrowLeft, Loader2, FolderOpen, Code2, MessageSquare, MonitorPlay, PackageOpen, X } from "lucide-react";
 import { useGetProject, useListFiles, getListFilesQueryKey } from "@workspace/api-client-react";
 import { FileTree } from "@/components/editor/file-tree";
 import { CodeEditor } from "@/components/editor/code-editor";
@@ -20,7 +20,9 @@ export function ProjectWorkspace() {
   const [activeFileId, setActiveFileId] = useState<number | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>("files");
   const [generating, setGenerating] = useState(false);
+  const [extracting, setExtracting] = useState(false);
   const genPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const extractPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const queryClient = useQueryClient();
 
   const { data: project, isLoading: projectLoading } = useGetProject(projectId, {
@@ -63,6 +65,27 @@ export function ProjectWorkspace() {
       setActiveFileId(files[0].id);
     }
   }, [files, activeFileId]);
+
+  // Poll for file extraction on freshly-imported projects (0 files for up to 2 min)
+  const stopExtractPoll = useCallback(() => {
+    if (extractPollRef.current) { clearInterval(extractPollRef.current); extractPollRef.current = null; }
+    setExtracting(false);
+  }, []);
+
+  useEffect(() => {
+    if (!projectId || !files) return;
+    if (files.length > 0) { stopExtractPoll(); return; }
+    // No files yet — start polling (project may still be extracting)
+    let attempts = 0;
+    const MAX = 40; // 40 × 3s = 2 min
+    setExtracting(true);
+    extractPollRef.current = setInterval(() => {
+      attempts++;
+      queryClient.invalidateQueries({ queryKey: getListFilesQueryKey(projectId) });
+      if (attempts >= MAX) stopExtractPoll();
+    }, 3000);
+    return stopExtractPoll;
+  }, [projectId, files?.length === 0, stopExtractPoll]);
 
   const activeFile = files?.find(f => f.id === activeFileId);
 
@@ -125,6 +148,23 @@ export function ProjectWorkspace() {
           AI Chat
         </button>
       </header>
+
+      {/* File extraction banner — shown while background extraction is running */}
+      {extracting && (
+        <div className="shrink-0 flex items-center gap-2.5 px-3 py-2 border-b border-border"
+          style={{ background: "rgba(34,197,94,0.07)" }}>
+          <span className="w-3.5 h-3.5 rounded-full border-2 shrink-0 animate-spin"
+            style={{ borderColor: "rgba(74,222,128,0.25)", borderTopColor: "#4ade80" }} />
+          <PackageOpen className="w-3.5 h-3.5 shrink-0" style={{ color: "#4ade80" }} />
+          <p className="text-[11px] font-mono flex-1" style={{ color: "#4ade80" }}>
+            Extracting files from import — they'll appear in the file tree shortly…
+          </p>
+          <button onPointerDown={stopExtractPoll} className="shrink-0 p-1 rounded active:scale-90 transition-transform"
+            style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}>
+            <X className="w-3 h-3 text-muted-foreground" />
+          </button>
+        </div>
+      )}
 
       {/* Main content — desktop: 3-panel side by side, mobile: single tab panel */}
       <div className="flex-1 flex overflow-hidden" style={{ marginBottom: "var(--bottom-nav-h, 0px)" }}>
