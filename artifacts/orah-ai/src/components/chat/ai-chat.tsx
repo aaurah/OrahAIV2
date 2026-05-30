@@ -166,14 +166,17 @@ export function AiChat({ projectId }: AiChatProps) {
 
     abortRef.current = new AbortController();
 
-    // Read custom AI config from localStorage
+    // Core plan → always use OrahAI cloud. Free + Ollama → use custom endpoint.
     let aiEndpoint: string | undefined;
     let aiModel: string | undefined;
     try {
-      const cfg = JSON.parse(localStorage.getItem("orahai-ai-config") ?? "{}");
-      if (cfg.mode === "ollama" && cfg.ollamaUrl) {
-        aiEndpoint = cfg.ollamaUrl;
-        aiModel = cfg.ollamaModel || "llama3";
+      const plan = localStorage.getItem("orahai-user-plan") ?? "free";
+      if (plan !== "core") {
+        const cfg = JSON.parse(localStorage.getItem("orahai-ai-config") ?? "{}");
+        if (cfg.mode === "ollama" && cfg.ollamaUrl) {
+          aiEndpoint = cfg.ollamaUrl;
+          aiModel = cfg.ollamaModel || "llama3";
+        }
       }
     } catch { /* ignore */ }
 

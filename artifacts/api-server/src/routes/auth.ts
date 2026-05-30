@@ -221,6 +221,23 @@ router.patch("/auth/password", async (req: Request, res: Response) => {
   res.json({ success: true });
 });
 
+// POST /api/auth/plan — upgrade or downgrade plan
+router.post("/auth/plan", async (req: Request, res: Response) => {
+  if (!req.isAuthenticated()) { res.status(401).json({ error: "Not authenticated" }); return; }
+  const { plan } = req.body as { plan?: string };
+  if (plan !== "free" && plan !== "core") {
+    res.status(400).json({ error: "plan must be 'free' or 'core'" }); return;
+  }
+  const [updated] = await db
+    .update(usersTable)
+    .set({ plan })
+    .where(eq(usersTable.id, req.user.id))
+    .returning();
+  // Update the session user so req.user reflects the new plan immediately
+  (req.user as any).plan = updated.plan;
+  res.json({ plan: updated.plan });
+});
+
 // GET /api/auth/usage — stats
 router.get("/auth/usage", async (req: Request, res: Response) => {
   if (!req.isAuthenticated()) { res.status(401).json({ error: "Not authenticated" }); return; }
@@ -234,7 +251,7 @@ router.get("/auth/usage", async (req: Request, res: Response) => {
   res.json({
     projects: projRow?.total ?? 0,
     messages: msgRow?.total ?? 0,
-    plan: "Free",
+    plan: (req.user as any).plan ?? "free",
   });
 });
 

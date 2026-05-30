@@ -306,53 +306,143 @@ function ChangePasswordSheet({ open, onClose }: { open: boolean; onClose: () => 
 }
 
 /* ─── Billing ─────────────────────────────────────────────────── */
+const PLAN_STORAGE_KEY = "orahai-user-plan";
+
 function BillingSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [currentPlan, setCurrentPlan] = useState<"free" | "core">(() =>
+    (localStorage.getItem(PLAN_STORAGE_KEY) as "free" | "core") ?? "free"
+  );
+  const [loading, setLoading] = useState(false);
+  const [msgCount, setMsgCount] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    fetch(`${BASE}/api/auth/usage`, { credentials: "include" })
+      .then(r => r.json())
+      .then(d => {
+        const p = (d.plan as string ?? "free").toLowerCase() as "free" | "core";
+        setCurrentPlan(p);
+        setMsgCount(d.messages ?? 0);
+        localStorage.setItem(PLAN_STORAGE_KEY, p);
+      })
+      .catch(() => {});
+  }, [open]);
+
+  const setPlan = async (plan: "free" | "core") => {
+    if (loading || plan === currentPlan) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`${BASE}/api/auth/plan`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ plan }),
+      });
+      if (res.ok) {
+        setCurrentPlan(plan);
+        localStorage.setItem(PLAN_STORAGE_KEY, plan);
+        // Also clear AI config override so it respects new plan
+        const existing = JSON.parse(localStorage.getItem("orahai-ai-config") ?? "{}");
+        localStorage.setItem("orahai-ai-config", JSON.stringify({
+          ...existing,
+          mode: plan === "core" ? "default" : existing.mode ?? "default",
+        }));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const isCore = currentPlan === "core";
+  const msgLimit = isCore ? 1000 : 100;
+  const msgPct = Math.min(100, Math.round((msgCount / msgLimit) * 100));
+
   return (
     <Sheet open={open} onClose={onClose} title="Billing">
       <div className="p-5 space-y-4">
+
+        {/* Current plan banner */}
         <div className="rounded-2xl p-4 space-y-3"
-          style={{ background: "rgba(34,197,94,0.07)", border: "1px solid rgba(34,197,94,0.25)" }}>
+          style={{
+            background: isCore ? "rgba(220,38,38,0.08)" : "rgba(34,197,94,0.07)",
+            border: `1px solid ${isCore ? "rgba(220,38,38,0.3)" : "rgba(34,197,94,0.25)"}`,
+          }}>
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-bold text-foreground text-sm">Free Plan</p>
-              <p className="text-xs text-muted-foreground mt-0.5">5 projects · 100 AI messages/month</p>
+              <div className="flex items-center gap-2">
+                {isCore && <Zap className="w-3.5 h-3.5 shrink-0" style={{ color: "#ef4444" }} />}
+                <p className="font-bold text-foreground text-sm">{isCore ? "Core Plan" : "Free Plan"}</p>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {isCore ? "Unlimited projects · 1,000 AI messages/month" : "5 projects · 100 AI messages/month"}
+              </p>
             </div>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold"
-              style={{ background: "#16a34a", color: "#fff" }}>ACTIVE</span>
+              style={{ background: isCore ? "#dc2626" : "#16a34a", color: "#fff" }}>ACTIVE</span>
           </div>
           <div className="w-full rounded-full overflow-hidden" style={{ height: 4, background: "rgba(255,255,255,0.08)" }}>
-            <div style={{ width: "28%", height: "100%", background: "#22c55e", borderRadius: 999 }} />
+            <div style={{ width: `${msgPct}%`, height: "100%", background: isCore ? "#ef4444" : "#22c55e", borderRadius: 999, transition: "width 0.4s ease" }} />
           </div>
-          <p className="text-[11px] text-muted-foreground">28 / 100 AI messages used this month</p>
+          <p className="text-[11px] text-muted-foreground">
+            {msgCount} / {msgLimit} AI messages used this month
+            {isCore && " · " }{isCore && <span style={{ color: "#4ade80" }}>GPT-4o-mini active</span>}
+            {!isCore && " · " }{!isCore && <span className="text-muted-foreground">Free AI (Ollama) or upgrade</span>}
+          </p>
         </div>
 
-        <div className="rounded-2xl p-4 space-y-3"
-          style={{ background: "rgba(220,38,38,0.07)", border: "1px solid rgba(220,38,38,0.25)" }}>
-          <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 shrink-0" style={{ color: "#ef4444" }} />
-            <p className="font-bold text-sm text-foreground">Core Plan — $12/mo</p>
+        {/* Upgrade / Downgrade */}
+        {!isCore ? (
+          <div className="rounded-2xl p-4 space-y-3"
+            style={{ background: "rgba(220,38,38,0.07)", border: "1px solid rgba(220,38,38,0.25)" }}>
+            <div className="flex items-center gap-2">
+              <Zap className="w-4 h-4 shrink-0" style={{ color: "#ef4444" }} />
+              <p className="font-bold text-sm text-foreground">Core Plan — $12/mo</p>
+            </div>
+            <ul className="space-y-1.5">
+              {["Unlimited projects", "1,000 AI messages/month", "GPT-4o-mini cloud AI — automatic", "Priority support"].map(f => (
+                <li key={f} className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Check className="w-3 h-3 text-green-400 shrink-0" />{f}
+                </li>
+              ))}
+            </ul>
+            <button
+              onClick={() => setPlan("core")}
+              disabled={loading}
+              className="w-full py-2.5 rounded-xl text-sm font-bold text-white flex items-center justify-center gap-2"
+              style={{ ...TAP, background: "#dc2626", boxShadow: "0 0 16px 4px rgba(220,38,38,0.3)", opacity: loading ? 0.7 : 1 }}
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+              {loading ? "Activating…" : "Upgrade to Core — Activate AI"}
+            </button>
           </div>
-          <ul className="space-y-1.5">
-            {["Unlimited projects", "1,000 AI messages/month", "GPT-4o model access", "Priority support"].map(f => (
-              <li key={f} className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Check className="w-3 h-3 text-green-400 shrink-0" />{f}
-              </li>
-            ))}
-          </ul>
-          <button
-            className="w-full py-2.5 rounded-xl text-sm font-bold text-white active:scale-95 transition-transform"
-            style={{ ...TAP, background: "#dc2626", boxShadow: "0 0 16px 4px rgba(220,38,38,0.3)" }}
-          >
-            Upgrade to Core
-          </button>
-        </div>
+        ) : (
+          <div className="rounded-2xl p-4 space-y-3"
+            style={{ background: "rgba(34,197,94,0.05)", border: "1px solid rgba(34,197,94,0.2)" }}>
+            <div className="flex items-center gap-2">
+              <Bot className="w-4 h-4 shrink-0" style={{ color: "#4ade80" }} />
+              <p className="font-bold text-sm" style={{ color: "#4ade80" }}>GPT-4o-mini Active</p>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Your AI chat is powered by OrahAI cloud. No setup needed — it just works.
+            </p>
+            <button
+              onClick={() => setPlan("free")}
+              disabled={loading}
+              className="w-full py-2 rounded-xl text-xs font-medium text-muted-foreground flex items-center justify-center gap-2"
+              style={{ ...TAP, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" }}
+            >
+              {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+              Downgrade to Free
+            </button>
+          </div>
+        )}
 
         <div className="rounded-xl p-4 flex items-center gap-3"
           style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
           <CreditCard className="w-4 h-4 text-muted-foreground shrink-0" />
           <div>
-            <p className="text-sm text-foreground font-medium">No payment method</p>
-            <p className="text-xs text-muted-foreground">Add a card to upgrade</p>
+            <p className="text-sm text-foreground font-medium">{isCore ? "Core plan active" : "No payment method"}</p>
+            <p className="text-xs text-muted-foreground">{isCore ? "You are on the Core plan" : "Add a card to upgrade"}</p>
           </div>
         </div>
         <div className="pb-safe" />
@@ -683,11 +773,21 @@ interface AiConfig { mode: AiMode; ollamaUrl: string; ollamaModel: string; }
 const DEFAULT_AI_CONFIG: AiConfig = { mode: "default", ollamaUrl: "http://localhost:11434/v1", ollamaModel: "llama3" };
 
 function AiModelSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [plan, setPlanState] = useState<"free" | "core">(() =>
+    (localStorage.getItem(PLAN_STORAGE_KEY) as "free" | "core") ?? "free"
+  );
   const [cfg, setCfg] = useState<AiConfig>(() => {
     try { return { ...DEFAULT_AI_CONFIG, ...JSON.parse(localStorage.getItem(AI_CONFIG_KEY) ?? "{}") }; }
     catch { return DEFAULT_AI_CONFIG; }
   });
   const [saved, setSaved] = useState(false);
+
+  // Re-read plan from localStorage when sheet opens (may have changed in BillingSheet)
+  useEffect(() => {
+    if (open) {
+      setPlanState((localStorage.getItem(PLAN_STORAGE_KEY) as "free" | "core") ?? "free");
+    }
+  }, [open]);
 
   const save = () => {
     localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(cfg));
@@ -696,38 +796,79 @@ function AiModelSheet({ open, onClose }: { open: boolean; onClose: () => void })
   };
 
   const MODELS = ["llama3", "llama3.1", "mistral", "deepseek-coder", "phi3", "codellama", "gemma2"];
+  const isCore = plan === "core";
 
   return (
     <Sheet open={open} onClose={onClose} title="AI Model">
       <div className="p-5 space-y-5">
-        {/* Mode toggle */}
-        <div className="space-y-2">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Mode</p>
-          {(["default", "ollama"] as AiMode[]).map((mode) => (
-            <button
-              key={mode}
-              onClick={() => setCfg(c => ({ ...c, mode }))}
-              className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all"
-              style={{
-                ...TAP,
-                background: cfg.mode === mode ? "rgba(34,197,94,0.1)" : "rgba(255,255,255,0.03)",
-                border: `1px solid ${cfg.mode === mode ? "rgba(34,197,94,0.4)" : "rgba(255,255,255,0.08)"}`,
-              }}
-            >
-              {cfg.mode === mode
-                ? <ToggleRight className="w-5 h-5 shrink-0" style={{ color: "#4ade80" }} />
-                : <ToggleLeft className="w-5 h-5 shrink-0 text-muted-foreground" />}
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold" style={{ color: cfg.mode === mode ? "#4ade80" : undefined }}>
-                  {mode === "default" ? "OrahAI (default)" : "Custom Ollama / LLaMA"}
-                </p>
-                <p className="text-[11px] text-muted-foreground truncate">
-                  {mode === "default" ? "Uses GPT-4o-mini via OrahAI cloud" : "Your own free local AI — zero cost"}
-                </p>
-              </div>
-            </button>
-          ))}
+
+        {/* Plan badge */}
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl"
+          style={{
+            background: isCore ? "rgba(220,38,38,0.08)" : "rgba(255,255,255,0.03)",
+            border: `1px solid ${isCore ? "rgba(220,38,38,0.3)" : "rgba(255,255,255,0.08)"}`,
+          }}>
+          {isCore
+            ? <Zap className="w-4 h-4 shrink-0" style={{ color: "#ef4444" }} />
+            : <Bot className="w-4 h-4 shrink-0 text-muted-foreground" />}
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-foreground">{isCore ? "Core Plan" : "Free Plan"}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {isCore ? "AI is managed automatically — GPT-4o-mini cloud" : "Configure your AI below"}
+            </p>
+          </div>
+          <span className="px-2 py-0.5 rounded text-[10px] font-bold"
+            style={{ background: isCore ? "#dc2626" : "#16a34a", color: "#fff" }}>
+            {isCore ? "CORE" : "FREE"}
+          </span>
         </div>
+
+        {/* Core plan — locked to cloud AI */}
+        {isCore ? (
+          <div className="rounded-2xl p-4 space-y-3"
+            style={{ background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.2)" }}>
+            <div className="flex items-center gap-2">
+              <Bot className="w-4 h-4 shrink-0" style={{ color: "#4ade80" }} />
+              <p className="text-sm font-semibold" style={{ color: "#4ade80" }}>GPT-4o-mini · OrahAI Cloud</p>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Your Core plan automatically uses OrahAI's cloud AI. No configuration needed — every project chat uses GPT-4o-mini.
+            </p>
+            <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+              <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: "#4ade80" }} />
+              Active on all projects
+            </div>
+          </div>
+        ) : (
+          /* Free plan — manual mode toggle */
+          <div className="space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Mode</p>
+            {(["default", "ollama"] as AiMode[]).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => setCfg(c => ({ ...c, mode }))}
+                className="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl text-left transition-all"
+                style={{
+                  ...TAP,
+                  background: cfg.mode === mode ? "rgba(34,197,94,0.1)" : "rgba(255,255,255,0.03)",
+                  border: `1px solid ${cfg.mode === mode ? "rgba(34,197,94,0.4)" : "rgba(255,255,255,0.08)"}`,
+                }}
+              >
+                {cfg.mode === mode
+                  ? <ToggleRight className="w-5 h-5 shrink-0" style={{ color: "#4ade80" }} />
+                  : <ToggleLeft className="w-5 h-5 shrink-0 text-muted-foreground" />}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold" style={{ color: cfg.mode === mode ? "#4ade80" : undefined }}>
+                    {mode === "default" ? "OrahAI Cloud (limited)" : "Custom Ollama / LLaMA"}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground truncate">
+                    {mode === "default" ? "GPT-4o-mini · 100 messages/mo on free tier" : "Your own free local AI — zero API cost"}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Ollama config — only shown when mode=ollama */}
         {cfg.mode === "ollama" && (
