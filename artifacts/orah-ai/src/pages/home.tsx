@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Search, User, FolderCode, ArrowDown, Trash2 } from "lucide-react";
+import { Search, User, FolderCode, ArrowDown, Trash2, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useListProjects, useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -153,9 +153,6 @@ export function Home() {
           </>
         )}
       </div>
-
-      {/* Import modal — full 3-tab sheet (GitHub / Replit / Upload) */}
-      <ImportModal open={importOpen} onClose={() => setImportOpen(false)} />
 
       {/* Create project dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
