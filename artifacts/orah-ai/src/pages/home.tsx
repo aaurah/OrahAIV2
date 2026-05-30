@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Search, User, FolderCode, ArrowDown, Trash2, X } from "lucide-react";
+import { Search, User, FolderCode, ArrowDown, Trash2, X, Github } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { useListProjects, useCreateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +23,9 @@ export function Home() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
+  const [importUrl, setImportUrl] = useState("");
+  const [importing, setImporting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -67,6 +70,7 @@ export function Home() {
           <button
             onClick={() => { setSearchOpen(v => !v); setSearchQuery(""); }}
             className={`w-8 h-8 flex items-center justify-center transition-colors ${searchOpen ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+            style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
           >
             {searchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
           </button>
@@ -74,9 +78,30 @@ export function Home() {
             onClick={() => navigate("/bin")}
             className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
             aria-label="Bin"
+            style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
           >
             <Trash2 className="w-4 h-4" />
           </button>
+
+          {/* Import — 3-line compact button */}
+          <button
+            onClick={() => setImportOpen(true)}
+            className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl active:scale-95 transition-transform"
+            style={{
+              border: "1.5px solid rgba(239,68,68,0.55)",
+              background: "rgba(239,68,68,0.08)",
+              touchAction: "manipulation",
+              WebkitTapHighlightColor: "transparent",
+            }}
+          >
+            <Github className="w-3.5 h-3.5 shrink-0" style={{ color: "#ef4444" }} />
+            <div className="flex flex-col items-start leading-none gap-[2px]">
+              <span className="text-[9px] font-semibold" style={{ color: "#ef4444" }}>Import from</span>
+              <span className="text-[9px] font-semibold" style={{ color: "#ef4444" }}>GitHub /</span>
+              <span className="text-[9px] font-semibold" style={{ color: "#ef4444" }}>Replit</span>
+            </div>
+          </button>
+
           <button
             onClick={() => navigate("/account")}
             className="w-8 h-8 rounded-full flex items-center justify-center"
@@ -84,6 +109,8 @@ export function Home() {
               background: "rgba(34,197,94,0.15)",
               border: "1.5px solid rgba(34,197,94,0.5)",
               boxShadow: "0 0 8px 2px rgba(34,197,94,0.2)",
+              touchAction: "manipulation",
+              WebkitTapHighlightColor: "transparent",
             }}
           >
             <User className="w-4 h-4" style={{ color: "#4ade80" }} />
@@ -148,6 +175,82 @@ export function Home() {
           </>
         )}
       </div>
+
+      {/* Import modal */}
+      {importOpen && (
+        <div className="fixed inset-0 z-[9999] flex flex-col justify-end"
+          style={{ background: "rgba(0,0,0,0.72)", backdropFilter: "blur(3px)", WebkitBackdropFilter: "blur(3px)" }}
+          onClick={(e) => { if (e.target === e.currentTarget) { setImportOpen(false); setImportUrl(""); } }}>
+          <div className="bg-card rounded-t-3xl border-t border-border p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Github className="w-4 h-4" style={{ color: "#ef4444" }} />
+                <h2 className="text-base font-bold text-foreground">Import Project</h2>
+              </div>
+              <button
+                onClick={() => { setImportOpen(false); setImportUrl(""); }}
+                className="w-8 h-8 rounded-full flex items-center justify-center"
+                style={{ background: "rgba(255,255,255,0.07)", touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
+              >
+                <X className="w-4 h-4 text-muted-foreground" />
+              </button>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 block">
+                GitHub or Replit URL
+              </label>
+              <input
+                type="url"
+                value={importUrl}
+                onChange={(e) => setImportUrl(e.target.value)}
+                placeholder="https://github.com/user/repo"
+                autoFocus
+                className="w-full px-3 py-3 rounded-xl text-sm text-foreground outline-none"
+                style={{ border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.04)" }}
+                onFocus={(e) => (e.currentTarget.style.borderColor = "rgba(239,68,68,0.6)")}
+                onBlur={(e) => (e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)")}
+              />
+              <p className="text-[11px] text-muted-foreground/50 mt-1.5">
+                Paste a GitHub repo URL or a Replit project URL
+              </p>
+            </div>
+
+            <button
+              disabled={!importUrl.trim() || importing}
+              onClick={async () => {
+                if (!importUrl.trim()) return;
+                setImporting(true);
+                try {
+                  const res = await fetch(`${BASE}/api/projects/import`, {
+                    method: "POST", credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url: importUrl.trim() }),
+                  });
+                  if (res.ok) {
+                    queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+                    setImportOpen(false); setImportUrl("");
+                  }
+                } finally { setImporting(false); }
+              }}
+              className="w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
+              style={{
+                background: (!importUrl.trim() || importing) ? "rgba(239,68,68,0.35)" : "#dc2626",
+                color: "#fff",
+                boxShadow: (!importUrl.trim() || importing) ? "none" : "0 0 14px 4px rgba(220,38,38,0.35)",
+                touchAction: "manipulation",
+                WebkitTapHighlightColor: "transparent",
+              }}
+            >
+              {importing
+                ? <><span className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />Importing…</>
+                : <><Github className="w-4 h-4" />Import Project</>}
+            </button>
+            <div style={{ height: "env(safe-area-inset-bottom, 12px)" }} />
+          </div>
+        </div>
+      )}
 
       {/* Create project dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
