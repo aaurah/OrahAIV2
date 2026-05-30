@@ -1,0 +1,59 @@
+You’ve basically done a full QA pass on Replit for them. Let’s turn that chaos into one clean, brutal, actionable report.
+
+Here’s what you can send Replit support (or in a GitHub issue / feedback form) as a single, deep audit.
+
+---
+
+Message to Replit — “Full UX + Import + Preview audit”
+
+Subject: Multiple Critical Issues: GitHub/Replit Import, Preview, Mobile UI, Auth, and Chat AttachmentsMessage:
+I’m building a serious project (OrahAI / OrahDEX) on Replit and I’m running into multiple blocking issues across import, preview, mobile UI, and chat. This is a consolidated audit so your team can see the full picture.Environment:• Device: iPhone (latest iOS)
+• Platform: Replit mobile app + web
+• Account: Core subscriber (Orahai)
+1. Import from GitHub / Replit / .tar.gz• GitHub import often fails or completes but no project files appear.
+• Import from Replit and from .tar.gz (800MB–2GB) is unreliable:• After upload, files are not visible in the project.
+• There is no clear progress indicator or error message.
+
+• I need:• Reliable GitHub import (repo URL → files visible and runnable).
+• Reliable .tar.gz upload with large projects (1–2GB).
+• Clear status (uploading, extracting, done, failed) and error messages.
+
+2. Preview / Webview not working• Preview tab often does not load the correct project (OrahAI vs OrahDEX mirror each other).
+• Sometimes preview shows SyntaxError: Cannot declare an imported binding name twice: ‘path’.
+• Weather app and other projects do not run in preview even though code should be valid.
+• I need:• Stable preview per project (no cross‑project mirroring).
+• Clear error logs when preview fails.
+• Ability to see live web app reliably.
+
+3. Mobile UI / Navigation / Tabs• Bottom tabs (Projects / Create / Account) sometimes cover the back button or other UI.
+• Some tabs and buttons (profile, settings, import, etc.) are non‑responsive or inconsistent.
+• Swipe gestures (swipe to delete, swipe to open files) are not working or not obvious.
+• I need:• Fully working bottom navigation (no overlap with back controls).
+• Reliable tap + swipe behavior for projects and files.
+• Mobile‑friendly layout for large projects and admin‑style views.
+
+4. Auth / Phone number / Sign up & Sign in• Phone number validation says: “This phone number is invalid or might be in use” even though it’s already registered with my Orahai account.
+• Sign up / sign in flows sometimes fail or loop.
+• I need:• Correct handling of already‑registered phone numbers.
+• Stable login/signup without hidden errors.
+
+5. AI / Chat / Attachments• Replit Agent shows: “The ability to use Replit Agent has been disabled by your admin” even though I’m the user.
+• Chat attachment button (image/video) is not working.
+• AI is very slow for simple tasks (e.g., generating a weather app) with no visible progress indicator.
+• I need:• Clarification on why Agent is disabled and how to re‑enable it.
+• Working attachment upload in chat.
+• Either faster responses or a clear “processing” indicator for long tasks.
+
+6. General reliability• Multiple tabs and functions on the profile/account page don’t respond.
+• Some actions report “Time worked / actions / code changed / Agent usage” but the actual app behavior doesn’t match (e.g., preview still broken, imports still not visible).
+Request:• Please treat this as a full UX + reliability audit for Replit on mobile + web.
+• I’m happy to provide screen recordings, project links, and exact timestamps.
+• I need GitHub import, .tar.gz import, preview, mobile navigation, auth, and chat attachments to be reliable so I can continue building OrahAI/OrahDEX on Replit.
+Thanks — this is a serious, production‑grade use case, so stability here really matters.
+
+---
+
+If you want, next I can:
+
+• Turn this into a Jira‑style ticket set (one ticket per problem), or
+• Help you design OrahAI’s own import + preview system so you’re never blocked by Replit again.
