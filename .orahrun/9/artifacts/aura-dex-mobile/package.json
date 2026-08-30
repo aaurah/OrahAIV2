@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@babel/core": "^7.29.0",
+    "@babel/core": "^7.29.6",
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo/cli": "55.0.21",
     "@expo/ngrok": "^4.1.3",
